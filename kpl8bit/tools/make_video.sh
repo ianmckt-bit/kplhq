@@ -16,6 +16,9 @@ W=$W H=$H node "$KIT/tools/render.js" "$DIR" "$WORK/frames" "$FPS" "$DUR"
 echo "== sound effects"
 DATA="$DIR/data.json"; [ -f "$DATA" ] || DATA="$DIR/data.example.json"
 python3 -I "$DIR/sfx.py" "$DATA" "$WORK/out/sfx.wav"
+if [ -f "$DIR/music.py" ] && [ "${MUSIC:-1}" != 0 ]; then   # opt-in music bed (a video folder that ships music.py); MUSIC=0 skips it
+  echo "== music bed"; python3 -I "$DIR/music.py" "$DATA" "$WORK/out/music.wav"
+  python3 -I "$KIT/tools/mix.py" "$WORK/out/sfx.wav" "$WORK/out/music.wav" "$WORK/out/mix.wav" "${MUSIC_GAIN:-.55}" && mv "$WORK/out/mix.wav" "$WORK/out/sfx.wav"; fi
 cd "$WORK/out"
 python3 "$SK/sequence.py" --dir "$WORK/frames" --pattern "frame_%04d.png" --fps "$FPS" -o silent.mp4 --overwrite --json-brief >/dev/null
 python3 "$SK/audio.py" silent.mp4 --replace sfx.wav -o with_sfx.mp4 --overwrite --json-brief >/dev/null

@@ -134,6 +134,22 @@
   /** segmented power bar markup: n blocks, `on` lit with class */
   K8.pbar = (n, on, cls = 'on') => '<span class="pbar">' + [...Array(n)].map((_, i) => `<b data-on="${i < on ? cls : ''}"></b>`).join('') + '</span>';
 
+  // ---------- NFL / gridiron pieces (league-neutral: used by the 8-bit Gridiron series) ----------
+  const BALL = ['....xxxxxx....', '..xxbbbbbbxx..', '.xbbbbwbbbbbx.', 'xbbbbwwwwbbbbx', 'xbbbbbwbbbbbbx', 'xbbbbwwwwbbbbx', '.xbbbbwbbbbbx.', '..xxbbbbbbxx..', '....xxxxxx....'];
+  /** pixel football; spin squashes it horizontally (frame 0..3) */
+  K8.football = (c, cx, cy, S, spin = 0) => { const sq = [1, .72, .4, .72][((spin % 4) + 4) % 4], cols = { x: '#000', b: '#8a4a1c', w: '#f8f8f8' };
+    BALL.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; if (sq < .5 && ch === 'w') ch = 'b'; c.fillStyle = cols[ch]; c.fillRect(Math.round(cx + (x - 7) * S * sq), Math.round(cy + (y - 4.5) * S), Math.ceil(S * sq), S) })) };
+  /** flying-over-the-field background in the current palette: gradient, yard lines + hash marks scrolling, pixel sparks.
+      o = {bg, bg2, line, spark:[cols], speed} */
+  K8.bgField = (c, t, o) => { const W = c.canvas.width, H = c.canvas.height, sp = o.speed || 140; const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, o.bg); g.addColorStop(1, o.bg2); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = o.line || 'rgba(255,255,255,.08)'; const step = 160, off = (t * sp) % step;
+    for (let y = off - step; y < H; y += step) { c.fillRect(0, K8.snap(y, 4), W, 6); for (let k = 1; k < 4; k++) { const yy = K8.snap(y + k * step / 4, 4); c.fillRect(W * .3 - 24, yy, 48, 4); c.fillRect(W * .7 - 24, yy, 48, 4); c.fillRect(0, yy, 36, 4); c.fillRect(W - 36, yy, 36, 4) } }
+    for (const s of STARS) { const y = (s.y * H + t * s.z * 40) % H; c.globalAlpha = .25 + s.z * .15; c.fillStyle = (o.spark || ['#fff'])[Math.floor(s.c * 3) % (o.spark || ['#fff']).length]; c.fillRect(K8.snap(s.x * W, 4), K8.snap(y, 4), s.z * 4, s.z * 4) } c.globalAlpha = 1 };
+  /** rising pixel embers over a band (data effect: streak 3+). c = canvas ctx, box = {x,y,w}, cols */
+  K8.embers = (c, u, box, cols, n = 14) => { for (let k = 0; k < n; k++) { const life = (u * .9 + k * .137) % 1, x = box.x + ((k * 97) % box.w); c.globalAlpha = (1 - life) * .9; c.fillStyle = cols[k % cols.length]; c.fillRect(K8.snap(x + Math.sin(u * 3 + k) * 10, 4), K8.snap(box.y - life * 90, 4), k % 3 ? 6 : 10, k % 3 ? 6 : 10) } c.globalAlpha = 1 };
+  /** apply a palette {--token: value} to an element (default body) */
+  K8.palette = (pal, x = document.body) => { for (const k in pal) if (k.startsWith('--')) K8.el(x).style.setProperty(k, pal[k]) };
+
   // ---------- transitions ----------
   /** diagonal slash wipe across each cut time (fx canvas above the stage) */
   K8.slashWipe = (c, t, cuts, cols = ['#ff8a1f', '#bf362b', '#6b161b', '#000'], half = .25) => { const W = c.canvas.width, H = c.canvas.height; c.clearRect(0, 0, W, H);

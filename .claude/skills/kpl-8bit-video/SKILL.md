@@ -16,6 +16,10 @@ Everything lives in `kpl8bit/` at the repo root. Read `kpl8bit/README.md` (how t
 5. **Build:** `tools/make_video.sh <folder> <duration> reels|youtube`. This renders, adds `sfx.py` effects (no music: house preference) and runs the ffmpeg-skill sequence, audio, export, check and look steps. Report in the ffmpeg-skill format.
 6. **Small fixes:** re-render only the affected frames with `FROM=`/`TO=` on `tools/render.js`, then re-run the assemble steps.
 
+## NFL-only series (8-Bit Gridiron)
+
+For NFL league videos with no KPL references (leaders, standings, power rankings), use `templates/nfl-report` with `tools/data/fetch_nfl.sh` and `build_nfl_report.py` (see README). No KPL bug, logo, URL or wording. Slides take team colours, and the series has an N64 gritty beat (`music.py`).
+
 ## Rules that matter most
 
 - **Data honesty:** verify against a second source when one exists. If a user-supplied graphic disagrees with the data, use the data and say what changed.

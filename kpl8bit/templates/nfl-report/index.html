@@ -1,0 +1,142 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>8-Bit Gridiron Report</title>
+<link rel="stylesheet" href="../../lib/kpl8.css">
+<style>
+/* 8-bit Gridiron: NFL-only series. No league branding. Every slide re-themes the kit tokens from a team's ESPN colours. */
+.holo{background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 26px,color-mix(in srgb,var(--accent) 38%,transparent) 26px 52px,color-mix(in srgb,var(--accent2) 34%,transparent) 52px 78px,rgba(255,255,255,.3) 78px 104px,rgba(255,255,255,0) 104px 130px)}
+.card-wrap{top:330px}
+.card-art{background:linear-gradient(180deg,var(--art),var(--panel-b))}
+.lv{font-size:120px;color:var(--accent);text-shadow:7px 7px 0 var(--shade),11px 11px 0 #000}
+.run{position:absolute;left:30px;right:30px;height:50px;display:grid;grid-template-columns:60px 112px minmax(0,1fr) 170px 110px;gap:12px;align-items:center;font-size:16px}
+.run .ttag{font-size:16px;padding:8px 6px;width:100px;box-shadow:inset 0 0 0 3px var(--ta),0 0 0 3px #000}
+.run .bar{height:22px;background:#000;padding:3px}.run .bar i{display:block;height:100%}
+.row{position:absolute;left:70px;width:940px;display:flex;align-items:center;gap:22px;padding:0 30px}
+.rk{width:84px;font-size:40px;color:var(--muted);text-shadow:4px 4px 0 #000}
+.row .ttag{width:170px;height:120px;font-size:46px}
+.row>div:not(.wl){flex:1;min-width:0;white-space:nowrap}.nm{font-size:26px;text-shadow:3px 3px 0 #000}.ln{font-size:16px;color:var(--muted);margin-top:16px;line-height:1.6}
+.wl{flex:none;white-space:nowrap;margin-left:auto;margin-right:40px;font-size:56px;color:var(--accent);text-shadow:5px 5px 0 var(--shade),8px 8px 0 #000;text-align:right}
+.seed{display:inline-block;margin-left:14px;font-size:14px;padding:6px 8px;background:var(--accent);color:#000;vertical-align:4px;box-shadow:0 0 0 3px #000}
+.up{color:#35f377}.dn{color:#ff5a5a}
+.asof{font-size:14px;color:var(--muted);text-shadow:2px 2px 0 #000;line-height:1.7}
+.pbarF{height:26px;background:#000;padding:4px;width:360px;margin-top:14px}.pbarF i{display:block;height:100%}
+.stat b{font-size:52px}
+</style></head>
+<body class="v">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="stage"></div>
+<div class="bug" id="bug"><canvas id="bugBall" width="64" height="44" style="position:static"></canvas><div><b id="bugT"></b><i id="bugS"></i></div></div>
+<canvas id="fx" width="1080" height="1920" style="z-index:45"></canvas>
+<div class="flash" id="flash"></div><div class="vign"></div><div class="scan"></div>
+<script src="../../lib/kpl8.js"></script>
+<script>
+/* Scenes come from data.scenes (built by tools/data/build_nfl_report.py, shared with sfx.py):
+   open -> lead0..5 (holo stat-leader cards) -> divh -> div0..7 (division standings) -> powh -> pow0 (#1 spotlight), pow1, pow2 (rank lists) -> outro */
+const {$, P, oq, oc, sine, spr, set, fin, slam, io} = K8;
+let D, TL, SPR = {};
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tag = (ab, c1, c2, cls='') => `<span class="ttag ${cls}" style="--tp:${c1};--ta:${c2}">${ab}</span>`;
+const pct = v => (v >= 99.95 ? '100' : v < .05 ? '<0.1' : v >= 10 ? v.toFixed(0) : v.toFixed(1)) + '%';
+const fmtN = v => Math.round(v).toLocaleString('en-US');
+const scene = (id, html) => `<div class="scene" id="${id}">${html}</div>`;
+function palOf(s){ const [, , , k, i] = s; if (k === 'lead') return D.leaders[i].pal; if (k === 'div') return D.divisions[i].pal;
+  if (k === 'pow') return [D.power.pal1, D.power.pal2, D.power.pal3][i]; return D.neutral }
+function build(){
+  let h = '';
+  h += scene('open', `<canvas id="oBall" width="1080" height="700" style="top:240px"></canvas>
+    <div class="abs c big t-accent" id="o1" style="top:900px;font-size:110px">8-BIT</div>
+    <div class="abs c big" id="o2" style="top:1040px;font-size:96px">GRIDIRON</div>
+    <div class="abs c sh t-accent2" id="o3" style="top:1190px;font-size:34px">${esc(D.episode)}</div>
+    <div class="abs c" id="o4" style="top:1290px"><span class="chip">STAT LEADERS</span>&nbsp;&nbsp;<span class="chip">STANDINGS</span>&nbsp;&nbsp;<span class="chip">POWER</span></div>
+    <div class="abs c asof" id="o5" style="top:1420px">${esc(D.asof)}</div>`);
+  D.leaders.forEach((L, i) => { const mx = L.value, nm = L.name.length > 15 ? 40 : 48;
+    h += scene('lead' + i, `<div class="abs c kicker" id="lk${i}" style="top:262px">STAT LEADER ${i + 1} OF ${D.leaders.length}</div>
+      <div class="card-wrap" id="cw${i}"><div class="card" id="cd${i}"><div class="face pf-accent">
+        <div class="card-hd"><span class="t-accent">${L.label}</span><span class="chip">${L.pos}${L.jersey ? ' #' + L.jersey : ''}</span></div>
+        <div class="card-art stripes"><canvas id="af${i}" width="820" height="560"></canvas><div class="card-ghost" id="gh${i}">${L.team}</div><canvas id="sp${i}" width="820" height="540" style="left:0;top:auto;bottom:0"></canvas></div>
+        <div class="abs c big" style="top:678px;font-size:${nm}px">${esc(L.name)}</div>
+        <div class="abs c t-muted" style="top:752px;font-size:18px">${esc(L.teamName)}</div>
+        <div class="abs c" style="top:804px"><span class="lv" id="lv${i}">0</span><div class="t-muted" style="font-size:16px;margin-top:14px">${L.label} · ${L.rank === '1' ? 'NFL #1' : 'NFL ' + L.rank}</div></div>
+        ${L.runners.map((r, j) => `<div class="run" id="ru${i}_${j}" style="top:${990 + j * 60}px"><span class="t-muted">#${r.rank}</span>${tag(r.team, r.c1, r.c2)}<span>${esc(r.short)}</span><span class="bar"><i id="rb${i}_${j}" style="width:0;background:${r.acc};box-shadow:0 0 10px ${r.acc}"></i></span><span style="text-align:right;color:${r.acc};text-shadow:2px 2px 0 #000">${fmtN(r.value)}</span></div>`).join('')}
+        <div class="card-foot"><span>${esc(D.series)} · ${esc(D.tag)}</span></div>
+        <div class="holo" id="ho${i}"></div><canvas id="sk${i}" width="860" height="1250"></canvas>
+      </div></div></div>`) });
+  h += scene('divh', `<div class="abs c kicker" id="dh1" style="top:820px;font-size:24px">32 TEAMS · 8 DIVISIONS</div><div class="abs c big t-accent" id="dh2" style="top:880px;font-size:80px">DIVISION</div><div class="abs c big" id="dh3" style="top:990px;font-size:80px">STANDINGS</div>`);
+  D.divisions.forEach((d, i) => {
+    h += scene('div' + i, `<div class="abs kicker" id="dk${i}" style="left:70px;top:290px">DIVISION STANDINGS</div><div class="abs title" id="dt${i}" style="left:70px;top:336px;font-size:64px">${d.name}</div>
+      <canvas id="de${i}" width="1080" height="1920"></canvas>
+      ${d.rows.map((r, j) => `<div class="row ${j ? 'pf' : 'pf-accent'} panel" id="dr${i}_${j}" style="top:${480 + j * 250}px;height:200px"><span class="rk">${j + 1}</span>${tag(r.team, r.c1, r.c2)}
+        <div><div class="nm">${r.nick}${r.seed <= 7 ? `<span class="seed">SEED ${r.seed}</span>` : ''}</div>
+        <div class="ln">DIFF <span class="${r.diff >= 0 ? 'up' : 'dn'}">${r.diff > 0 ? '+' : ''}${r.diff}</span> · STRK ${r.streak}<br>DIV ${r.div}${j ? ' · GB ' + r.gb.toFixed(1) : ''}</div></div>
+        <div class="wl" id="dw${i}_${j}">${r.w}-${r.l}${r.t ? '-' + r.t : ''}</div></div>`).join('')}
+      <div class="abs asof" style="left:70px;top:1490px">${esc(D.asof)}</div>`) });
+  h += scene('powh', `<div class="abs c kicker" id="ph1" style="top:820px;font-size:24px">BY ESPN FOOTBALL POWER INDEX</div><div class="abs c big t-accent" id="ph2" style="top:880px;font-size:80px">POWER</div><div class="abs c big" id="ph3" style="top:990px;font-size:80px">RANKINGS</div>`);
+  const pw = D.power.top, one = pw[0], mxF = pw[0].fpiRaw;
+  const tiles = [[one.fpi.toFixed(1), 'FPI', 1], [`${one.w}-${one.l}`, 'RECORD', 0], [one.projW.toFixed(1), 'PROJ WINS', 1], [pct(one.playoffs), 'PLAYOFFS', 0], [pct(one.sb), 'WIN SB', 0], [(one.off > 0 ? '+' : '') + one.off.toFixed(1), 'OFF FPI', 0]];
+  h += scene('pow0', `<div class="abs kicker" style="left:70px;top:290px">POWER RANKINGS · ESPN FPI</div><div class="abs title" style="left:70px;top:336px;font-size:64px">NO. 1</div>
+    <div class="abs card-ghost" id="p0g" style="right:40px;top:1700px;font-size:10px;display:none"></div>
+    <div class="abs c" id="p0t" style="top:500px">${tag(one.team, one.c1, one.c2, 'big1')}</div>
+    <div class="abs c big" id="p0n" style="top:810px;font-size:44px">${esc(one.name)}</div>
+    ${tiles.map((x, j) => `<div class="stat pf panel" id="pt${j}" style="left:${70 + (j % 3) * 320}px;top:${930 + Math.floor(j / 3) * 260}px"><b>${x[0]}</b><i>${x[1]}</i></div>`).join('')}
+    <div class="abs asof" style="left:70px;top:1490px">${esc(D.power.asof)} · RECORDS ${esc(D.tag)}</div>`);
+  const list = (k, rows, top, step, hh) => scene('pow' + k, `<div class="abs kicker" style="left:70px;top:290px">POWER RANKINGS · ESPN FPI</div><div class="abs title" style="left:70px;top:336px;font-size:64px">NO. ${rows[0].rank}-${rows[rows.length - 1].rank}</div>
+    ${rows.map((r, j) => `<div class="row ${j ? 'pf' : 'pf-accent'} panel" id="pr${k}_${j}" style="top:${top + j * step}px;height:${hh}px"><span class="rk">${r.rank}</span>${tag(r.team, r.c1, r.c2)}
+      <div><div class="nm">${esc(r.name.split(' ').slice(-1)[0])} <span class="t-muted" style="font-size:18px">${r.w}-${r.l}${r.t ? '-' + r.t : ''}</span></div>
+      <div class="pbarF"><i id="pb${k}_${j}" style="width:0;background:${r.acc};box-shadow:0 0 12px ${r.acc}"></i></div></div>
+      <div class="wl" style="font-size:44px" id="pv${k}_${j}">${r.fpi.toFixed(1)}</div></div>`).join('')}
+    <div class="abs asof" style="left:70px;top:${top + rows.length * step + 10}px">FPI = PROJ. POINT MARGIN VS AVG TEAM<br>${esc(D.power.asof)}</div>`);
+  h += list(1, pw.slice(1, 6), 470, 196, 166);
+  if (pw.length >= 12) h += list(2, pw.slice(6, 12), 470, 166, 142);
+  h += scene('outro', `<canvas id="fBall" width="1080" height="400" style="top:420px"></canvas>
+    <div class="abs c big t-accent" id="f1" style="top:880px;font-size:72px">8-BIT</div><div class="abs c big" id="f2" style="top:980px;font-size:72px">GRIDIRON</div>
+    <div class="abs c sh t-accent2" id="f3" style="top:1120px;font-size:30px">NEXT UP: WEEK ${D.week + 1}</div>
+    <div class="abs c asof" id="f4" style="top:1230px;font-size:16px">${esc(D.asof)}<br>DATA: ESPN STANDINGS, STAT LEADERS AND FPI</div>`);
+  $('stage').innerHTML = h;
+  document.querySelectorAll('.big1').forEach(e => { e.style.cssText += ';width:560px;height:280px;font-size:150px;box-shadow:inset 0 0 0 12px var(--ta),0 0 0 8px #000,0 30px 0 0 rgba(0,0,0,.5)' });
+  D.leaders.forEach((L, i) => K8.sprite($('sp' + i), SPR[L.id], 7));
+  $('bugT').textContent = D.series; $('bugS').textContent = D.episode;
+  TL = K8.timeline(D.scenes.map(s => [s[0], s[1], s[2]]));
+}
+const cs = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+function render(t){
+  const s = D.scenes.find(s => t >= s[1] && t < s[2]) || D.scenes[D.scenes.length - 1], pal = palOf(s); K8.palette(pal);
+  K8.bgField($('bg').getContext('2d'), t, {bg: pal['--bg'], bg2: pal['--bg2'], spark: [pal['--accent'], pal['--accent2'], '#ffffff'], line: 'rgba(255,255,255,.07)'});
+  // team-coloured slash wipe into each scene
+  const fx = $('fx').getContext('2d'); fx.clearRect(0, 0, 1080, 1920); const nx = D.scenes.find(x => Math.abs(t - x[1]) < .25 && x[1] > 0);
+  if (nx) { const p2 = palOf(nx); K8.slashWipe(fx, t, [nx[1]], [p2['--accent'], p2.c1, p2['--accent2'], '#000']) }
+  const [id, u] = TL.show(t), k = s[3], i = s[4];
+  $('bug').style.display = t > 3.2 && k !== 'outro' ? 'flex' : 'none';
+  { const b = $('bugBall').getContext('2d'); b.clearRect(0, 0, 64, 44); K8.football(b, 32, 22, 4, Math.floor(t * 6)) }
+  let flash = Math.max(0, 1 - Math.abs(t - 1.05) / .15) * .6; document.body.style.transform = '';
+  if (k === 'open') { const c = $('oBall').getContext('2d'); c.clearRect(0, 0, 1080, 700); const p = oq(P(u, 0, 1.0));
+    K8.football(c, 540 + (1 - p) * 700, 350 - Math.sin(p * Math.PI) * 120 + (1 - p) * 200, 30, Math.floor(u * 10)); if (u > 1.0) K8.embers(c, u, {x: 300, y: 600, w: 480}, [pal['--accent'], pal['--accent2'], '#fff'], 18);
+    slam('o1', u, .85); slam('o2', u, 1.05); fin('o3', u, 1.4, .6, 30); fin('o4', u, 1.6, .6, 30); fin('o5', u, 1.9, .6, 20);
+    if (u > 1.05 && u < 1.3) document.body.style.transform = `translate(${Math.sin(u * 90) * 8}px,${Math.cos(u * 70) * 6}px)` }
+  if (k === 'lead') { const L = D.leaders[i], dur = s[2] - s[1];
+    const p = spr(P(u, .05, .85)), out = io(P(u, dur - .45, dur - .05)); fin('lk' + i, u, .1, .5, -20);
+    set('cw' + i, {transform: `translate(${(1 - p) * 500 - out * 1300}px,${Math.sin(u * 1.5) * 8}px) scale(${.75 + .25 * p})`, opacity: Math.min(1, u * 5)});
+    set('cd' + i, {transform: `rotateY(${(1 - p) * -80 + Math.sin(u * 1.2) * 5 - out * 25}deg) rotateX(${Math.cos(u * .9) * 3}deg)`});
+    const c = $('af' + i).getContext('2d'); c.clearRect(0, 0, 820, 560); c.save(); c.translate(410, 300); c.rotate(u * .25); c.globalAlpha = .22; c.fillStyle = pal['--accent'];
+    for (let r = 0; r < 12; r++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(700, -70); c.lineTo(700, 70); c.fill() } c.restore(); c.globalAlpha = 1;
+    K8.embers(c, u, {x: 40, y: 560, w: 740}, [pal['--accent'], pal['--accent2'], '#fff'], 16);
+    const e = sine(P(u, .6, 2.0)); $('lv' + i).textContent = fmtN(L.value * e); $('lv' + i).style.textShadow = `7px 7px 0 var(--shade),11px 11px 0 #000,0 0 ${u > 2 ? 18 + 10 * Math.sin(u * 4) : 0}px var(--accent)`;
+    L.runners.forEach((r, j) => { fin(`ru${i}_${j}`, u, 2.0 + j * .15, .6, 0, 120); $(`rb${i}_${j}`).style.width = (100 * r.value / L.value * sine(P(u, 2.2 + j * .15, 3.0 + j * .15))) + '%' });
+    K8.holo('ho' + i, u); K8.sparkles($('sk' + i).getContext('2d'), u, ['#ffffff', pal['--accent']]); set('gh' + i, {transform: `translateX(${(1 - spr(P(u, .3, 1.1))) * 300}px)`}) }
+  if (k === 'divh' || k === 'powh') { const a = k === 'divh' ? 'dh' : 'ph'; fin(a + '1', u, .05, .5, -30); slam(a + '2', u, .2); slam(a + '3', u, .4); if (u > .4 && u < .6) document.body.style.transform = `translate(${Math.sin(u * 90) * 6}px,0)` }
+  if (k === 'div') { const d = D.divisions[i]; fin('dk' + i, u, .05, .5, -20); fin('dt' + i, u, .15, .6, 0, -200);
+    const c = $('de' + i).getContext('2d'); c.clearRect(0, 0, 1080, 1920);
+    d.rows.forEach((r, j) => { const a = .35 + j * .16; fin(`dr${i}_${j}`, u, a, .7, 0, j % 2 ? 300 : -300);
+      if (j === 0 && d.leadBy >= 3) $(`dr${i}_0`).style.filter = u > 1.2 ? `drop-shadow(0 0 ${14 + 8 * Math.sin(u * 4)}px ${pal['--accent']})` : 'none';
+      if (/^W([3-9]|\d\d)/.test(r.streak) && u > a + .7) K8.embers(c, u, {x: 90, y: 480 + j * 250 + 20, w: 900}, [r.acc, '#ffffff', pal['--accent']], 10) }) }
+  if (k === 'pow' && i === 0) { const one = D.power.top[0]; set('p0t', {transform: `scale(${u < .45 ? 2.4 - 1.4 * oq(P(u, .1, .45)) : 1 + .02 * Math.sin(u * 3)})`, opacity: P(u, .1, .2)});
+    set('p0g', {transform: `translateX(${(1 - spr(P(u, .2, 1.0))) * 400}px)`}); fin('p0n', u, .6, .6, 30);
+    if (u > .45 && u < .7) { flash = Math.max(flash, (1 - P(u, .45, .7)) * .5); document.body.style.transform = `translate(${Math.sin(u * 90) * 8}px,${Math.cos(u * 70) * 6}px)` }
+    document.querySelectorAll('#pow0 .stat').forEach((el, j) => { fin(el, u, 1.0 + j * .14, .7, 60) }) }
+  if (k === 'pow' && i > 0) { const rows = i === 1 ? D.power.top.slice(1, 6) : D.power.top.slice(6, 12), mx = D.power.top[0].fpiRaw;
+    rows.forEach((r, j) => { const a = .3 + j * .16; fin(`pr${i}_${j}`, u, a, .7, 0, -300); const e = sine(P(u, a + .3, a + 1.2));
+      $(`pb${i}_${j}`).style.width = (100 * Math.max(0, r.fpiRaw) / mx * e) + '%'; $(`pv${i}_${j}`).textContent = (r.fpiRaw * e).toFixed(1) }) }
+  if (k === 'outro') { const c = $('fBall').getContext('2d'); c.clearRect(0, 0, 1080, 400); const p = oq(P(u, 0, .9)); K8.football(c, 540, 200 + (1 - p) * 300, 22, Math.floor(u * 8));
+    slam('f1', u, .5); slam('f2', u, .7); fin('f3', u, 1.0, .6, 30); fin('f4', u, 1.3, .6, 20) }
+  $('flash').style.opacity = flash; K8.fadeOut(t, D.end, .6) }
+window.setData = async d => { D = d; for (const L of d.leaders) if (L.sprite) SPR[L.id] = await K8.loadImg('../../' + L.sprite); build() };
+window.render = render;
+</script></body></html>

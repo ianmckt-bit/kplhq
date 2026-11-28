@@ -75,3 +75,6 @@ canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
 [data-logo=league]{background-size:781.6794% 1129.4118%;background-position:50.056% 1.2857%;aspect-ratio:131/136;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
 [data-logo=h]{background-size:299.4152% 498.7013%;background-position:8.5044% 28.013%;aspect-ratio:342/308}
 [data-logo=k]{background-size:290.9091% 478.5047%;background-position:91.369% 27.4897%;aspect-ratio:352/321}
+
+/* ---------- NFL team tag: abbreviation in team colours (never NFL logos). set --tp (primary) --ta (alternate) inline ---------- */
+.ttag{display:inline-flex;align-items:center;justify-content:center;background:var(--tp,#333);color:#fff;font-size:28px;padding:12px 14px;box-shadow:inset 0 0 0 5px var(--ta,#fff),0 0 0 4px var(--ink);text-shadow:3px 3px 0 #000;flex:none}

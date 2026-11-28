@@ -87,7 +87,8 @@ Team themes follow the team's real logo colours, sampled from the site sprite. A
 
 ## 9. Sound
 
-- **Effects only, no music bed.** That's the house preference, set on the first promo.
+- **Effects only, no music bed** for KPL videos. That's the house preference, set on the first promo.
+- **Exception: the 8-Bit Gridiron NFL series** uses an N64-style gritty beat (`templates/nfl-report/music.py`: 92 BPM boom-bap, 22 kHz sample-and-hold, 12-bit crush, tape echo, orchestra hits on section headers), ducked under crisp effects (pulse blips with click transients, short swishes).
 - Square-wave blips and triangle kicks, synthesized in Python per video (`sfx.py`), with every event timed to the page's timeline.
 - Count-ups tick, slams get a kick and crash, cards and records get coin sounds. Holiday cues: gobble, candle crackle, organ swell (House of Heck).
 - Normalized by the export step to about -14 LUFS with a -1 dBTP true peak.

@@ -14,6 +14,7 @@ kpl8bit/
   assets/players      8-bit player sprites (<espnId>.png small, <espnId>_hero.png large)
   templates/          data-driven starting points: copy one per new video
     player-card/      holo stat card: open -> card -> box score -> season chart -> matchup -> outro
+    nfl-report/       8-BIT GRIDIRON (NFL-only series, no KPL branding): stat-leader holo cards, 8 division tables, ESPN FPI power rankings; every slide in a team's colours; ships music.py (N64 gritty beat)
   examples/           every video made so far, as reference (index.html + data.json + sfx.py)
   tools/
     render.js         page -> PNG frames (Playwright)
@@ -54,6 +55,18 @@ tools/make_video.sh examples/<name> 31.5 reels
 - **Wording:** put wording overrides (titles, kickers, footers) in a small `copy.*.json` and pass it with `--copy`. Numbers always come from ESPN.
 - **Breakdown check:** the builder verifies that the scoring breakdown adds up to ESPN's fantasy total and warns if not. Passing, fumbles and 2-point plays aren't modelled yet, so for QBs the breakdown needs extending in `build_player_card.py`.
 - **Paths:** pages load `../../lib` and `../../assets`, so a video folder must sit two levels under `kpl8bit/` (for example `examples/<name>`).
+
+## 8-Bit Gridiron (NFL series, no KPL branding)
+
+```bash
+tools/data/fetch_nfl.sh /tmp/nflraw 12                       # standings, leaders, FPI, scoreboard, team colours (site.web.api.espn.com)
+python3 -I tools/data/build_nfl_report.py /tmp/nflraw 12 templates/nfl-report/data.example.json
+tools/make_video.sh templates/nfl-report "$(python3 -c "import json;print(json.load(open('templates/nfl-report/data.example.json'))['end'])")" reels gridiron-week12
+```
+
+- The builder derives each slide's palette from the featured team's ESPN colours and writes the scene timeline into the data (shared by the page, `sfx.py` and `music.py`). Before every game is final it stamps "AS OF ... X OF 16 GAMES FINAL"; rerun after Monday night for a clean "THROUGH WEEK N".
+- Leader sprites must exist in `assets/players/<id>_hero.png` (the builder warns).
+- **Music:** if a video folder has `music.py`, `make_video.sh` mixes it under the effects with ducking (`tools/mix.py`). `MUSIC=0` turns it off and `MUSIC_GAIN=.4` lowers it. KPL videos remain effects only.
 
 ## Data sources
 
