@@ -375,16 +375,28 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
 @media (max-width:899px){.quick{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:76px 16px 20px;gap:14px;align-items:stretch;overflow-y:auto}.qv-card{height:min(52svh,480px)}.qv-close{top:70px;right:12px}.qv-info h2{font-size:24px}}
 
 /* ---------- Auto crop / enhance ---------- */
-.proc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.proc .chip{min-height:40px}
-.proc-status{font-size:13px;color:var(--muted);margin:0 0 12px;min-height:20px}
+.proc-status{font-size:13px;color:var(--muted);margin:0;min-height:20px}
+/* Cropper: photo and card face side by side, same height, tools underneath */
+.cropper{display:flex;flex-direction:column;gap:12px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.25)}
+.crop-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:stretch}
+.crop-pane{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.crop-pane figcaption{font-size:12px;color:var(--dim);text-align:center}
+.crop-box{height:min(46svh,440px);display:grid;place-items:center;min-width:0}
+.crop-frame{position:relative;touch-action:none;max-width:100%}
+.crop-frame canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
+.crop-frame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.crop-frame svg circle:focus-visible{outline:none;stroke:#fff;stroke-width:3.5}
+.crop-out .ed-canvas-wrap{width:auto;height:auto;perspective:none}
+.crop-out .ed-canvas-wrap canvas{height:min(46svh,440px);width:auto;max-width:none;aspect-ratio:63/88;box-shadow:0 18px 40px rgba(0,0,0,.6);border-radius:4.6%/3.3%}
+.crop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.crop-tools .chip{min-height:40px}
+.crop-angle{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;font-size:13px;color:var(--muted);flex:1 1 240px;max-width:360px}
+.crop-angle input{flex:1;min-width:100px}
+.crop-angle output{font-size:12px;color:var(--text);min-width:44px;text-align:right}
+.editor-crop{grid-template-columns:1fr}
+@media (max-width:899px){.crop-row{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:10px}.crop-box{height:min(34svh,300px)}.crop-out .ed-canvas-wrap canvas{height:min(34svh,300px)}.cropper{padding:10px}.crop-tools .spacer{display:none}}
 .proc-status.ok{color:var(--ok)}
 .proc-status.warn{color:var(--accent)}
-.detect{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
-.detect canvas{width:132px;height:auto;border-radius:8px;background:#000;border:1px solid var(--line-2)}
-.detect p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
-.ed-canvas-wrap .cmp{position:absolute;left:10px;top:10px;font:600 11px var(--font-mono);letter-spacing:.08em;background:rgba(0,0,0,.7);padding:4px 8px;border-radius:6px;opacity:0;transition:opacity .15s}
-.ed-canvas-wrap.comparing .cmp{opacity:1}
 .ed-canvas-wrap{position:relative}
 .export-prev{display:grid;place-items:center;gap:14px;text-align:center}
 .export-prev img{max-height:56svh;width:auto;border-radius:4.6%/3.3%;box-shadow:0 24px 50px rgba(0,0,0,.6)}
@@ -1043,18 +1055,21 @@ function homography(src, dst){
     for (let r = 0; r < 8; r++){ if (r === c) continue; const f = A[r][c]/A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f*A[c][k]; b[r] -= f*b[c]; } }
   return b.map((v, i) => v/A[i][i]);
 }
-function warpCard(img, quad){
-  const {c: sc} = toCanvas(img, 2400), sx = sc.width/img.width; const sd = sc.getContext('2d').getImageData(0, 0, sc.width, sc.height), S = sd.data, sw = sc.width, sh = sc.height;
-  const hm = homography([[0, 0], [W, 0], [W, H], [0, H]], quad.map(p => [p[0]*sx, p[1]*sx]));
-  const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d'); const od = og.createImageData(W, H), O = od.data;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
-    const z = hm[6]*x + hm[7]*y + 1, u = (hm[0]*x + hm[1]*y + hm[2])/z, v = (hm[3]*x + hm[4]*y + hm[5])/z;
+// map quad (source pixels, tl,tr,br,bl) of `src` onto an ow×oh rectangle
+function warpQuad(src, quad, ow = W, oh = H){
+  const sw = src.width, sh = src.height; const S = (src.getContext ? src : toCanvas(src, 4096).c).getContext('2d').getImageData(0, 0, sw, sh).data;
+  const hm = homography([[0, 0], [ow, 0], [ow, oh], [0, oh]], quad);
+  const out = document.createElement('canvas'); out.width = ow; out.height = oh; const og = out.getContext('2d'); const od = og.createImageData(ow, oh), O = od.data;
+  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++){
+    const z = hm[6]*x + hm[7]*y + 1, u = (hm[0]*x + hm[1]*y + hm[2])/z, v = (hm[3]*x + hm[4]*y + hm[5])/z, o = (y*ow + x)*4;
+    if (u < -1 || v < -1 || u > sw || v > sh){ O[o] = O[o + 1] = O[o + 2] = 17; O[o + 3] = 255; continue; }
     const x0 = Math.max(0, Math.min(sw - 2, u | 0)), y0 = Math.max(0, Math.min(sh - 2, v | 0)), fx = Math.min(1, Math.max(0, u - x0)), fy = Math.min(1, Math.max(0, v - y0));
-    const i00 = (y0*sw + x0)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4, o = (y*W + x)*4;
+    const i00 = (y0*sw + x0)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4;
     for (let k = 0; k < 3; k++) O[o + k] = (S[i00 + k]*(1 - fx) + S[i10 + k]*fx)*(1 - fy) + (S[i01 + k]*(1 - fx) + S[i11 + k]*fx)*fy;
     O[o + 3] = 255; }
   og.putImageData(od, 0, 0); return out;
 }
+function warpCard(img, quad){ const {c, s: k} = toCanvas(img, 2400); return warpQuad(c, quad.map(p => [p[0]*k, p[1]*k])); }
 // auto levels + gentle white balance + vibrance + unsharp mask
 function enhanceCanvas(src){
   const w = src.width, h = src.height, out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'); g.drawImage(src, 0, 0);
@@ -1827,8 +1842,8 @@ function uploadPane(pane){
   const handle = async file => {
     if (!file || !file.type.startsWith('image')){ toast('That file isn’t an image.', 'err'); return; }
     try { const {blob, img} = await normalizeBlob(file, 3000); const ratio = img.width/img.height;
-      const d = blankCard(); d.image = blob; d.source = 'Upload'; d.imageInfo = imageInfo(blob, img); d.mode = Math.abs(ratio - 63/88) < .07 ? 'scan' : 'template';
-      if (d.mode === 'scan') d.attacks = []; d.name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40);
+      const d = blankCard(); d.image = blob; d.source = 'Upload'; d.imageInfo = imageInfo(blob, img); d.mode = 'scan';
+      d.attacks = []; d.name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40);
       openEditor(d, img, true, {auto:true}); }
     catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); }
   };
@@ -1876,63 +1891,139 @@ async function startFromOnline(data){
   openEditor(d, img, true);
 }
 
-let draft = null, draftImg = null, draftIsNew = false, draftOrig = null, procInfo = null;
+let draft = null, draftImg = null, draftIsNew = false, draftOrig = null;
 function openEditor(card, img, isNew, opts = {}){
   stopCam(); draft = structuredCloneSafe(card); draftImg = img; draftIsNew = isNew;
-  draftOrig = img && draft.image ? {img, blob:draft.image, rot:0} : null; procInfo = null; draft.proc = {crop:false, enhance:false};
+  draftOrig = null; CROP.cache.clear();
   if (modal.el.hidden) openModal();
   modal.title.textContent = isNew ? 'Format your card' : 'Edit card';
-  renderEditor();
-  if (opts.auto && draftOrig) runProcessing({crop:true, enhance:true});
+  const begin = (orig, auto) => { draftOrig = orig; if (orig){ cropStart(auto); draft.adjust = {...(draft.adjust || {}), zoom:1, x:0, y:0}; } renderEditor(); };
+  if (card.original) blobToImage(card.original).then(o => begin({img:o, blob:card.original}, false)).catch(() => begin(null));
+  else if (img && draft.image && card.mode !== 'template') begin({img, blob:draft.image}, true);
+  else begin(null);
 }
-// Rebuild the card image from the untouched original with the chosen steps
-async function runProcessing(next){
-  if (!draftOrig) return; Object.assign(draft.proc, next);
-  const st = $('#procStatus'); if (st){ st.className = 'proc-status'; st.textContent = 'Working…'; }
-  await new Promise(r => setTimeout(r, 30));
-  let base = draftOrig.img; for (let i = 0; i < draftOrig.rot; i++) base = rotateImage(base);
-  let canvas = null; procInfo = {};
-  if (draft.proc.crop){ const det = detectCard(base); procInfo.det = det;
-    if (det.quad){ canvas = warpCard(base, det.quad); draft.mode = 'scan'; if (draftIsNew) draft.attacks = draft.attacks.filter(a => a.name || a.text); }
-  }
-  if (!canvas){ const c = document.createElement('canvas'); c.width = base.width; c.height = base.height; c.getContext('2d').drawImage(base, 0, 0); canvas = c; }
-  if (draft.proc.enhance) canvas = enhanceCanvas(canvas);
-  const blob = await canvasBlob(canvas, 'image/jpeg'); draft.image = blob; draftImg = await blobToImage(blob); draft.imageInfo = imageInfo(blob, draftImg);
-  draft.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1};
-  renderEditor();
+/* ---------- Cropper: four-corner frame over the photo, straighten + 90° rotation, live card preview ---------- */
+const CROP = { cache:new Map(), drag:null, raf:0, finalT:0, busy:false, status:'' };
+// the original photo turned by rot90 steps + a fine angle, on a canvas that holds the whole rotated photo
+function cropBase(maxDim){
+  const c = draft.crop, key = `${c.rot90}|${c.angle}|${maxDim}`; if (CROP.cache.has(key)) return CROP.cache.get(key);
+  const img = draftOrig.img, th = (c.rot90*90 + c.angle)*Math.PI/180, cs = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+  const bw = img.width*cs + img.height*sn, bh = img.width*sn + img.height*cs, k = Math.min(1, maxDim/Math.max(bw, bh));
+  const out = document.createElement('canvas'); out.width = Math.round(bw*k); out.height = Math.round(bh*k); const g = out.getContext('2d');
+  g.fillStyle = '#111'; g.fillRect(0, 0, out.width, out.height); g.translate(out.width/2, out.height/2); g.rotate(th); g.imageSmoothingQuality = 'high';
+  g.drawImage(img, -img.width*k/2, -img.height*k/2, img.width*k, img.height*k);
+  if (CROP.cache.size > 8) CROP.cache.clear(); CROP.cache.set(key, out); return out;
 }
-function drawDetection(){
-  const cv = $('#detCanvas'); if (!cv || !draftOrig) return; let base = draftOrig.img; for (let i = 0; i < draftOrig.rot; i++) base = rotateImage(base);
-  const {c, s} = toCanvas(base, 264); cv.width = c.width; cv.height = c.height; const g = cv.getContext('2d'); g.drawImage(c, 0, 0);
-  const q = procInfo?.det?.quad; if (q){ g.strokeStyle = '#53d6a6'; g.lineWidth = 3; g.beginPath(); q.forEach((p, i) => { const x = p[0]*s, y = p[1]*s; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.stroke();
-    q.forEach(p => { g.fillStyle = '#53d6a6'; g.beginPath(); g.arc(p[0]*s, p[1]*s, 4, 0, 7); g.fill(); }); }
+// largest centred card-shaped frame (normalised corners)
+function defaultQuad(base){ const ar = base.width/base.height, card = 63/88; let w, h; if (ar > card){ h = .92; w = h*card/ar; } else { w = .92; h = w*ar/card; }
+  const x0 = (1 - w)/2, y0 = (1 - h)/2; return [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]]; }
+function cropDetect(){
+  const base = cropBase(1600), det = detectCard(base);
+  if (det.quad){ draft.crop.q = det.quad.map(p => [p[0]/base.width, p[1]/base.height]); CROP.status = 'ok:Card found — the frame is on its edges. Drag a corner to fine-tune.'; }
+  else if (det.full){ draft.crop.q = [[0, 0], [1, 0], [1, 1], [0, 1]]; CROP.status = 'ok:The card already fills the photo, so the frame covers all of it.'; }
+  else { draft.crop.q = defaultQuad(base); CROP.status = 'warn:Couldn’t find the card (' + det.reason.replace(/\.$/, '') + '). Drag the corners onto its edges.'; }
 }
-function structuredCloneSafe(c){ const {image, ...rest} = c; const out = JSON.parse(JSON.stringify(rest)); out.image = image || null; return out; }
+function cropStart(auto){
+  draft.crop = Object.assign({angle:0, rot90:0, enhance:true, q:null}, draft.crop || {}); CROP.cache.clear();
+  if (!draft.crop.q || auto) cropDetect(); else CROP.status = 'ok:Drag the corners onto the card’s edges.';
+}
+const cropQuadPx = base => draft.crop.q.map(p => [p[0]*base.width, p[1]*base.height]);
+// fast preview while adjusting; full-resolution render when the adjustment settles
+function cropPreview(){
+  cancelAnimationFrame(CROP.raf); CROP.raf = requestAnimationFrame(() => {
+    const cv = $('#edCanvas'); if (!cv || !draftOrig) return; const base = cropBase(1000);
+    let out = warpQuad(base, cropQuadPx(base), 360, 503); if (draft.crop.enhance) out = enhanceCanvas(out);
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); drawCover(g, out, 0, 0, W, H, draft.adjust);
+    drawCropOverlay();
+  });
+  clearTimeout(CROP.finalT); CROP.busy = true; CROP.finalT = setTimeout(cropFinal, 260);
+}
+async function cropFinal(){
+  if (!draftOrig || !draft?.crop || CROP.drag){ CROP.busy = false; return; }
+  const base = cropBase(2600); let out = warpQuad(base, cropQuadPx(base)); if (draft.crop.enhance) out = enhanceCanvas(out);
+  const blob = await canvasBlob(out, 'image/jpeg'); if (!draft) return;
+  draft.image = blob; draftImg = await blobToImage(blob); draft.imageInfo = imageInfo(blob, draftImg); draft.mode = 'scan';
+  const ii = $('#imgInfo'); if (ii) ii.textContent = `${draft.imageInfo.type} · ${draft.imageInfo.w}×${draft.imageInfo.h} · ${draft.imageInfo.kb} KB`;
+  preview(); CROP.busy = false;
+}
+function drawSrc(){
+  const cv = $('#srcCanvas'), frame = $('#cropFrame'); if (!cv || !draftOrig) return; const base = cropBase(1000);
+  const boxH = frame.parentElement.clientHeight || 420, boxW = frame.parentElement.clientWidth || 420, k = Math.min(boxW/base.width, boxH/base.height);
+  const dw = Math.round(base.width*k), dh = Math.round(base.height*k), dpr = Math.min(2, devicePixelRatio || 1);
+  frame.style.width = dw + 'px'; frame.style.height = dh + 'px'; cv.width = Math.round(dw*dpr); cv.height = Math.round(dh*dpr);
+  cv.getContext('2d').drawImage(base, 0, 0, cv.width, cv.height); drawCropOverlay();
+}
+function drawCropOverlay(){
+  const svg = $('#cropSvg'), frame = $('#cropFrame'); if (!svg || !draft?.crop?.q) return; const w = frame.clientWidth, h = frame.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); const P = draft.crop.q.map(p => [p[0]*w, p[1]*h]); const poly = P.map(p => p.join(',')).join(' ');
+  const mid = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t];
+  const thirds = [1/3, 2/3].flatMap(t => [[mid(P[0], P[1], t), mid(P[3], P[2], t)], [mid(P[0], P[3], t), mid(P[1], P[2], t)]]);
+  svg.innerHTML = `<path d="M0 0H${w}V${h}H0Z M${P.map(p => p.join(' ')).join(' L')}Z" fill="rgba(0,0,0,.58)" fill-rule="evenodd"/>
+    ${thirds.map(([a, b]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`).join('')}
+    <polygon points="${poly}" fill="transparent" stroke="var(--accent)" stroke-width="2" data-move style="cursor:move"/>
+    ${P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2.5" tabindex="0" role="slider" aria-label="${['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'][i]} corner — arrow keys move it" data-corner="${i}" style="cursor:grab"/>`).join('')}`;
+}
+function bindCropper(){
+  const svg = $('#cropSvg'); if (!svg) return;
+  const toN = e => { const r = svg.getBoundingClientRect(); return [clamp((e.clientX - r.left)/r.width, -.02, 1.02), clamp((e.clientY - r.top)/r.height, -.02, 1.02)]; };
+  svg.addEventListener('pointerdown', e => { const t = e.target; const corner = t.dataset?.corner, move = t.hasAttribute?.('data-move');
+    if (corner == null && !move) return; e.preventDefault(); svg.setPointerCapture(e.pointerId);
+    CROP.drag = {corner: corner != null ? +corner : null, start:toN(e), q0:draft.crop.q.map(p => [...p])}; });
+  svg.addEventListener('pointermove', e => { if (!CROP.drag) return; const n = toN(e), d = CROP.drag;
+    if (d.corner != null) draft.crop.q[d.corner] = n; else { const dx = n[0] - d.start[0], dy = n[1] - d.start[1]; draft.crop.q = d.q0.map(p => [p[0] + dx, p[1] + dy]); }
+    cropPreview(); });
+  const end = () => { if (!CROP.drag) return; CROP.drag = null; cropPreview(); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('keydown', e => { const i = e.target.dataset?.corner; if (i == null) return; const st = e.shiftKey ? .02 : .004;
+    const d = {ArrowLeft:[-st, 0], ArrowRight:[st, 0], ArrowUp:[0, -st], ArrowDown:[0, st]}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
+    const q = draft.crop.q[+i]; q[0] = clamp(q[0] + d[0], -.02, 1.02); q[1] = clamp(q[1] + d[1], -.02, 1.02); cropPreview(); requestAnimationFrame(() => $(`[data-corner="${i}"]`)?.focus()); });
+  const ang = $('#cropAngle'), out = $('#cropAngleOut');
+  ang.addEventListener('input', () => { draft.crop.angle = +ang.value; out.textContent = (+ang.value).toFixed(1) + '°'; drawSrc(); cropPreview(); });
+  $$('[data-crop]', modal.body).forEach(b => b.onclick = () => { const k = b.dataset.crop;
+    if (k === 'rot90'){ draft.crop.rot90 = (draft.crop.rot90 + 1) % 4; cropDetect(); }
+    else if (k === 'auto') cropDetect();
+    else if (k === 'reset'){ draft.crop.angle = 0; draft.crop.q = defaultQuad(cropBase(1000)); CROP.status = 'ok:Frame reset. Drag the corners onto the card’s edges.'; }
+    else if (k === 'enhance') draft.crop.enhance = !draft.crop.enhance;
+    renderEditor(); });
+  new ResizeObserver(() => drawSrc()).observe($('#cropFrame').parentElement);
+  drawSrc(); cropPreview();
+}
+function structuredCloneSafe(c){ const {image, original, ...rest} = c; const out = JSON.parse(JSON.stringify(rest)); out.image = image || null; out.original = original || null; return out; }
 const typeOpts = (sel, blank) => (blank ? `<option value="">${blank}</option>` : '') + TYPE_NAMES.map(t => `<option ${t === sel ? 'selected' : ''}>${t}</option>`).join('');
 function renderEditor(){
   const d = draft, a = d.adjust || (d.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1});
   const isPoke = d.category === 'Pokemon';
   const rng = (f, label, min, max, st) => `<label class="range"><span>${label}</span><input type="range" data-f="adjust.${f}" data-num min="${min}" max="${max}" step="${st}" value="${a[f] ?? (f === 'x' || f === 'y' ? 0 : 1)}"><output>${(+(a[f] ?? (f === 'x' || f === 'y' ? 0 : 1))).toFixed(2)}</output></label>`;
-  modal.body.innerHTML = `<div class="editor">
-    <div class="ed-preview">
-      <div class="seg" role="group" aria-label="Display mode"><button type="button" data-mode="scan" aria-pressed="${d.mode === 'scan'}" ${draftImg ? '' : 'disabled title="Add an image to use full-scan mode"'}>Full scan</button><button type="button" data-mode="template" aria-pressed="${d.mode === 'template'}">Card template</button></div>
-      <div class="ed-canvas-wrap" id="edWrap"><canvas id="edCanvas" width="${W}" height="${H}" role="img" aria-label="Card preview"></canvas><span class="cmp">ORIGINAL</span></div>
+  const cropMode = d.mode === 'scan' && !!draftOrig, [stKind, stText] = (CROP.status || ':').split(/:(.*)/s);
+  const modeSeg = `<div class="seg" role="group" aria-label="Display mode"><button type="button" data-mode="scan" aria-pressed="${d.mode === 'scan'}" ${draftImg ? '' : 'disabled title="Add an image to use full-scan mode"'}>Full scan</button><button type="button" data-mode="template" aria-pressed="${d.mode === 'template'}">Card template</button></div>`;
+  modal.body.innerHTML = `${cropMode ? `<section class="cropper" aria-label="Crop and straighten your photo">
+      <div class="crop-row">
+        <figure class="crop-pane crop-src"><div class="crop-box"><div class="crop-frame" id="cropFrame"><canvas id="srcCanvas" aria-label="Your photo"></canvas><svg id="cropSvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><figcaption>Your photo · drag the corners onto the card’s edges</figcaption></figure>
+        <figure class="crop-pane crop-out"><div class="crop-box"><div class="ed-canvas-wrap" id="edWrap"><canvas id="edCanvas" width="${W}" height="${H}" role="img" aria-label="Card face preview"></canvas></div></div><figcaption>On the 3D card</figcaption></figure>
+      </div>
+      <div class="crop-tools">
+        <label class="crop-angle" for="cropAngle"><span>Straighten</span><input type="range" id="cropAngle" min="-45" max="45" step="0.5" value="${d.crop.angle}"><output id="cropAngleOut" class="mono">${(+d.crop.angle).toFixed(1)}°</output></label>
+        <button type="button" class="chip" data-crop="rot90">${ico('rotate')}Rotate 90°</button>
+        <button type="button" class="chip" data-crop="auto">${ico('layers')}Auto-detect</button>
+        <button type="button" class="chip" data-crop="reset">${ico('reset')}Reset</button>
+        <button type="button" class="chip" data-crop="enhance" aria-pressed="${!!d.crop.enhance}">${ico('wand')}Enhance</button>
+        <div class="spacer"></div>${modeSeg}
+      </div>
+      <p class="proc-status ${stKind}" id="procStatus" role="status">${esc(stText || '')}</p>
+    </section>` : ''}
+    <div class="editor ${cropMode ? 'editor-crop' : ''}">
+    ${cropMode ? '' : `<div class="ed-preview">
+      ${modeSeg}
+      <div class="ed-canvas-wrap" id="edWrap"><canvas id="edCanvas" width="${W}" height="${H}" role="img" aria-label="Card preview"></canvas></div>
       <p class="help" style="margin:0">${d.mode === 'scan' ? 'Your image is the whole card face. Holo foil is applied to the artwork area.' : 'Your image is placed in the art window and the card is typeset from the fields.'}</p>
-    </div>
+    </div>`}
     <form class="ed-form" id="edForm" autocomplete="off" novalidate>
       <div class="autofill" id="autofill" hidden></div>
       <details open><summary>Image</summary><div class="dbody">
-        ${draftOrig ? `<div class="proc" role="group" aria-label="Photo clean-up">
-          <button type="button" class="chip" data-proc="crop" aria-pressed="${!!draft.proc?.crop}">${ico('layers')}Auto crop</button>
-          <button type="button" class="chip" data-proc="enhance" aria-pressed="${!!draft.proc?.enhance}">${ico('wand')}Enhance</button>
-          <button type="button" class="chip" data-proc="rotate">${ico('rotate')}Rotate 90°</button>
-          <button type="button" class="chip" id="cmpBtn" aria-label="Hold to compare with the original photo">Hold to compare</button></div>
-        <p class="proc-status ${procInfo?.det ? (procInfo.det.quad ? 'ok' : 'warn') : ''}" id="procStatus" role="status">${procInfo?.det ? (procInfo.det.quad ? 'Card found — straightened and cropped to the card edges.' : (procInfo.det.full ? 'The card already fills the photo, so nothing was cropped.' : 'Couldn’t find the card: ' + procInfo.det.reason + ' Try a plain, contrasting background, or use the sliders below.')) : (draft.proc?.enhance ? 'Enhanced.' : 'Original photo.')}</p>
-        ${procInfo?.det ? `<div class="detect"><canvas id="detCanvas" aria-label="Your original photo with the detected card outline"></canvas><p>${procInfo.det.quad ? 'Detected outline on your original photo. The corners are mapped onto the 3D card’s face.' : 'Your original photo — no card outline was found.'}</p></div>` : ''}` : ''}
         <div class="side-row" style="margin:0 0 12px"><label class="btn" style="flex:1">${ico('image')}${draftImg ? 'Replace image' : 'Add image'}<input type="file" id="edFile" accept="image/*" hidden></label>
         ${draftImg ? `<button type="button" class="btn" id="edRemoveImg">Remove</button>` : ''}</div>
         ${draftImg && draft.imageInfo ? `<p class="img-info mono" id="imgInfo">${draft.imageInfo.type} · ${draft.imageInfo.w}×${draft.imageInfo.h} · ${draft.imageInfo.kb} KB</p>` : ''}
-        ${draftImg ? rng('zoom', 'Zoom', .5, 3, .01) + rng('x', 'Offset X', -.5, .5, .005) + rng('y', 'Offset Y', -.5, .5, .005) + rng('bright', 'Brightness', .5, 1.6, .01) + rng('contrast', 'Contrast', .5, 1.6, .01) + rng('sat', 'Saturation', 0, 2, .01) : '<p class="help" style="text-align:left;margin:0 0 8px">No image yet — the template generates artwork from the card’s type.</p>'}
+        ${draftImg ? (cropMode ? '' : rng('zoom', 'Zoom', .5, 3, .01) + rng('x', 'Offset X', -.5, .5, .005) + rng('y', 'Offset Y', -.5, .5, .005)) + rng('bright', 'Brightness', .5, 1.6, .01) + rng('contrast', 'Contrast', .5, 1.6, .01) + rng('sat', 'Saturation', 0, 2, .01) : '<p class="help" style="text-align:left;margin:0 0 8px">No image yet — the template generates artwork from the card’s type.</p>'}
       </div></details>
       <details open><summary>Identity</summary><div class="dbody">
         <button type="button" class="btn" id="edLookup" style="width:100%;margin-bottom:12px">${ico('wand')}Autofill from online database</button>
@@ -1982,7 +2073,8 @@ function renderMoves(){
     (draft.attacks.length < 4 ? `<button type="button" class="btn" id="addMove" style="width:100%">${ico('plus')}Add move</button>` : '');
 }
 let pvRaf = 0;
-function preview(){ cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(() => { const cv = $('#edCanvas'); if (cv) renderFront(draft, draftImg, cv); }); }
+function preview(){ cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(() => { const cv = $('#edCanvas'); if (!cv) return; if (d0CropMode() && CROP.busy) return; renderFront(draft, draftImg, cv); }); }
+const d0CropMode = () => draft?.mode === 'scan' && !!draftOrig && !!$('#cropSvg');
 function bindEditor(){
   const form = $('#edForm');
   form.addEventListener('input', e => {
@@ -1990,7 +2082,7 @@ function bindEditor(){
     if (t.dataset.f){ let v = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.num) v = parseFloat(v) || 0; setPath(draft, t.dataset.f, v);
       if (t.type === 'range') t.nextElementSibling.textContent = (+v).toFixed(2);
       if (t.dataset.f === 'name'){ t.removeAttribute('aria-invalid'); $('#ed-name-err').hidden = true; }
-      if (t.dataset.rerender) renderEditor(); else preview(); }
+      if (t.dataset.rerender) renderEditor(); else if (d0CropMode() && t.dataset.f.startsWith('adjust.')) cropPreview(); else preview(); }
     else if (t.dataset.atk){ const i = +t.closest('.atk').dataset.i; draft.attacks[i][t.dataset.atk] = t.type === 'checkbox' ? t.checked : t.value;
       if (t.type === 'checkbox'){ if (t.checked) draft.attacks[i].cost = []; renderMoves(); } preview(); }
   });
@@ -2012,15 +2104,12 @@ function bindEditor(){
         renderEditor(); toast('Card details filled in from ' + data.source + '.'); }, true); } }
   });
   $$('[data-mode]', modal.body).forEach(b => b.onclick = () => { draft.mode = b.dataset.mode; if (draft.mode === 'template' && !draft.attacks.length) draft.attacks = [{name:'', cost:['Colorless'], damage:'', text:'', ability:false}]; renderEditor(); });
-  const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f, 3000); draftOrig = {img, blob, rot:0}; procInfo = null; draft.proc = {crop:false, enhance:false}; draft.image = blob; draftImg = img; draft.imageInfo = imageInfo(blob, img); await runProcessing({crop:true, enhance:true}); } catch { toast('Couldn’t read that image.', 'err'); } };
-  const rm = $('#edRemoveImg'); if (rm) rm.onclick = () => { draft.image = null; draftImg = null; draftOrig = null; procInfo = null; draft.imageInfo = null; draft.mode = 'template'; renderEditor(); };
-  $$('[data-proc]', modal.body).forEach(b => b.onclick = () => { const k = b.dataset.proc; if (k === 'rotate'){ draftOrig.rot = (draftOrig.rot + 1) % 4; runProcessing({}); } else runProcessing({[k]: !draft.proc[k]}); });
-  const cmp = $('#cmpBtn'); if (cmp){ const on = () => { const cv = $('#edCanvas'); if (!cv || !draftOrig) return; $('#edWrap').classList.add('comparing'); let base = draftOrig.img; for (let i = 0; i < draftOrig.rot; i++) base = rotateImage(base); const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const s = Math.min(W/base.width, H/base.height); g.drawImage(base, (W - base.width*s)/2, (H - base.height*s)/2, base.width*s, base.height*s); };
-    const off = () => { $('#edWrap')?.classList.remove('comparing'); preview(); };
-    cmp.addEventListener('pointerdown', on); ['pointerup','pointerleave','pointercancel'].forEach(ev => cmp.addEventListener(ev, off)); cmp.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); on(); } }); cmp.addEventListener('keyup', off); }
-  drawDetection();
+  const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f, 3000);
+    draftOrig = {img, blob}; CROP.cache.clear(); draft.crop = null; draft.image = blob; draftImg = img; draft.imageInfo = imageInfo(blob, img); draft.mode = 'scan'; cropStart(true); renderEditor(); } catch { toast('Couldn’t read that image.', 'err'); } };
+  const rm = $('#edRemoveImg'); if (rm) rm.onclick = () => { draft.image = null; draftImg = null; draftOrig = null; draft.crop = null; draft.imageInfo = null; draft.mode = 'template'; renderEditor(); };
+  if (d0CropMode()) bindCropper();
   const wrap = $('#edWrap'), cv = $('#edCanvas');
-  wrap.onpointermove = e => { if (reducedMotion || e.pointerType !== 'mouse') return; const r = wrap.getBoundingClientRect(); const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5; cv.style.transform = `rotateY(${x*18}deg) rotateX(${-y*14}deg)`; };
+  wrap.onpointermove = e => { if (reducedMotion || e.pointerType !== 'mouse' || d0CropMode()) return; const r = wrap.getBoundingClientRect(); const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5; cv.style.transform = `rotateY(${x*18}deg) rotateX(${-y*14}deg)`; };
   wrap.onpointerleave = () => cv.style.transform = '';
   $('#edCancel').onclick = closeModal;
   const back = $('#edBack'); if (back) back.onclick = () => openAdd(draft.source === 'Scan' ? 'scan' : draft.source === 'Upload' ? 'upload' : /tcg/i.test(draft.source) ? 'search' : 'manual');
@@ -2033,6 +2122,8 @@ async function saveDraft(){
   d.weaknesses = (d.weaknesses || []).filter(w => w?.type); d.resistances = (d.resistances || []).filter(w => w?.type);
   d.attacks = (d.attacks || []).filter(a => a.name || a.text); d.qty = Math.max(1, parseInt(d.qty) || 1);
   if (d.mode === 'scan' && !d.image) d.mode = 'template';
+  if (CROP.busy){ clearTimeout(CROP.finalT); CROP.busy = false; await cropFinal(); }
+  if (draftOrig && d.mode === 'scan'){ d.original = draftOrig.blob; } else if (!draftOrig){ d.original = null; d.crop = null; }
   delete d.proc; d.rev = (d.rev || 0) + 1; d.updatedAt = Date.now();
   const i = state.cards.findIndex(c => c.id === d.id); if (i >= 0) state.cards[i] = d; else state.cards.unshift(d);
   await saveCard(d); const wasNew = draftIsNew; closeModal(); refreshSide();
@@ -2064,7 +2155,7 @@ function offerDownload(blob, filename, title, previewURL){
   $('#dlClose').onclick = closeModal;
 }
 async function exportAll(){
-  const cards = await Promise.all(state.cards.map(async c => ({...c, image: c.image ? await blobToDataURL(c.image) : null})));
+  const cards = await Promise.all(state.cards.map(async c => ({...c, original:null, image: c.image ? await blobToDataURL(c.image) : null})));
   offerDownload(new Blob([JSON.stringify({app:'holodex', version:1, exported:new Date().toISOString(), cards})], {type:'application/json'}), `holodex-collection-${new Date().toISOString().slice(0, 10)}.json`, `Export ${cards.length} cards`);
 }
 async function importFile(file){
@@ -2333,7 +2424,7 @@ async function init(){
   if (location.hash) await route();
   $('#loader').classList.add('done');
   setTimeout(() => $('#hint')?.classList.add('gone'), 7000);
-  window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, procInfo}; }};
+  window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, crop:CROP}; }};
 }
 init();
 </script>
