@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>KPL Matchup Promo</title>
+<link rel="stylesheet" href="../../lib/kpl8.css">
+<style>
+/* gritty KPL matchup promo: theme-gritty base, each matchup split diagonally into its two teams' colours (--a / --b set per scene) */
+.tl{position:absolute;width:300px;height:300px;image-rendering:pixelated;filter:drop-shadow(0 10px 0 rgba(0,0,0,.6))}
+.nm{position:absolute;font-size:34px;line-height:1.3;text-shadow:5px 5px 0 #000}
+.sub{position:absolute;font-size:18px;color:var(--muted);text-shadow:3px 3px 0 #000}
+.pj{position:absolute;font-size:84px;line-height:1;text-shadow:6px 6px 0 #000}
+.pjl{position:absolute;font-size:16px;color:var(--muted);text-shadow:2px 2px 0 #000}
+.live{position:absolute;font-size:18px;padding:9px 12px;background:#000;box-shadow:0 0 0 4px var(--hot);color:#fff}
+.live b{font-weight:400;color:var(--hot)}
+.strip{position:absolute;left:70px;width:940px;height:180px;background:rgba(0,0,0,.72);display:flex;align-items:center;gap:26px;padding:0 26px;overflow:hidden}
+.strip canvas{position:static;flex:none}
+.strip .k{font-size:16px}.strip .p{font-size:26px;margin-top:12px;text-shadow:3px 3px 0 #000}.strip .q{font-size:16px;color:var(--muted);margin-top:12px;line-height:1.6}
+.vs{position:absolute;left:0;width:1080px;text-align:center;top:858px;font-size:96px;color:#fff}
+.wp{position:absolute;left:70px;width:940px;top:990px;height:44px;background:#000;box-shadow:0 0 0 4px #000,0 0 0 8px var(--edge)}
+.wp i{position:absolute;top:4px;bottom:4px}
+.wpl{position:absolute;top:1048px;font-size:18px;text-shadow:3px 3px 0 #000}
+.mtag{position:absolute;left:0;width:1080px;text-align:center;top:1048px}
+.mtag span{display:inline-block;font-size:18px;padding:9px 14px;background:#ffe32b;color:#000;box-shadow:0 0 0 4px #000}
+.mk{position:absolute;left:70px;top:252px;font-size:20px;text-shadow:3px 3px 0 #000}
+.asof{position:absolute;left:70px;top:1700px;font-size:14px;color:var(--muted);text-shadow:2px 2px 0 #000}
+</style></head>
+<body class="v theme-gritty">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="stage"></div>
+<div class="bug" id="bug"><span class="logo" data-logo="league"></span><div><b>KPL HQ</b><i id="bugS"></i></div></div>
+<canvas id="fx" width="1080" height="1920" style="z-index:45"></canvas>
+<div class="flash" id="flash"></div><canvas id="grit" width="1080" height="1920" style="z-index:58"></canvas><div class="vign"></div><div class="scan"></div>
+<script src="../../lib/kpl8.js"></script>
+<script>
+/* scenes come from data.scenes (tools/data/build_matchup_promo.py, shared with sfx.py and music.py): open -> m0..m5 -> outro */
+const {$, P, oq, oc, sine, spr, set, fin, slam} = K8;
+let D, TL, IMG = {}, SPR = {};
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const scene = (id, h) => `<div class="scene" id="${id}">${h}</div>`;
+function team(i, s, top){ // top = upper block (logo left, info right); bottom block mirrors (info left, logo right) to keep numbers off the Reels button zone
+  const L = top ? 70 : 710, X = top ? 410 : 70, Y = top ? 300 : 1320, SY = top ? 640 : 1092, W = 600, k = top ? 'a' : 'b';
+  return `<canvas class="tl" id="lg${i}${k}" width="68" height="68" style="left:${L}px;top:${Y}px"></canvas>
+    <div class="nm" id="nm${i}${k}" style="left:${X}px;top:${Y}px;width:${W}px;color:${s.c1}">${esc(s.name)}</div>
+    <div class="sub" id="sb${i}${k}" style="left:${X}px;top:${Y + 104}px">${s.rec} · SEED ${s.seed}</div>
+    <div class="pj" id="pj${i}${k}" style="left:${X}px;top:${Y + 150}px;color:${s.c1}">0.0</div>
+    <div class="pjl" id="pl${i}${k}" style="left:${X}px;top:${Y + 248}px">PROJECTED${s.live > 0 ? '' : ' · ' + s.left + ' YET TO PLAY'}</div>
+    ${s.live > 0 ? `<div class="live" id="lv${i}${k}" style="left:${X + 230}px;top:${Y + 238}px"><b>●</b> LIVE ${s.live.toFixed(1)}</div>` : ''}
+    <div class="strip" id="st${i}${k}" style="top:${SY}px;box-shadow:0 0 0 5px #000,0 0 0 10px ${s.c1}">
+      <canvas id="sp${i}${k}" width="200" height="160"></canvas>
+      <div style="flex:1;min-width:0">${s.watch ? `<div class="k" style="color:${s.c1}">TO WATCH</div><div class="p">${esc(s.watch.name)}</div><div class="q">${s.watch.pos} · ${s.watch.nfl} · PROJ ${s.watch.proj.toFixed(1)}</div>` : '<div class="k">ALL PLAYERS IN</div>'}</div>
+      ${s.sofar ? `<div style="text-align:right;flex:none"><div class="k t-muted">SO FAR</div><div class="q" style="color:#fff">${esc(s.sofar.name)}</div><div class="p" style="color:${s.c1};margin-top:6px">${s.sofar.pts.toFixed(1)}</div></div>` : ''}
+    </div>` }
+function build(){
+  let h = scene('open', `<canvas id="oL" width="1080" height="1000" style="top:60px"></canvas>
+    <div class="abs c big t-accent" id="o1" style="top:1000px;font-size:120px">WEEK ${D.week}</div>
+    <div class="abs c big" id="o2" style="top:1140px;font-size:80px">GAMEDAY</div>
+    <div class="abs c sh t-accent2" id="o3" style="top:1260px;font-size:24px">${D.matchups.length} MATCHUPS · ${esc(D.asof.split(' ')[2])}</div>
+    <div class="abs" id="oRow" style="left:70px;top:1330px;width:940px;display:grid;grid-template-columns:repeat(6,1fr);gap:16px 0;justify-items:center">
+      ${D.matchups.flatMap(m => [m.a, m.b]).map((s, j) => `<canvas id="ot${j}" width="68" height="68" style="position:static;width:120px;height:120px;image-rendering:pixelated"></canvas>`).join('')}</div>
+    <div class="abs c asof" id="o4" style="left:0;top:1625px">${esc(D.asof)}</div>`);
+  D.matchups.forEach((m, i) => { h += scene('m' + i, `<div class="mk" id="mk${i}" style="color:${i === D.matchups.length - 1 ? '#ffe32b' : '#fff'}">${esc(m.kicker)}</div>
+    ${team(i, m.a, true)}${team(i, m.b, false)}
+    <div class="vs big" id="vs${i}">VS</div>
+    <div class="wp" id="wp${i}"><i id="wa${i}" style="left:4px;background:${m.a.c1};box-shadow:0 0 14px ${m.a.c1}"></i><i id="wb${i}" style="right:4px;background:${m.b.c1};box-shadow:0 0 14px ${m.b.c1}"></i></div>
+    <div class="wpl" id="wl${i}" style="left:70px;color:${m.a.c1}">${m.a.win}% WIN</div><div class="wpl" id="wr${i}" style="right:70px;color:${m.b.c1}">${m.b.win}% WIN</div>
+    ${m.tag ? `<div class="mtag" id="tg${i}"><span>${m.tag}</span></div>` : ''}
+    <div class="asof">${esc(D.asof)} · WIN % + PROJECTIONS: ESPN</div>`) });
+  h += scene('outro', `<canvas id="fL" width="1080" height="600" style="top:180px"></canvas>
+    <div class="abs c big t-accent" id="f1" style="top:820px;font-size:64px">${D.kickoff ? esc(D.kickoff.replace('NEXT KICKOFF ', '')) : 'GAMEDAY'}</div>
+    <div class="abs c sh" id="f0" style="top:760px;font-size:22px;color:var(--accent2)">${D.kickoff ? 'NEXT KICKOFF' : ''}</div>
+    <div class="abs c" id="f2" style="top:960px"><div class="sh t-accent" style="font-size:26px">FOLLOW LIVE ON KPL HQ</div><div class="t-muted" style="font-size:16px;margin-top:18px">KPLHQ.KPLREDZONE.WORKERS.DEV</div></div>
+    <div class="abs c asof" id="f3" style="left:0;top:1100px">${esc(D.asof)}</div>`);
+  $('stage').innerHTML = h; $('bugS').textContent = `WEEK ${D.week} · GAMEDAY`;
+  const draw = (cv, s) => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 68, 68); if (IMG[s.id]) c.drawImage(IMG[s.id], 0, 0) };
+  D.matchups.forEach((m, i) => { draw($(`lg${i}a`), m.a); draw($(`lg${i}b`), m.b);
+    [['a', m.a], ['b', m.b]].forEach(([k, s]) => { if (s.watch && SPR[s.watch.id]) K8.sprite($(`sp${i}${k}`), SPR[s.watch.id], 2.5) }) });
+  D.matchups.flatMap(m => [m.a, m.b]).forEach((s, j) => draw($('ot' + j), s));
+  TL = K8.timeline(D.scenes.map(s => [s[0], s[1], s[2]]));
+}
+/* split background: team A owns the top, team B the bottom, jagged glowing seam through the middle */
+function bgSplit(c, t, u, m){ const W = 1080, H = 1920; c.fillStyle = '#04081a'; c.fillRect(0, 0, W, H);
+  const p = oq(P(u, 0, .4)), seam = x => 960 + 90 - x / W * 180;
+  const half = (s, top) => { const g = c.createLinearGradient(0, top ? 0 : H, 0, 960); g.addColorStop(0, s.deep); g.addColorStop(1, s.dark); c.fillStyle = g; c.save();
+    c.translate((top ? -1 : 1) * (1 - p) * 1200, 0); c.beginPath();
+    if (top) { c.moveTo(0, 0); c.lineTo(W, 0); for (let x = W; x >= 0; x -= 24) c.lineTo(x, seam(x) + ((x / 24) % 2 ? 10 : -10)) } else { c.moveTo(0, H); c.lineTo(W, H); for (let x = W; x >= 0; x -= 24) c.lineTo(x, seam(x) + ((x / 24) % 2 ? 10 : -10)) }
+    c.closePath(); c.fill(); c.clip();
+    c.fillStyle = 'rgba(0,0,0,.22)'; for (let k = -H; k < W + H; k += 48) { c.beginPath(); c.moveTo(k + (t * 40) % 48, 0); c.lineTo(k + 24 + (t * 40) % 48, 0); c.lineTo(k + 24 + H + (t * 40) % 48, H); c.lineTo(k + H + (t * 40) % 48, H); c.fill() }
+    c.globalAlpha = .5; c.fillStyle = s.c1; for (let k = 0; k < 40; k++) { const y = ((k * 211 + t * (top ? -50 : 50) * (1 + k % 3)) % 960 + 960) % 960 + (top ? 0 : 960), x = (k * 337) % W; c.fillRect(K8.snap(x, 6), K8.snap(y, 6), k % 4 ? 6 : 12, k % 4 ? 6 : 12) } c.globalAlpha = 1; c.restore() };
+  half(m.a, true); half(m.b, false);
+  if (p > .95) { c.strokeStyle = '#fff'; c.lineWidth = 6; c.shadowColor = '#ffe32b'; c.shadowBlur = 20 + 10 * Math.sin(u * 6); c.beginPath(); for (let x = 0; x <= W; x += 24) c.lineTo(x, seam(x) + ((x / 24) % 2 ? 10 : -10)); c.stroke(); c.shadowBlur = 0 } }
+function render(t){
+  const s = D.scenes.find(x => t >= x[1] && t < x[2]) || D.scenes[D.scenes.length - 1], k = s[3], i = s[4], u = t - s[1], dur = s[2] - s[1];
+  TL.show(t); const bg = $('bg').getContext('2d'); let flash = 0, shake = 0;
+  if (k === 'm') bgSplit(bg, t, u, D.matchups[i]); else { K8.bgKPL(bg, t, {turf: true}); bg.fillStyle = 'rgba(0,0,0,.45)'; bg.fillRect(0, 0, 1080, 1920) }
+  const fx = $('fx').getContext('2d'); fx.clearRect(0, 0, 1080, 1920); const nx = D.scenes.find(x => x[1] > 0 && Math.abs(t - x[1]) < .25);
+  if (nx) { const m = nx[3] === 'm' ? D.matchups[nx[4]] : null; K8.slashWipe(fx, t, [nx[1]], m ? [m.a.c1, '#ffe32b', m.b.c1, '#000'] : ['#ffe32b', '#ff8a1f', '#c4002b', '#000']) }
+  $('bug').style.display = t > 4.0 && k !== 'outro' ? 'flex' : 'none';
+  if (k === 'open') { const c = $('oL').getContext('2d'); c.clearRect(0, 0, 1080, 1000); const U = 17, [gw, gh] = K8.kplShieldSize();
+    c.save(); const z = u < .62 ? 1 : 1 + .012 * Math.sin(u * 3) + Math.max(0, .08 * (1 - P(u, .62, .8))); c.translate(540, 500); c.scale(z, z); c.translate(-540, -500);
+    K8.kplShieldGlow(c, 540 - gw * U / 2, 500 - gh * U / 2, U, P(u, .0, .62), u > .62 ? .7 + .3 * Math.sin(u * 4) : 0); c.restore();
+    if (u > .62 && u < .9) { flash = (1 - P(u, .62, .9)) * .7; shake = 1 - P(u, .62, .9) }
+    slam('o1', u, 1.0); K8.rgb('o1', Math.max(0, 1 - P(u, 1.0, 1.5))); slam('o2', u, 1.3); K8.rgb('o2', Math.max(0, 1 - P(u, 1.3, 1.8))); fin('o3', u, 1.7, .5, 30);
+    D.matchups.flatMap(m => [m.a, m.b]).forEach((_, j) => { const a = 2.0 + j * .09, e = $('ot' + j); e.style.opacity = u > a ? (K8.blink(u - a, .05) || u > a + .2 ? 1 : 0) : 0; e.style.transform = `scale(${spr(P(u, a, a + .5))})` });
+    fin('o4', u, 3.0, .5, 20); const out = P(u, dur - .4, dur - .05); if (out > 0) $('open').style.transform = K8.glitch('open', t, out) || '' ; else $('open').style.transform = '' }
+  if (k === 'm') { const m = D.matchups[i]; fin('mk' + i, u, .2, .5, 0, -200);
+    ['a', 'b'].forEach((q, j) => { const S = m[q], a0 = .35 + j * .2, L = $(`lg${i}${q}`), p = P(u, a0, a0 + .22);
+      L.style.opacity = p > 0 ? 1 : 0; L.style.transform = `scale(${p < 1 ? 2.6 - 1.6 * oq(p) : 1 + .025 * Math.sin(u * 3 + j)}) rotate(${p < 1 ? (j ? 12 : -12) * (1 - p) : 0}deg)`;
+      const fav = m.tag === 'HEAVY FAVORITE' && m.fav === S.id; L.style.filter = `drop-shadow(0 10px 0 rgba(0,0,0,.6))` + (fav && u > 3 ? ` drop-shadow(0 0 ${18 + 10 * Math.sin(u * 5)}px ${S.c1})` : '');
+      fin(`nm${i}${q}`, u, a0 + .25, .6, 0, j ? -160 : 160); K8.rgb(`nm${i}${q}`, Math.max(0, 1 - P(u, a0 + .25, a0 + .7)), '5px 5px 0 #000'); fin(`sb${i}${q}`, u, a0 + .4, .5, 20);
+      K8.count(`pj${i}${q}`, u, 1.2, 2.3, S.proj); fin(`pj${i}${q}`, u, 1.1, .4, 20); fin(`pl${i}${q}`, u, 1.3, .4, 10);
+      if ($(`lv${i}${q}`)) { fin(`lv${i}${q}`, u, 2.4 + j * .1, .5, 0, 80); $(`lv${i}${q}`).querySelector('b').style.opacity = K8.blink(u, .4) ? 1 : .25 }
+      fin(`st${i}${q}`, u, 2.6 + j * .2, .6, 0, j ? 400 : -400) });
+    if (u > .35 && u < .55) { shake = Math.max(shake, .6) } if (u > .55 && u < .75) shake = Math.max(shake, .6);
+    const vp = P(u, .95, 1.15); set('vs' + i, {transform: `scale(${vp < 1 ? 3 - 2 * oq(vp) : 1 + .04 * Math.sin(u * 8)})`, opacity: vp > 0 ? 1 : 0}); K8.rgb('vs' + i, Math.max(0, 1 - P(u, .95, 1.6)) + (Math.sin(u * 9) > .96 ? .6 : 0));
+    if (u > .95 && u < 1.25) { flash = (1 - P(u, .95, 1.25)) * .6; shake = 1 }
+    fin('wp' + i, u, 1.4, .4, 0); const e = sine(P(u, 1.7, 2.7)); set('wa' + i, {width: `${(m.a.win / 100 * 932) * e}px`}); set('wb' + i, {width: `${(m.b.win / 100 * 932) * e}px`});
+    fin('wl' + i, u, 2.5, .4, 10); fin('wr' + i, u, 2.5, .4, 10);
+    if ($('tg' + i)) { const tg = $('tg' + i); if (m.tag === 'COIN FLIP') tg.style.opacity = u > 3.0 ? (K8.blink(u, .25) ? 1 : .35) : 0; else fin(tg, u, 3.0, .5, 20) }
+    if (m.tag === 'HEAVY FAVORITE' && u > 3) { const fav = m.fav === m.a.id; K8.embers(fx, u, {x: 90, y: fav ? 900 : 1840, w: 900}, [fav ? m.a.c1 : m.b.c1, '#fff', '#ffe32b'], 18) }
+    const out = P(u, dur - .35, dur - .02); $('m' + i).style.transform = out > 0 ? K8.glitch('m' + i, t, out) : '' }
+  if (k === 'outro') { const c = $('fL').getContext('2d'); c.clearRect(0, 0, 1080, 600); const U = 11, [gw, gh] = K8.kplShieldSize(); K8.kplShieldGlow(c, 540 - gw * U / 2, 300 - gh * U / 2, U, P(u, .0, .6), u > .6 ? .8 : 0);
+    if (u > .6 && u < .9) { flash = (1 - P(u, .6, .9)) * .6; shake = 1 - P(u, .6, .9) }
+    fin('f0', u, .9, .5, -20); slam('f1', u, 1.0); K8.rgb('f1', Math.max(0, 1 - P(u, 1.0, 1.5))); fin('f2', u, 1.4, .6, 30); fin('f3', u, 1.8, .5, 20) }
+  $('flash').style.opacity = flash; document.getElementById('stage').style.transform = shake ? `translate(${Math.sin(t * 97) * 12 * shake}px,${Math.cos(t * 71) * 9 * shake}px)` : '';
+  K8.grit($('grit').getContext('2d'), t, {amount: 1}); K8.fadeOut(t, D.end, .5) }
+window.setData = async d => { D = d;
+  for (const m of d.matchups) for (const s of [m.a, m.b]) { IMG[s.id] = await K8.loadImg('../../' + s.logoImg); if (s.watch) try { SPR[s.watch.id] = await K8.loadImg(`../../assets/players/${s.watch.id}_hero.png`) } catch (e) {} }
+  build() };
+window.render = render;
+</script></body></html>

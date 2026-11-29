@@ -150,6 +150,47 @@
   /** apply a palette {--token: value} to an element (default body) */
   K8.palette = (pal, x = document.body) => { for (const k in pal) if (k.startsWith('--')) K8.el(x).style.setProperty(k, pal[k]) };
 
+  // ---------- gritty layer (theme-gritty): film grain, scratches, dust, VHS tracking band ----------
+  /** draw grit over everything on a top canvas. o = {amount: 0..1, band: true}. Seeded per frame, so pure in t. */
+  K8.grit = (c, t, o = {}) => { const W = c.canvas.width, H = c.canvas.height, A = o.amount == null ? 1 : o.amount, f = Math.floor(t * 30), r = K8.rng(1 + f * 7919); c.clearRect(0, 0, W, H);
+    for (let i = 0; i < 900 * A; i++) { const v = r() < .5 ? 0 : 255; c.fillStyle = `rgba(${v},${v},${v},${.05 + r() * .09})`; c.fillRect(Math.floor(r() * W / 3) * 3, Math.floor(r() * H / 3) * 3, 3, 3) }
+    const ns = r() < .6 ? 1 : 2; for (let i = 0; i < ns; i++) { const x = Math.floor(r() * W); c.fillStyle = `rgba(255,255,255,${.04 + r() * .07})`; c.fillRect(x, 0, 2, H) }
+    for (let i = 0; i < 6 * A; i++) { c.fillStyle = 'rgba(0,0,0,.5)'; const s = 3 + Math.floor(r() * 3) * 3; c.fillRect(Math.floor(r() * W), Math.floor(r() * H), s, s) }
+    if (o.band !== false) { const y = ((t * 260) % (H + 400)) - 200; const g = c.createLinearGradient(0, y - 60, 0, y + 60); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.06 * A})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, y - 60, W, 120) } };
+  /** RGB-split text-shadow for slams/glitches (k = 0..1) */
+  K8.rgb = (x, k, base = '7px 7px 0 var(--shade),11px 11px 0 #000') => { K8.el(x).style.textShadow = k > .01 ? `${-6 * k}px 0 rgba(255,20,70,.75),${6 * k}px 0 rgba(0,220,255,.75),` + base : base };
+  /** glitch slice: offsets an element sideways in steps (pure in t) */
+  K8.glitch = (x, t, k) => { if (k <= 0) { K8.el(x).style.clipPath = ''; return '' } const r = K8.rng(1 + Math.floor(t * 30)); const y0 = Math.floor(r() * 80), y1 = y0 + 10 + Math.floor(r() * 20);
+    K8.el(x).style.clipPath = ''; return `translateX(${Math.round((r() - .5) * 60 * k)}px) skewX(${(r() - .5) * 10 * k}deg)` };
+
+  // ---------- KPL pixel shield (league mark, drawn on the unit grid so it stays sharp at any size) ----------
+  const KPL_LET = { K: ['XXXX.XXXX', '.XX...XX.', '.XX..XX..', '.XX.XX...', '.XXXX....', '.XXX.....', '.XXXX....', '.XX.XX...', '.XX..XX..', '.XX..XX..', '.XX...XX.', '.XX...XX.', '.XX....XX', 'XXXX..XXX'],
+    P: ['XXXXXXX..', '.XX...XX.', '.XX....XX', '.XX....XX', '.XX....XX', '.XX...XX.', '.XXXXXX..', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', 'XXXX.....'],
+    L: ['XXXX.....', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', '.XX......', '.XX....XX', '.XX....XX', '.XX...XXX', 'XXXXXXXXX'] };
+  const STAR = ['..X..', 'XXXXX', '.XXX.', '.X.X.', 'X...X'], BALL2 = ['..XXX..', '.XXXXX.', 'XXX.XXX', 'XX...XX', 'XXX.XXX', 'XX...XX', 'XXX.XXX', 'XX...XX', '.XXXXX.', '..XXX..'];
+  let SHIELD = null;
+  function shieldGrid() { if (SHIELD) return SHIELD; const W = 40, H = 50, C = W / 2, g = [...Array(H)].map(() => Array(W).fill(0)); // 0 none 1 blue 2 white 3 red
+    const top = dx => dx < 1 ? 0 : dx < 9 ? Math.floor(dx) : dx < 14 ? 9 : dx < 17 ? 9 - Math.floor(dx - 13) : 6;
+    const bot = dx => 36 + Math.floor((C - dx) * .68);
+    const inS = (x, y, d) => { const dx = Math.abs(x + .5 - C); return dx <= C - d && y >= top(dx) + d && y <= bot(dx) - d };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = inS(x, y, 3) ? (y < 23 ? 1 : 2) : inS(x, y, 2) ? 1 : inS(x, y, 1) ? 2 : inS(x, y, 0) ? 1 : 0;
+    const stamp = (bm, ox, oy, v) => bm.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'X' && g[oy + yy] && g[oy + yy][ox + xx] !== undefined) g[oy + yy][ox + xx] = v }));
+    [[4, 12], [10, 12], [4, 17], [10, 17], [25, 12], [31, 12], [25, 17], [31, 17]].forEach(([x, y]) => stamp(STAR, x, y, 2));
+    stamp(BALL2, C - 3.5 | 0, 11, 2); for (let y = 13; y < 19; y += 2) g[y][C - 1] = 1;
+    stamp(KPL_LET.K, 5, 25, 3); stamp(KPL_LET.P, 16, 25, 3); stamp(KPL_LET.L, 26, 25, 3);
+    return SHIELD = { g, W, H } }
+  /** draw the KPL shield: top-left (ox,oy), U px per grid cell; p = assemble progress 0..1 (pixels fly in from scattered spots) */
+  K8.kplShield = (c, ox, oy, U, p = 1, cols = ['#1d4fd6', '#f4f4f4', '#ff2a2a']) => { const { g, W, H } = shieldGrid(), r = K8.rng(77);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = g[y][x], a = r() * 6.283, d = 200 + r() * 700, delay = r() * .35; if (!v) continue;
+      const q = K8.oq(K8.cl((p - delay) / (1 - .35))); if (q <= 0) continue; c.fillStyle = cols[v - 1];
+      c.fillRect(Math.round(ox + x * U + Math.cos(a) * d * (1 - q)), Math.round(oy + y * U + Math.sin(a) * d * (1 - q)), U, U) } };
+  /** shield with a soft blue glow pass behind crisp pixels (glow 0..1) */
+  let GLOWCV = null;
+  K8.kplShieldGlow = (c, ox, oy, U, p, glow) => { if (glow > 0) { const [w, h] = K8.kplShieldSize(); if (!GLOWCV) GLOWCV = document.createElement('canvas');
+      GLOWCV.width = w * U + 8 * U; GLOWCV.height = h * U + 8 * U; const g = GLOWCV.getContext('2d'); g.clearRect(0, 0, GLOWCV.width, GLOWCV.height); K8.kplShield(g, 4 * U, 4 * U, U, p, ['#2f6bff', '#6f9bff', '#2f6bff']);
+      c.save(); c.filter = `blur(${U}px)`; c.globalAlpha = .75 * glow; c.drawImage(GLOWCV, ox - 4 * U, oy - 4 * U); c.restore() } K8.kplShield(c, ox, oy, U, p) };
+  K8.kplShieldSize = () => { const { W, H } = shieldGrid(); return [W, H] };
+
   // ---------- transitions ----------
   /** diagonal slash wipe across each cut time (fx canvas above the stage) */
   K8.slashWipe = (c, t, cuts, cols = ['#ff8a1f', '#bf362b', '#6b161b', '#000'], half = .25) => { const W = c.canvas.width, H = c.canvas.height; c.clearRect(0, 0, W, H);

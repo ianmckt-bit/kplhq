@@ -11,9 +11,11 @@ kpl8bit/
                       backgrounds (bgKPL, bgHaunted), holo card choreography, charts, slash wipe
   assets/fonts        Press Start 2P, VT323
   assets/logos        KPL HQ site sprite sheets + logos.json (ESPN team slot -> logo letter)
+                      teams/<id>.png + colors.json: CURRENT team logos as 8-bit tiles (tools/team_logos.py)
   assets/players      8-bit player sprites (<espnId>.png small, <espnId>_hero.png large)
   templates/          data-driven starting points: copy one per new video
     player-card/      holo stat card: open -> card -> box score -> season chart -> matchup -> outro
+    matchup-promo/    weekly KPL matchup promo, gritty: each matchup split into its two teams' colours, current team logos, win %, projections, live score, TO WATCH / SO FAR players, N64 beat
     nfl-report/       8-BIT GRIDIRON (NFL-only series, no KPL branding): stat-leader holo cards, 8 division tables, ESPN FPI power rankings; every slide in a team's colours; ships music.py (N64 gritty beat)
   examples/           every video made so far, as reference (index.html + data.json + sfx.py)
   tools/
@@ -55,6 +57,18 @@ tools/make_video.sh examples/<name> 31.5 reels
 - **Wording:** put wording overrides (titles, kickers, footers) in a small `copy.*.json` and pass it with `--copy`. Numbers always come from ESPN.
 - **Breakdown check:** the builder verifies that the scoring breakdown adds up to ESPN's fantasy total and warns if not. Passing, fumbles and 2-point plays aren't modelled yet, so for QBs the breakdown needs extending in `build_player_card.py`.
 - **Paths:** pages load `../../lib` and `../../assets`, so a video folder must sit two levels under `kpl8bit/` (for example `examples/<name>`).
+
+## Weekly matchup promo (gritty)
+
+```bash
+curl -o /tmp/f.json https://kplhq.kplredzone.workers.dev/api/fantasy; curl -o /tmp/n.json https://kplhq.kplredzone.workers.dev/api/nfl
+python3 -I tools/data/build_matchup_promo.py /tmp/f.json /tmp/n.json templates/matchup-promo/data.example.json   # prints any missing TO WATCH sprites
+tools/make_video.sh templates/matchup-promo 45 reels kpl-week12-matchups
+```
+
+- Order: biggest favourite first, closest game last ("GAME OF THE WEEK"; `--order feed` keeps the feed order). Tags: COIN FLIP (win % gap 10 or less, flickers), HEAVY FAVORITE (gap 40+, favourite glows and throws embers).
+- **Team logos:** ESPN serves the custom uploads only to signed-in users, so `tools/team_logos.py SCREENSHOT.png` cuts them from a screenshot of the league's team list (id order 1–12) into 8-bit tiles plus sampled colours. Put full-size originals in a folder and pass `--hires DIR` for sharper tiles. Re-run it whenever a team changes its logo.
+- Colours: each team's primary is the first vivid colour in its logo, or steel grey for monochrome logos. When both teams are the same colour family, the duller one leads with its secondary.
 
 ## 8-Bit Gridiron (NFL series, no KPL branding)
 

@@ -30,9 +30,10 @@ Pick one theme per video with `class="theme-<name>"` on `<body>`. Never hard-cod
 | `thanksgiving` | Holiday KPL (Thanksgiving promo, Gibbs card) | navy, falling leaves | yellow / orange | orange |
 | `hoh` | House of Heck team pieces | crimson night `#0b0306`, castle, bats | amber `#f2a52b` / orange | bone `#c6b0a3` |
 | `feast` | House of Heck × Thanksgiving | crimson night, leaves, moon, castle | amber / orange | orange |
+| `gritty` | Gameday matchup promos: KPL navy pushed darker, film grain, scratches, VHS tracking band, RGB-split slams, glitch-out cuts (`K8.grit`, `K8.rgb`, `K8.glitch`) | near-black navy `#04081a` | yellow / orange | bone `#e8e4d8` |
 | `rivalry` | Rivalry Week (16:9) | sunset checkerboard `#140904` | gold `#f5b400` / coral `#ff6a3d` | brown |
 
-Team themes follow the team's real logo colours, sampled from the site sprite. A new team theme starts by sampling that team's logo, as in `examples/house-of-heck-feast`.
+Team themes follow the team's real logo colours: the current logos live in `assets/logos/teams/` with sampled `colors.json` (`tools/team_logos.py`); older pieces sampled the site sprite. A new team theme starts by sampling that team's logo, as in `examples/house-of-heck-feast`.
 
 ## 4. Typography
 
@@ -88,7 +89,7 @@ Team themes follow the team's real logo colours, sampled from the site sprite. A
 ## 9. Sound
 
 - **Effects only, no music bed** for KPL videos. That's the house preference, set on the first promo.
-- **Exception: the 8-Bit Gridiron NFL series** uses an N64-style gritty beat (`templates/nfl-report/music.py`: 92 BPM boom-bap, 22 kHz sample-and-hold, 12-bit crush, tape echo, orchestra hits on section headers), ducked under crisp effects (pulse blips with click transients, short swishes).
+- **Exception: gritty pieces (`theme-gritty` matchup promos) and the 8-Bit Gridiron NFL series** uses an N64-style gritty beat (`templates/nfl-report/music.py`: 92 BPM boom-bap, 22 kHz sample-and-hold, 12-bit crush, tape echo, orchestra hits on section headers), ducked under crisp effects (pulse blips with click transients, short swishes).
 - Square-wave blips and triangle kicks, synthesized in Python per video (`sfx.py`), with every event timed to the page's timeline.
 - Count-ups tick, slams get a kick and crash, cards and records get coin sounds. Holiday cues: gobble, candle crackle, organ swell (House of Heck).
 - Normalized by the export step to about -14 LUFS with a -1 dBTP true peak.

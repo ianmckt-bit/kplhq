@@ -14,6 +14,8 @@
   --text:#efe2d0;--muted:#c6b0a3;--accent:#f2a52b;--accent2:#ff8a1f;--hot:#e0202a;--shade:#6b161b;--good:#ffd27a;--drop:#2a0508}
 .theme-feast{--bg:#0b0306;--bg2:#1a0508;--panel-a:#2a070b;--panel-b:#150307;--edge:#ff8a1f;--bar:#bf362b;--bye:#6b161b;--grid:rgba(198,176,163,.12);--art:#6b161b;--best:#ffd27a;
   --text:#efe2d0;--muted:#c6b0a3;--accent:#f2a52b;--accent2:#ff8a1f;--hot:#bf362b;--shade:#6b161b;--good:#ffd27a;--drop:#2a0508}
+.theme-gritty{--bg:#04081a;--bg2:#0a1230;--panel-a:#12224f;--panel-b:#070d24;--edge:#e8e4d8;--bar:#5b91ff;--bye:#0a1230;--grid:rgba(232,228,216,.08);--art:#12224f;--best:#ffd27a;
+  --text:#f1ede2;--muted:#a9b4d0;--accent:#ffe32b;--accent2:#ff8a1f;--hot:#ff1644;--shade:#8a0020;--good:#35f377;--drop:#02050f}
 .theme-rivalry{--bg:#140904;--bg2:#24120a;--panel-a:#2b150b;--panel-b:#1e0e06;--edge:#5a2a14;--bar:#ff6a3d;--bye:#3a1606;--grid:rgba(247,230,196,.1);--art:#3a1606;--best:#f5b400;
   --text:#f7e6c4;--muted:#a8805e;--accent:#f5b400;--accent2:#ff6a3d;--hot:#c4302b;--shade:#3a1606;--good:#f5b400;--drop:#3a1606}
 
