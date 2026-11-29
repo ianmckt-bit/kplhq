@@ -134,7 +134,9 @@ const settle = page => page.waitForTimeout(1300);
 
   // online search -> real output: details + image
   await page.click('#addBtn'); await page.click('[data-addtab="search"]');
+  await page.selectOption('select[name=fmt]', 'jpg');
   await page.fill('input[name=q]', 'charizard'); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
+  check(await page.getAttribute('.s-official a', 'href') === 'https://www.pokemon.com/us/pokemon-tcg/pokemon-cards?cardName=charizard', 'search links to the same search on pokemon.com');
   await shot(page, 'd14-search-results');
   check(await page.$$eval('.s-hit', h => h.length) === 1, 'search shows the API results');
   await page.click('.s-hit'); await page.waitForTimeout(1800); await shot(page, 'd15-online-editor');
@@ -143,6 +145,9 @@ const settle = page => page.waitForTimeout(1300);
   await page.click('#edSave'); await settle(page); await shot(page, 'd16-online-saved');
   const ch = await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.name === 'Charizard'); return c && { finish: c.finish, moves: c.attacks.length, set: c.set.name, img: !!c.image }; });
   check(ch && ch.finish === 'holo' && ch.moves === 2 && ch.set === 'Base Set' && ch.img, 'online card stored with finish, moves, set and image');
+  check(await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.name === 'Charizard'); return c.image.type === 'image/jpeg' && c.imageInfo?.type === 'JPG'; }), 'JPG option stores the card image as JPEG');
+  check(/^JPG · \d+×\d+/.test(await page.evaluate(() => [...document.querySelectorAll('.specs dt')].find(d => d.textContent === 'Card image')?.nextElementSibling.textContent || '')), 'details show the image format and size');
+  check((await page.getAttribute('.official a', 'href') || '').endsWith('cardName=Charizard'), 'card details link to pokemon.com');
   for (const t of detailTabs) { await page.click(`#detailPanel [data-dtab="${t}"]`); await shot(page, `d17-online-detail-${t}`); }
   await page.click('#detailPanel [data-dtab="card"]');
 
@@ -151,6 +156,9 @@ const settle = page => page.waitForTimeout(1300);
   await page.click('#edCancel');
 
   // output: PNG export
+  const [jpg] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="jpg"]')]);
+  const jpgBuf = fs.readFileSync(await jpg.path());
+  check(jpgBuf[0] === 0xFF && jpgBuf[1] === 0xD8 && jpg.suggestedFilename().endsWith('.jpg'), `JPG export is a JPEG (${jpg.suggestedFilename()})`);
   const [png] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="png"]')]);
   const pngBuf = fs.readFileSync(await png.path());
   check(pngBuf.readUInt32BE(16) === 1024 && pngBuf.readUInt32BE(20) === 1430, `PNG export is 1024x1430 (${png.suggestedFilename()})`);

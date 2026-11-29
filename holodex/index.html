@@ -155,7 +155,8 @@ select.sel{height:40px;border-radius:10px;border:1px solid var(--line-2);backgro
 .battle img{width:18px;height:18px}
 .flavor{font-style:italic;color:var(--muted);border-left:2px solid var(--line-2);padding:2px 0 2px 12px;margin:14px 0;font-size:14px;line-height:1.6}
 .d-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
-.d-actions .btn{flex:1 0 auto}
+.d-actions .btn{flex:1 0 auto;padding:10px 14px}
+.d-actions .btn .span-wrapper{min-width:max-content}
 .d-actions .btn.danger{flex:none}
 .saved{font-size:12px;color:var(--ok);opacity:0;transition:opacity .3s}
 .saved.on{opacity:1}
@@ -273,6 +274,9 @@ body[data-view="gallery"]{overflow:hidden}
 .s-hit .im img{width:100%;height:100%;object-fit:cover}
 .s-hit:hover .im{transform:translateY(-4px);box-shadow:0 14px 26px rgba(0,0,0,.6)}
 .s-hit .t{font-size:13px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-official{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
+.s-official a,.official a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.official{margin:14px 0 4px;font-size:14px}
 .s-hit .u{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .editor{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:start}
 .ed-preview{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -814,12 +818,19 @@ async function blobToImage(blob){
   if ('createImageBitmap' in window){ try { return await createImageBitmap(blob); } catch {} }
   return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('decode')); i.src = u; });
 }
-async function normalizeBlob(blob, max = 2048){
+// fmt: 'png' | 'jpg' | null (keep the original when it is already a web format)
+async function normalizeBlob(blob, max = 2048, fmt = null){
   const img = await blobToImage(blob); const s = Math.min(1, max/Math.max(img.width, img.height));
-  if (s === 1 && /jpe?g|webp|png/.test(blob.type)) return {blob, img};
-  const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  const out = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); return {blob: out, img: await blobToImage(out)};
+  const want = fmt === 'png' ? 'image/png' : fmt === 'jpg' ? 'image/jpeg' : null;
+  if (s === 1 && (want ? blob.type === want : /jpe?g|webp|png/.test(blob.type))) return {blob, img};
+  const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); const g = c.getContext('2d');
+  if (want !== 'image/png'){ g.fillStyle = '#0d0d10'; g.fillRect(0, 0, c.width, c.height); }
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const out = await new Promise(r => c.toBlob(r, want || 'image/jpeg', .92)); return {blob: out, img: await blobToImage(out)};
 }
+const imgFormat = () => ls.get('imgfmt', 'png');
+const imageInfo = (blob, img) => ({type: blob.type === 'image/png' ? 'PNG' : blob.type === 'image/jpeg' ? 'JPG' : (blob.type.split('/')[1] || '').toUpperCase(), w: img.width, h: img.height, kb: Math.round(blob.size/1024)});
+const officialSearchURL = name => 'https://www.pokemon.com/us/pokemon-tcg/pokemon-cards?cardName=' + encodeURIComponent((name || '').replace(/[-\s](ex|EX|GX|V|VMAX|VSTAR)$/,'').trim());
 async function fetchImageBlob(url){
   try { const r = await fetch(url, {mode:'cors'}); if (!r.ok) throw new Error(r.status); const b = await r.blob(); if (!b.type.startsWith('image')) throw new Error('type'); return b; }
   catch {
@@ -889,7 +900,7 @@ function mapTcgdex(d){
     resistances:(d.resistances || []).map(w => ({type:normType(w.type), value:w.value || '-30'})).filter(w => w.type),
     retreat:d.retreat ?? 0, set:{name:d.set?.name || '', id:d.set?.id || '', total:d.set?.cardCount?.official ?? ''}, number:d.localId || '',
     rarity:d.rarity || '', artist:d.illustrator || '', flavor:d.description || '', regulation:d.regulationMark || '', effect:d.effect || '', trainerType:d.trainerType || '',
-    finish:finishFromRarity(d.rarity), value:price === '' ? '' : String(price), imageUrl:d.image ? d.image + '/high.png' : null, source:'TCGdex', sourceId:d.id };
+    finish:finishFromRarity(d.rarity), value:price === '' ? '' : String(price), imageUrl:d.image ? d.image + '/high.' + (imgFormat() === 'jpg' ? 'jpg' : 'png') : null, source:'TCGdex', sourceId:d.id };
 }
 function mapPtcg(c){
   const p = c.tcgplayer?.prices; const pv = p && (p.holofoil || p.normal || p.reverseHolofoil || p['1stEditionHolofoil'] || Object.values(p)[0]);
@@ -1394,7 +1405,8 @@ function cardTab(c){
   const isPoke = (c.category || 'Pokemon') === 'Pokemon';
   const spec = [['Category', c.category === 'Pokemon' ? 'Pokémon' : c.category], ['Stage', isPoke ? c.stage : c.trainerType], ['HP', c.hp], ['Type', (c.types || []).join(' / ')],
     ['Evolves from', c.evolvesFrom], ['Rarity', c.rarity], ['Set', c.set?.name], ['Number', [c.number, c.set?.total].filter(Boolean).join(' / ')],
-    ['Illustrator', c.artist], ['Regulation', c.regulation], ['Finish', FIN[c.finish]?.label], ['Source', c.source]].filter(([, v]) => v);
+    ['Illustrator', c.artist], ['Regulation', c.regulation], ['Finish', FIN[c.finish]?.label], ['Source', c.source],
+    ['Card image', c.image && c.imageInfo ? `${c.imageInfo.type} · ${c.imageInfo.w}×${c.imageInfo.h} · ${c.imageInfo.kb} KB` : (c.image ? 'Saved' : 'Generated artwork')]].filter(([, v]) => v);
   const moves = (c.attacks || []).filter(a => a.name || a.text);
   const wk = (c.weaknesses || []).filter(w => w?.type), rs = (c.resistances || []).filter(w => w?.type);
   return `<dl class="specs">${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -1404,7 +1416,8 @@ function cardTab(c){
       <div><span>Weakness</span><b>${wk.length ? `<img src="${glyphURL(wk[0].type)}" alt="${wk[0].type}">${esc(wk[0].value)}` : '—'}</b></div>
       <div><span>Resistance</span><b>${rs.length ? `<img src="${glyphURL(rs[0].type)}" alt="${rs[0].type}">${esc(rs[0].value)}` : '—'}</b></div>
       <div><span>Retreat</span><b>${+c.retreat ? Array.from({length:Math.min(+c.retreat, 5)}, () => `<img src="${glyphURL('Colorless')}" alt="Colorless">`).join('') : '—'}</b></div></div>` : ''}
-    ${c.flavor ? `<p class="flavor">${esc(c.flavor)}</p>` : ''}`;
+    ${c.flavor ? `<p class="flavor">${esc(c.flavor)}</p>` : ''}
+    ${c.source !== 'Demo' && c.name ? `<p class="official"><a target="_blank" rel="noopener" href="${officialSearchURL(c.name)}">View “${esc(c.name)}” on pokemon.com <span aria-hidden="true">↗</span></a></p>` : ''}`;
 }
 function collTab(c){
   return `<form id="collForm" autocomplete="off">
@@ -1428,7 +1441,7 @@ function renderDetail(){
     <div class="kpis"><div class="kpi"><span>Value</span><strong class="mono" id="kpiVal">${money(c.value)}</strong></div><div class="kpi"><span>Qty</span><strong class="mono" id="kpiQty">${+c.qty || 1}</strong></div><div class="kpi"><span>Condition</span><strong id="kpiCond">${esc(c.grade || c.condition || '—')}</strong></div></div>
     <div class="tabs" role="tablist"><button role="tab" data-dtab="card" aria-selected="${state.dtab === 'card'}">Card data</button><button role="tab" data-dtab="collection" aria-selected="${state.dtab === 'collection'}">My copy</button></div>
     <div>${state.dtab === 'card' ? cardTab(c) : collTab(c)}</div></div>
-    <div class="d-actions"><button class="btn" data-act="edit">${ico('pen')}Edit</button><button class="btn" data-act="png">${ico('download')}Export PNG</button><button class="btn danger" data-act="del" aria-label="Delete card">${ico('trash')}</button></div>`;
+    <div class="d-actions"><button class="btn" data-act="edit">${ico('pen')}Edit</button><button class="btn" data-act="png" aria-label="Export card as PNG">${ico('download')}PNG</button><button class="btn" data-act="jpg" aria-label="Export card as JPG">${ico('download')}JPG</button><button class="btn danger" data-act="del" aria-label="Delete card">${ico('trash')}</button></div>`;
 }
 function renderCaption(){
   const c = cur(); $('#capName').textContent = c ? c.name || 'Untitled' : '';
@@ -1500,7 +1513,7 @@ function scanPane(pane){
     g.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); stopCam();
     const d = blankCard(); d.mode = 'scan'; d.source = 'Scan'; d.image = blob; d.attacks = [];
-    openEditor(d, await blobToImage(blob), true);
+    const sImg = await blobToImage(blob); d.imageInfo = imageInfo(blob, sImg); openEditor(d, sImg, true);
   };
 }
 function uploadPane(pane){
@@ -1510,7 +1523,7 @@ function uploadPane(pane){
   const handle = async file => {
     if (!file || !file.type.startsWith('image')){ toast('That file isn’t an image.', 'err'); return; }
     try { const {blob, img} = await normalizeBlob(file); const ratio = img.width/img.height;
-      const d = blankCard(); d.image = blob; d.source = 'Upload'; d.mode = Math.abs(ratio - 63/88) < .07 ? 'scan' : 'template';
+      const d = blankCard(); d.image = blob; d.source = 'Upload'; d.imageInfo = imageInfo(blob, img); d.mode = Math.abs(ratio - 63/88) < .07 ? 'scan' : 'template';
       if (d.mode === 'scan') d.attacks = []; d.name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40);
       openEditor(d, img, true); }
     catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); }
@@ -1524,11 +1537,16 @@ function uploadPane(pane){
 function searchPane(pane, onPick, compact = false){
   pane.innerHTML = `<form class="s-form" role="search"><div class="search">${ico('search')}<input name="q" placeholder="Card name, e.g. Charizard" aria-label="Card name to search" required autocomplete="off"></div>
     <select class="sel" name="src" aria-label="Card database"><option value="tcgdex">TCGdex</option><option value="ptcg">Pokémon TCG API</option></select>
-    <button class="btn primary" type="submit">Search</button></form><div class="s-status" role="status"></div><div class="s-results"></div>`;
+    <select class="sel" name="fmt" aria-label="Image format to save"><option value="png">PNG · lossless</option><option value="jpg">JPG · smaller</option></select>
+    <button class="btn primary" type="submit">Search</button></form><div class="s-status" role="status"></div><div class="s-results"></div>
+    <p class="s-official" hidden><a target="_blank" rel="noopener" href="#">Also search the official card database on pokemon.com <span aria-hidden="true">↗</span></a> <span>— opens in a new tab; pokemon.com doesn’t allow apps to read its data, so save an image from there and use Upload.</span></p>`;
   const form = pane.querySelector('form'), status = pane.querySelector('.s-status'), res = pane.querySelector('.s-results');
-  form.src.value = ls.get('src', 'tcgdex');
+  form.src.value = ls.get('src', 'tcgdex'); form.fmt.value = imgFormat();
+  form.fmt.onchange = () => ls.set('imgfmt', form.fmt.value);
+  const official = pane.querySelector('.s-official');
   form.onsubmit = async e => {
-    e.preventDefault(); const q = form.q.value.trim(); if (!q) return; ls.set('src', form.src.value);
+    e.preventDefault(); const q = form.q.value.trim(); if (!q) return; ls.set('src', form.src.value); ls.set('imgfmt', form.fmt.value);
+    official.hidden = false; official.querySelector('a').href = officialSearchURL(q);
     const btn = form.querySelector('button'); btn.disabled = true; status.className = 's-status'; status.textContent = 'Searching…';
     res.innerHTML = Array.from({length:compact ? 6 : 12}, () => `<div class="s-hit"><div class="im skel"></div></div>`).join('');
     try { const hits = await API.search(q, form.src.value);
@@ -1548,7 +1566,7 @@ async function startFromOnline(data){
   const d = Object.assign(blankCard(), data, {mode:'scan'}); d.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1};
   if (!d.weaknesses.length) d.weaknesses = [{type:'', value:'×2'}]; if (!d.resistances.length) d.resistances = [{type:'', value:'-30'}];
   let img = null;
-  if (data.imageUrl){ try { const {blob, img: im} = await normalizeBlob(await fetchImageBlob(data.imageUrl)); d.image = blob; img = im; }
+  if (data.imageUrl){ try { const {blob, img: im} = await normalizeBlob(await fetchImageBlob(data.imageUrl), 2048, imgFormat()); d.image = blob; img = im; d.imageInfo = imageInfo(blob, im); }
     catch { d.mode = 'template'; toast('The card image couldn’t be downloaded, so it’s shown on the template instead. You can attach a photo in the editor.', 'warn'); } }
   else d.mode = 'template';
   openEditor(d, img, true);
@@ -1651,12 +1669,12 @@ function bindEditor(){
       searchPane($('#afPane'), async data => { const keep = {id:draft.id, mode:draft.mode, image:draft.image, adjust:draft.adjust, condition:draft.condition, grade:draft.grade, qty:draft.qty, paid:draft.paid, notes:draft.notes, location:draft.location, favorite:draft.favorite, addedAt:draft.addedAt, rev:draft.rev};
         const {imageUrl, ...meta} = data; draft = Object.assign(draft, meta, keep, {value: draft.value || meta.value});
         if (!draft.weaknesses?.length) draft.weaknesses = [{type:'', value:'×2'}]; if (!draft.resistances?.length) draft.resistances = [{type:'', value:'-30'}];
-        if (!draftImg && imageUrl){ try { const {blob, img} = await normalizeBlob(await fetchImageBlob(imageUrl)); draft.image = blob; draftImg = img; draft.mode = 'scan'; } catch {} }
+        if (!draftImg && imageUrl){ try { const {blob, img} = await normalizeBlob(await fetchImageBlob(imageUrl), 2048, imgFormat()); draft.image = blob; draftImg = img; draft.mode = 'scan'; draft.imageInfo = imageInfo(blob, img); } catch {} }
         renderEditor(); toast('Card details filled in from ' + data.source + '.'); }, true); } }
   });
   $$('[data-mode]', modal.body).forEach(b => b.onclick = () => { draft.mode = b.dataset.mode; if (draft.mode === 'template' && !draft.attacks.length) draft.attacks = [{name:'', cost:['Colorless'], damage:'', text:'', ability:false}]; renderEditor(); });
-  const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f); draft.image = blob; draftImg = img; draft.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1}; if (Math.abs(img.width/img.height - 63/88) < .07) draft.mode = 'scan'; renderEditor(); } catch { toast('Couldn’t read that image.', 'err'); } };
-  const rm = $('#edRemoveImg'); if (rm) rm.onclick = () => { draft.image = null; draftImg = null; draft.mode = 'template'; renderEditor(); };
+  const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f); draft.image = blob; draftImg = img; draft.imageInfo = imageInfo(blob, img); draft.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1}; if (Math.abs(img.width/img.height - 63/88) < .07) draft.mode = 'scan'; renderEditor(); } catch { toast('Couldn’t read that image.', 'err'); } };
+  const rm = $('#edRemoveImg'); if (rm) rm.onclick = () => { draft.image = null; draftImg = null; draft.imageInfo = null; draft.mode = 'template'; renderEditor(); };
   const wrap = $('#edWrap'), cv = $('#edCanvas');
   wrap.onpointermove = e => { if (reducedMotion || e.pointerType !== 'mouse') return; const r = wrap.getBoundingClientRect(); const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5; cv.style.transform = `rotateY(${x*18}deg) rotateX(${-y*14}deg)`; };
   wrap.onpointerleave = () => cv.style.transform = '';
@@ -1695,10 +1713,12 @@ async function importFile(file){
     refreshSide(); if (!state.sel && state.cards[0]) select(state.cards[0].id); toast(`Imported ${n} cards.`); }
   catch (e) { toast('Import failed: ' + e.message, 'err'); }
 }
-async function exportPNG(c){
+async function exportImage(c, fmt = 'png'){
   const cv = renderFront(c, await cardImage(c)); const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
+  if (fmt === 'jpg'){ g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }      // JPG has no transparency: white outside the rounded corners
   rr(g, 0, 0, W, H, W*3/63); g.clip(); g.drawImage(cv, 0, 0);
-  out.toBlob(b => { const url = URL.createObjectURL(b); const a = Object.assign(document.createElement('a'), {href:url, download:`${(c.name || 'card').replace(/[^\w-]+/g, '_')}.png`}); a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); });
+  out.toBlob(b => { const url = URL.createObjectURL(b); const a = Object.assign(document.createElement('a'), {href:url, download:`${(c.name || 'card').replace(/[^\w-]+/g, '_')}.${fmt}`}); a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); },
+    fmt === 'jpg' ? 'image/jpeg' : 'image/png', .93);
 }
 
 /* =========================================================================
@@ -1755,7 +1775,8 @@ function wire(){
     switch (t.dataset.act){
       case 'add': openAdd('scan'); break;
       case 'edit': if (c) cardImage(c).then(img => { openModal(); openEditor(c, img, false); }); break;
-      case 'png': if (c) exportPNG(c); break;
+      case 'png': if (c) exportImage(c, 'png'); break;
+      case 'jpg': if (c) exportImage(c, 'jpg'); break;
       case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); } break;
       case 'del': if (c && confirm(`Delete “${c.name}” from your vault?`)){ const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
         const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); } toast('Card deleted.'); } break;
