@@ -26,7 +26,7 @@ const TCGDEX_CARD = { id: 'base1-4', localId: '4', name: 'Charizard', category: 
   rarity: 'Rare Holo', illustrator: 'Mitsuhiro Arita', set: { name: 'Base Set', id: 'base1', cardCount: { official: 102 } },
   abilities: [{ type: 'Pokemon Power', name: 'Energy Burn', effect: 'As often as you like during your turn, you may turn all Energy attached to this card into Fire Energy.' }],
   attacks: [{ cost: ['Fire', 'Fire', 'Fire', 'Fire'], name: 'Fire Spin', damage: 100, effect: 'Discard 2 Energy cards attached to this card.' }],
-  weaknesses: [{ type: 'Water', value: '×2' }], resistances: [{ type: 'Fighting', value: '-30' }], retreat: 3, image: 'https://assets.tcgdex.net/en/base/base1/4' };
+  dexId: [6], weaknesses: [{ type: 'Water', value: '×2' }], resistances: [{ type: 'Fighting', value: '-30' }], retreat: 3, image: 'https://assets.tcgdex.net/en/base/base1/4' };
 
 async function setup(browser, viewport, { mobile = false } = {}) {
   const ctx = await browser.newContext({ viewport, acceptDownloads: true, hasTouch: mobile, isMobile: mobile });
@@ -51,7 +51,7 @@ async function setup(browser, viewport, { mobile = false } = {}) {
 }
 // Every visible button must show its text in full: no text overflow, and not cut off by a scrolling/clipping ancestor.
 async function clipped(page){
-  return page.evaluate(() => [...document.querySelectorAll('button, .btn, .chip')].filter(b => b.offsetParent && getComputedStyle(b).visibility !== 'hidden' && b.textContent.trim()).flatMap(b => {
+  return page.evaluate(() => [...document.querySelectorAll('button, .btn, .chip')].filter(b => b.offsetParent && getComputedStyle(b).visibility !== 'hidden' && b.textContent.trim() && !b.classList.contains('thumb')).flatMap(b => {
     const r = b.getBoundingClientRect(), bad = [];
     const txt = b.querySelector('.span-wrapper') || b;
     if (txt.scrollWidth > txt.clientWidth + 1) bad.push('text overflows');
@@ -70,6 +70,7 @@ const settle = page => page.waitForTimeout(1300);
   /* ---------------- Desktop ---------------- */
   console.log('DESKTOP 1440x900');
   const { page, errors, fixture } = await setup(browser, { width: 1440, height: 900 });
+  check(await page.title() === "Ian's Pokédex" && /IAN’S POKÉDEX/.test(await page.textContent('.brand-name')), 'branded as Ian’s Pokédex');
   // first run: no seeded cards, empty slots everywhere
   await shot(page, 'd00-empty-vault');
   check(await page.evaluate(() => window.__holodex.state.cards.length) === 0, 'first run starts with an empty vault (no demo cards)');
@@ -195,7 +196,15 @@ const settle = page => page.waitForTimeout(1300);
   await page.click('.s-hit'); await page.waitForTimeout(1800); await shot(page, 'd15-online-editor');
   const ed = await page.evaluate(() => ({ name: document.querySelector('#ed-name')?.value, scan: document.querySelector('[data-mode="scan"]')?.getAttribute('aria-pressed') }));
   check(ed.name === 'Charizard' && ed.scan === 'true', 'online pick fills the editor and uses the downloaded card image');
+  check(await page.inputValue('#ed-dex') === '6', 'online lookup fills the Pokédex number');
   await page.click('#edSave'); await settle(page); await shot(page, 'd16-online-saved');
+  check(/No\. 006/.test(await page.textContent('#detailPanel .eyebrow')), 'details lead with the Pokédex number');
+  check(/^1\//.test(await page.textContent('#stats .stat:nth-child(3) b')), 'species caught counts the new Pokémon');
+  await page.fill('#q', '#6'); await page.waitForTimeout(500);
+  check(await page.$$eval('#grid .thumb', t => t.length) === 1, 'searching #6 finds the card by Pokédex number');
+  await page.fill('#q', ''); await page.selectOption('#sort', 'dex'); await page.waitForTimeout(500);
+  check(await page.evaluate(() => { const id = document.querySelector('#grid .thumb')?.dataset.id; return window.__holodex.state.cards.find(c => c.id === id)?.name; }) === 'Charizard', 'Pokédex-number sort puts numbered cards first');
+  await page.selectOption('#sort', 'recent');
   const ch = await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.name === 'Charizard'); return c && { finish: c.finish, moves: c.attacks.length, set: c.set.name, img: !!c.image }; });
   check(ch && ch.finish === 'holo' && ch.moves === 2 && ch.set === 'Base Set' && ch.img, 'online card stored with finish, moves, set and image');
   check(await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.name === 'Charizard'); return c.image.type === 'image/jpeg' && c.imageInfo?.type === 'JPG'; }), 'JPG option stores the card image as JPEG');

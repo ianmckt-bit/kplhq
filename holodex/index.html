@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050507">
-<meta name="description" content="Holodex — a personal 3D card collection vault with holographic finishes, scanning, uploads and online card lookup.">
-<title>Holodex Card Vault</title>
+<meta name="description" content="Ian’s Pokédex — a personal 3D Pokémon card collection with holographic finishes, scanning, uploads and online card lookup.">
+<title>Ian's Pokédex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -107,6 +107,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .stat{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
 .stat b{display:block;font:600 17px/1.2 var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b small{font-size:11px;color:var(--dim);font-weight:400}
 .stat span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
 .search{position:relative;display:flex;align-items:center}
 .search .i{position:absolute;left:12px;color:var(--dim);width:18px;height:18px;pointer-events:none}
@@ -127,6 +128,7 @@ select.sel{height:40px;border-radius:10px;border:1px solid var(--line-2);backgro
 .thumb:hover .face::after{opacity:1}
 .thumb[aria-selected="true"]::before{content:"";position:absolute;inset:-4px;border-radius:12px;background:var(--holo);z-index:-1}
 .thumb .qty{position:absolute;right:4px;bottom:4px;z-index:2;font:600 10px/1 var(--font-mono);background:rgba(0,0,0,.75);padding:3px 5px;border-radius:6px}
+.thumb .dexno{position:absolute;left:4px;bottom:4px;z-index:2;font:600 10px/1 var(--font-mono);background:rgba(0,0,0,.75);padding:3px 5px;border-radius:6px;color:#fff}
 .thumb .fv{position:absolute;left:4px;top:4px;z-index:2;color:var(--accent)}
 .thumb .fv .i{width:14px;height:14px;fill:currentColor}
 .skel{background:linear-gradient(100deg,#15151b 30%,#22222b 50%,#15151b 70%);background-size:300% 100%;animation:shimmer 1.4s linear infinite}
@@ -477,8 +479,8 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
 
   <header class="topbar">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".35" stop-color="#8c9bff"/><stop offset=".65" stop-color="#71f5c9"/><stop offset="1" stop-color="#ffe57a"/></linearGradient></defs><path d="M16 2 28.1 9v14L16 30 3.9 23V9z" fill="url(#bm)"/><path d="M16 7.5 23.4 11.8v8.4L16 24.5l-7.4-4.3v-8.4z" fill="#0b0b10"/><path d="M12.6 12.2v7.6M19.4 12.2v7.6M12.6 16h6.8" stroke="#ffe57a" stroke-width="2" stroke-linecap="round"/></svg>
-      <div><div class="brand-name">HOLODEX</div><div class="brand-sub">Personal card vault</div></div>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".35" stop-color="#8c9bff"/><stop offset=".65" stop-color="#71f5c9"/><stop offset="1" stop-color="#ffe57a"/></linearGradient></defs><path d="M16 2 28.1 9v14L16 30 3.9 23V9z" fill="url(#bm)"/><path d="M16 7.5 23.4 11.8v8.4L16 24.5l-7.4-4.3v-8.4z" fill="#0b0b10"/><path d="M16 11.6v8.8M13.4 11.6h5.2M13.4 20.4h5.2" stroke="#ffe57a" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><div class="brand-name">IAN’S POKÉDEX</div><div class="brand-sub">Personal card collection</div></div>
     </div>
     <div class="seg viewseg" role="group" aria-label="View">
       <button type="button" data-view="studio" aria-pressed="true" aria-label="Studio view"><span data-ic="sparkles"></span><span class="lbl">Studio</span></button>
@@ -508,7 +510,7 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
   <aside class="panel side" id="sidePanel" aria-label="Collection">
     <div class="side-head">
       <div class="stats" id="stats"></div>
-      <div class="search"><span id="qIco"></span><input id="q" type="search" placeholder="Search name, set, artist…" aria-label="Search your collection" autocomplete="off"></div>
+      <div class="search"><span id="qIco"></span><input id="q" type="search" placeholder="Search name, set, or #006…" aria-label="Search your collection" autocomplete="off"></div>
       <div class="chips" id="typeChips" aria-label="Filter by type"></div>
       <div class="side-row">
         <select class="sel" id="sort" aria-label="Sort cards">
@@ -516,6 +518,7 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
           <option value="name">Name A–Z</option>
           <option value="value">Value (high → low)</option>
           <option value="set">Set &amp; number</option>
+          <option value="dex">Pokédex number</option>
           <option value="hp">HP (high → low)</option>
         </select>
         <button class="chip" id="favOnly" aria-pressed="false">Favorites</button>
@@ -761,7 +764,7 @@ function drawTemplate(g, card, art){
   const infoY = 826; rr(g, 120, infoY, W - 240, 40, 20);
   const ig = g.createLinearGradient(0, infoY, 0, infoY + 40); ig.addColorStop(0, '#f3e6bd'); ig.addColorStop(1, '#bd9a4c'); g.fillStyle = ig; g.fill();
   g.font = 'italic 600 22px Inter'; g.fillStyle = '#3a2b0a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const info = isPoke ? [card.number ? 'No. ' + card.number : null, type + ' type', card.hp ? 'HP ' + card.hp : null].filter(Boolean).join('  ·  ') : (card.category || '') + (card.trainerType ? ' · ' + card.trainerType : '');
+  const info = isPoke ? [dexNo(card) || null, type + ' type', card.hp ? 'HP ' + card.hp : null].filter(Boolean).join('  ·  ') : (card.category || '') + (card.trainerType ? ' · ' + card.trainerType : '');
   g.fillText(info, W/2, infoY + 21); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   // Body: moves / effect
   const top = 892, bottom = 1186, maxW = W - 140;
@@ -862,10 +865,10 @@ function renderBack(){
   const hg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); ['#ff7ad9','#c27cff','#8c9bff','#79d3ff','#71f5c9','#ffe57a'].forEach((s, i, a) => hg.addColorStop(i/(a.length - 1), s));
   g.fillStyle = hg; g.fill(); g.restore(); g.lineWidth = 8; g.strokeStyle = gold; hex(R); g.stroke();
   hex(R*.7); g.fillStyle = '#0a0f2e'; g.fill(); g.lineWidth = 3; g.strokeStyle = gold; g.stroke();
-  g.fillStyle = gold; g.font = '700 170px "Space Grotesk"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', cx, cy + 8);
-  g.textBaseline = 'alphabetic'; g.font = '700 86px "Space Grotesk"'; if ('letterSpacing' in g) g.letterSpacing = '18px';
-  g.fillStyle = gold; g.fillText('HOLODEX', cx + 9, cy + R + 140);
-  g.font = '600 24px Inter'; if ('letterSpacing' in g) g.letterSpacing = '9px'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('PERSONAL CARD VAULT', cx + 4, cy + R + 190);
+  g.fillStyle = gold; g.font = '700 170px "Space Grotesk"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('I', cx, cy + 8);
+  g.textBaseline = 'alphabetic'; g.font = '700 70px "Space Grotesk"'; if ('letterSpacing' in g) g.letterSpacing = '9px';
+  g.fillStyle = gold; g.fillText('IAN’S POKÉDEX', cx + 4, cy + R + 140);
+  g.font = '600 24px Inter'; if ('letterSpacing' in g) g.letterSpacing = '9px'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('PERSONAL COLLECTION', cx + 4, cy + R + 190);
   if ('letterSpacing' in g) g.letterSpacing = '0px';
   g.globalCompositeOperation = 'lighter';
   [[130,150],[W - 130,150],[130,H - 150],[W - 130,H - 150]].forEach(([x, y]) => { g.save(); g.shadowColor = '#fff'; g.shadowBlur = 20; drawSymbol(g, 'Fairy', x, y, 26, 'rgba(255,240,200,.9)'); g.restore(); });
@@ -941,6 +944,8 @@ async function normalizeBlob(blob, max = 2048, fmt = null){
 }
 const imgFormat = () => ls.get('imgfmt', 'png');
 const imageInfo = (blob, img) => ({type: blob.type === 'image/png' ? 'PNG' : blob.type === 'image/jpeg' ? 'JPG' : (blob.type.split('/')[1] || '').toUpperCase(), w: img.width, h: img.height, kb: Math.round(blob.size/1024)});
+const DEX_TOTAL = 1025;                               // National Pokédex size (Gen IX)
+const dexNo = c => (+c?.dex > 0 ? 'No. ' + String(+c.dex).padStart(3, '0') : '');
 const officialSearchURL = name => 'https://www.pokemon.com/us/pokemon-tcg/pokemon-cards?cardName=' + encodeURIComponent((name || '').replace(/[-\s](ex|EX|GX|V|VMAX|VSTAR)$/,'').trim());
 async function fetchImageBlob(url){
   try { const r = await fetch(url, {mode:'cors'}); if (!r.ok) throw new Error(r.status); const b = await r.blob(); if (!b.type.startsWith('image')) throw new Error('type'); return b; }
@@ -1118,7 +1123,7 @@ function mapTcgdex(d){
     resistances:(d.resistances || []).map(w => ({type:normType(w.type), value:w.value || '-30'})).filter(w => w.type),
     retreat:d.retreat ?? 0, set:{name:d.set?.name || '', id:d.set?.id || '', total:d.set?.cardCount?.official ?? ''}, number:d.localId || '',
     rarity:d.rarity || '', artist:d.illustrator || '', flavor:d.description || '', regulation:d.regulationMark || '', effect:d.effect || '', trainerType:d.trainerType || '',
-    finish:finishFromRarity(d.rarity), value:price === '' ? '' : String(price), imageUrl:d.image ? d.image + '/high.' + (imgFormat() === 'jpg' ? 'jpg' : 'png') : null, source:'TCGdex', sourceId:d.id };
+    dex:+(d.dexId?.[0] || 0) || '', finish:finishFromRarity(d.rarity), value:price === '' ? '' : String(price), imageUrl:d.image ? d.image + '/high.' + (imgFormat() === 'jpg' ? 'jpg' : 'png') : null, source:'TCGdex', sourceId:d.id };
 }
 function mapPtcg(c){
   const p = c.tcgplayer?.prices; const pv = p && (p.holofoil || p.normal || p.reverseHolofoil || p['1stEditionHolofoil'] || Object.values(p)[0]);
@@ -1130,7 +1135,7 @@ function mapPtcg(c){
     resistances:(c.resistances || []).map(w => ({type:normType(w.type), value:w.value})).filter(w => w.type),
     retreat:(c.retreatCost || []).length, set:{name:c.set?.name || '', id:c.set?.id || '', total:c.set?.printedTotal ?? ''}, number:c.number || '',
     rarity:c.rarity || '', artist:c.artist || '', flavor:c.flavorText || '', regulation:c.regulationMark || '', effect:(c.rules || []).join(' '), trainerType:(c.subtypes || [])[0] || '',
-    finish:finishFromRarity(c.rarity), value:price === '' ? '' : String(price), imageUrl:c.images?.large || c.images?.small, source:'Pokémon TCG API', sourceId:c.id };
+    dex:+(c.nationalPokedexNumbers?.[0] || 0) || '', finish:finishFromRarity(c.rarity), value:price === '' ? '' : String(price), imageUrl:c.images?.large || c.images?.small, source:'Pokémon TCG API', sourceId:c.id };
 }
 
 /* =========================================================================
@@ -1641,9 +1646,9 @@ const cur = () => state.cards.find(c => c.id === state.sel) || null;
 function filtered(){
   const q = state.q.trim().toLowerCase();
   let list = state.cards.filter(c => (state.type === 'all' || (c.types || []).includes(state.type)) && (!state.fav || c.favorite) &&
-    (!q || [c.name, c.set?.name, c.artist, c.rarity, c.number, ...(c.types || [])].some(v => String(v || '').toLowerCase().includes(q))));
+    (!q || (/^#?\d+$/.test(q) ? (+c.dex === +q.replace('#', '') || (!q.startsWith('#') && String(c.number || '').includes(q))) : [c.name, c.set?.name, c.artist, c.rarity, c.number, ...(c.types || [])].some(v => String(v || '').toLowerCase().includes(q)))));
   const by = { recent:(a, b) => b.addedAt - a.addedAt, name:(a, b) => (a.name || '').localeCompare(b.name || ''), value:(a, b) => (+b.value || 0) - (+a.value || 0),
-    set:(a, b) => (a.set?.name || '').localeCompare(b.set?.name || '') || (parseInt(a.number) || 0) - (parseInt(b.number) || 0), hp:(a, b) => (+b.hp || 0) - (+a.hp || 0) };
+    set:(a, b) => (a.set?.name || '').localeCompare(b.set?.name || '') || (parseInt(a.number) || 0) - (parseInt(b.number) || 0), hp:(a, b) => (+b.hp || 0) - (+a.hp || 0), dex:(a, b) => (+a.dex || 1e9) - (+b.dex || 1e9) || (a.name || '').localeCompare(b.name || '') };
   return list.sort(by[state.sort] || by.recent);
 }
 function toast(msg, kind = ''){
@@ -1659,7 +1664,8 @@ function renderStats(){
   const n = state.cards.reduce((s, c) => s + (+c.qty || 1), 0);
   const val = state.cards.reduce((s, c) => s + (+c.value || 0)*(+c.qty || 1), 0);
   const holo = state.cards.filter(c => c.finish && c.finish !== 'none').length;
-  $('#stats').innerHTML = `<div class="stat"><b>${n}</b><span>Cards</span></div><div class="stat"><b>${money(val).replace(/\.\d+$/, '')}</b><span>Value</span></div><div class="stat"><b>${holo}</b><span>Foils</span></div>`;
+  const species = new Set(state.cards.map(c => +c.dex).filter(d => d > 0)).size;
+  $('#stats').innerHTML = `<div class="stat"><b>${n}</b><span>Cards</span></div><div class="stat"><b>${money(val).replace(/\.\d+$/, '')}</b><span>Value</span></div><div class="stat" title="${species} of ${DEX_TOTAL} species · ${holo} foils"><b>${species}<small>/${DEX_TOTAL}</small></b><span>Species</span></div>`;
 }
 function renderChips(){
   const present = TYPE_NAMES.filter(t => state.cards.some(c => (c.types || []).includes(t)));
@@ -1674,7 +1680,7 @@ async function renderGrid(){
   const slots = Math.max(1, 9 - list.length, (3 - (list.length + 1) % 3) % 3 + 1);
   const slotHTML = Array.from({length:slots}, (_, k) => `<button class="slot" data-act="add" style="--i:${Math.min(list.length + k, 24)}" aria-label="Add a card"></button>`).join('');
   grid.innerHTML = list.map((c, i) => `<button class="thumb ${c.finish && c.finish !== 'none' ? 'holo' : ''}" role="option" data-id="${c.id}" aria-selected="${c.id === state.sel}" style="--i:${Math.min(i, 24)}" aria-label="${esc(c.name || 'Untitled')}${c.set?.name ? ', ' + esc(c.set.name) : ''}">
-    <span class="face skel"></span>${c.favorite ? `<span class="fv">${ico('star')}</span>` : ''}${(+c.qty || 1) > 1 ? `<span class="qty">×${c.qty}</span>` : ''}</button>`).join('') + slotHTML;
+    <span class="face skel"></span>${c.favorite ? `<span class="fv">${ico('star')}</span>` : ''}${(+c.qty || 1) > 1 ? `<span class="qty">×${c.qty}</span>` : ''}${+c.dex > 0 ? `<span class="dexno">#${String(+c.dex).padStart(3, '0')}</span>` : ''}</button>`).join('') + slotHTML;
   for (const c of list){
     const url = await thumbURL(c); if (token !== gridToken) return;
     const f = grid.querySelector(`[data-id="${c.id}"] .face`); if (f){ f.classList.remove('skel'); f.innerHTML = `<img src="${url}" alt="">`; }
@@ -1691,7 +1697,7 @@ function renderDetail(){
   const f = FIN[c.finish] || FIN.none, types = c.types || [];
   const line = [...types.map(t => `<span class="d-type"><img src="${glyphURL(t)}" alt="">${t}</span>`), c.hp ? `HP ${esc(c.hp)}` : '', esc(c.rarity || '')].filter(Boolean).join('<span class="d-dot" aria-hidden="true">·</span>');
   el.innerHTML = `<div class="d-scroll">
-    <div class="d-top"><div class="eyebrow">${esc(c.set?.name || 'Unknown set')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
+    <div class="d-top"><div class="eyebrow">${[dexNo(c), esc(c.set?.name || 'Unknown set')].filter(Boolean).join(' · ')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
       <button class="icon-btn fav ${c.favorite ? 'on' : ''}" data-act="fav" aria-pressed="${!!c.favorite}" aria-label="Favorite">${ico('star')}</button></div>
     <h2 class="d-name">${esc(c.name || 'Untitled')}</h2>
     <p class="d-line">${line}</p>
@@ -1717,7 +1723,7 @@ function renderCardPage(){
       <span class="cp-pos" aria-live="polite">${pos + 1} / ${list.length}</span>
       <button class="icon-btn" data-act="next-card" aria-label="Next card" ${list.length < 2 ? 'disabled' : ''}>${ico('right')}</button></div>
     <div class="cp-scroll">
-      <div class="d-top"><div class="eyebrow">${esc(c.set?.name || 'Unknown set')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
+      <div class="d-top"><div class="eyebrow">${[dexNo(c), esc(c.set?.name || 'Unknown set')].filter(Boolean).join(' · ')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
         <button class="icon-btn fav ${c.favorite ? 'on' : ''}" data-act="fav" aria-pressed="${!!c.favorite}" aria-label="Favorite">${ico('star')}</button></div>
       <h2 class="cp-name" id="cpName">${esc(c.name || 'Untitled')}</h2>
       <p class="d-line">${line}</p>
@@ -1730,7 +1736,7 @@ function renderCardPage(){
         <div><span>Weakness</span><b>${wk.length ? `<img src="${glyphURL(wk[0].type)}" alt="${wk[0].type}">${esc(wk[0].value)}` : '—'}</b></div>
         <div><span>Resistance</span><b>${rs.length ? `<img src="${glyphURL(rs[0].type)}" alt="${rs[0].type}">${esc(rs[0].value)}` : '—'}</b></div>
         <div><span>Retreat</span><b>${+c.retreat ? Array.from({length:Math.min(+c.retreat, 5)}, () => `<img src="${glyphURL('Colorless')}" alt="Colorless">`).join('') : '—'}</b></div></div></section>` : ''}
-      <section class="cp-sec"><h3>Card</h3><dl class="cp-dl">${dl([['Category', c.category === 'Pokemon' ? 'Pokémon' : esc(c.category)], ['Stage', esc(isPoke ? c.stage : c.trainerType)], ['Evolves from', esc(c.evolvesFrom)],
+      <section class="cp-sec"><h3>Card</h3><dl class="cp-dl">${dl([['Pokédex', dexNo(c).replace('No. ', '#')], ['Category', c.category === 'Pokemon' ? 'Pokémon' : esc(c.category)], ['Stage', esc(isPoke ? c.stage : c.trainerType)], ['Evolves from', esc(c.evolvesFrom)],
         ['Set', esc(c.set?.name)], ['Number', esc([c.number, c.set?.total].filter(Boolean).join(' / '))], ['Rarity', esc(c.rarity)], ['Illustrator', esc(c.artist)], ['Regulation', esc(c.regulation)],
         ['Finish', esc(f.label)], ['Source', esc(c.source)], ['Image', c.image && c.imageInfo ? `${c.imageInfo.type} · ${c.imageInfo.w}×${c.imageInfo.h} · ${c.imageInfo.kb} KB` : (c.image ? 'Saved photo' : 'Generated artwork')]])}</dl></section>
       <section class="cp-sec"><h3>Your copy</h3><dl class="cp-dl">${dl([['Condition', esc(c.condition)], ['Grade', esc(c.grade)], ['Quantity', esc(c.qty || 1)], ['Paid', c.paid !== '' && c.paid != null ? money(c.paid) : ''], ['Value', c.value ? money(c.value) : ''], ['Location', esc(c.location)], ['Added', c.addedAt ? new Date(c.addedAt).toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'}) : '']])}</dl></section>
@@ -1757,7 +1763,7 @@ async function select(id, dir = 1){
   if (stage){ const img = await cardImage(c); if (state.sel !== id) return; stage.show(renderFront(c, img), renderMask(c), (FIN[c.finish] || FIN.none).code, dir); }
 }
 async function refreshStageCard(){ const c = cur(); if (!c || !stage) return; const img = await cardImage(c); stage.show(renderFront(c, img), renderMask(c), (FIN[c.finish] || FIN.none).code, 1); }
-function showEmptyStage(){ stage?.show(placeholderCanvas(W, H, 'Add your first card'), blankMask(), 0, 0); $('#capName').textContent = 'Empty slot'; $('#capSub').textContent = 'Tap the card or Add card to start your collection'; }
+function showEmptyStage(){ stage?.show(placeholderCanvas(W, H, 'Add your first card'), blankMask(), 0, 0); $('#capName').textContent = 'Empty slot'; $('#capSub').textContent = 'Tap the card or Add card to start your Pokédex collection'; }
 function step(d){ const list = filtered(); if (!list.length) return; const i = list.findIndex(c => c.id === state.sel); const n = list[(i + d + list.length) % list.length]; select(n.id, d); }
 
 /* =========================================================================
@@ -1936,7 +1942,8 @@ function renderEditor(){
         <div class="row2"><div class="field"><label for="ed-t1">Type</label><select id="ed-t1" data-f="types.0">${typeOpts(d.types?.[0] || 'Colorless')}</select></div>
         <div class="field"><label for="ed-t2">Second type</label><select id="ed-t2" data-f="types.1">${typeOpts(d.types?.[1], 'None')}</select></div></div>
         ${isPoke ? `<div class="row2"><div class="field"><label for="ed-stage">Stage</label><select id="ed-stage" data-f="stage">${STAGES.map(s => `<option ${s === d.stage ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label for="ed-evo">Evolves from</label><input id="ed-evo" data-f="evolvesFrom" value="${esc(d.evolvesFrom)}"></div></div>` :
+        <div class="field"><label for="ed-evo">Evolves from</label><input id="ed-evo" data-f="evolvesFrom" value="${esc(d.evolvesFrom)}"></div></div>
+        <div class="field"><label for="ed-dex">Pokédex No.</label><input id="ed-dex" type="number" min="1" max="${DEX_TOTAL}" inputmode="numeric" data-f="dex" data-num value="${+d.dex > 0 ? +d.dex : ''}" placeholder="e.g. 6"></div>` :
         `<div class="field"><label for="ed-eff">Effect text</label><textarea id="ed-eff" data-f="effect">${esc(d.effect)}</textarea></div>`}
       </div></details>
       ${isPoke ? `<details ${d.mode === 'template' ? 'open' : ''}><summary>Moves &amp; abilities</summary><div class="dbody" id="edMoves"></div></details>
@@ -2030,7 +2037,7 @@ async function saveDraft(){
   const i = state.cards.findIndex(c => c.id === d.id); if (i >= 0) state.cards[i] = d; else state.cards.unshift(d);
   await saveCard(d); const wasNew = draftIsNew; closeModal(); refreshSide();
   if (state.sel === d.id) { await refreshStageCard(); renderDetail(); renderCaption(); if (document.body.dataset.view === 'detail') renderCardPage(); } else select(d.id, 1);
-  toast(wasNew ? `${d.name} added to your vault.` : 'Changes saved.');
+  toast(wasNew ? `${d.name} added to your Pokédex.` : 'Changes saved.');
 }
 
 /* =========================================================================
@@ -2084,7 +2091,7 @@ async function exportImage(c){
    Demo cards (original creatures)
    ========================================================================= */
 function demoCards(){
-  const base = (o, i) => Object.assign(blankCard(), {set:{name:'Holodex Studio Promos', id:'hsp', total:'008'}, number:String(i + 1).padStart(3, '0'), artist:'Holodex Studio', source:'Demo', addedAt:Date.now() - i*60000, regulation:'H'}, o);
+  const base = (o, i) => Object.assign(blankCard(), {set:{name:'Sample Set', id:'sample', total:'008'}, number:String(i + 1).padStart(3, '0'), artist:'Sample artwork', source:'Demo', addedAt:Date.now() - i*60000, regulation:'H'}, o);
   return [
     {name:'Emberkit', types:['Fire'], hp:'70', rarity:'Rare Holo', finish:'holo', value:'12.50', attacks:[{name:'Spark Pounce', cost:['Fire'], damage:'20', text:''}, {name:'Cinder Tail', cost:['Fire','Colorless'], damage:'50', text:'Flip a coin. If heads, your opponent’s Active card is now Burned.'}], weaknesses:[{type:'Water', value:'×2'}], retreat:1, flavor:'Its tail glows brighter the happier it feels. Embers left in its footprints never scorch the grass.'},
     {name:'Tidequill', types:['Water'], hp:'110', stage:'Stage 1', evolvesFrom:'Driplet', rarity:'Uncommon', finish:'reverse', value:'3.25', attacks:[{name:'Undertow', cost:['Water'], damage:'30', text:'Switch out your opponent’s Active card to the Bench.'}, {name:'Quill Surge', cost:['Water','Water','Colorless'], damage:'90', text:''}], weaknesses:[{type:'Lightning', value:'×2'}], retreat:2, flavor:'It writes in the sand with its quills. Each tide washes the messages out to sea.'},
@@ -2140,7 +2147,7 @@ function wire(){
       case 'prev-card': step(-1); break;
       case 'next-card': step(1); break;
       case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); if (document.body.dataset.view === 'detail') renderCardPage(); } break;
-      case 'del': if (c) confirmDialog(`Delete “${c.name}” from your vault?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
+      case 'del': if (c) confirmDialog(`Delete “${c.name}” from your Pokédex?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
         const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); } toast('Card deleted.'); }); break;
     } });
 
@@ -2156,7 +2163,7 @@ function wire(){
     if (b.dataset.m === 'back') $('#backFile').click();
     if (b.dataset.m === 'backreset'){ await DB.setMeta('back', null); await applySavedBack(); stage?.flip(); toast('Default card back restored.'); }
     if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Sample cards added.'); }
-    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your vault? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); toast('Vault cleared.'); } };
+    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your Pokédex? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); toast('Pokédex cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (document.body.dataset.view === 'studio') stage?.flip(); toast('Card back updated for every card.'); }
@@ -2242,7 +2249,7 @@ async function fillQuick(card){
   const img = await cardImage(card); renderFront(card, img, $('#qvCanvas'));
   $('#qvCard').classList.toggle('foil', !!card.finish && card.finish !== 'none');
   const f = FIN[card.finish] || FIN.none, reals = qvRealIndices(), pos = reals.indexOf(QV.hit.i) + 1;
-  $('#qvInfo').innerHTML = `<div class="eyebrow">${esc(card.set?.name || 'Unknown set')}${card.number ? ' · ' + esc([card.number, card.set?.total].filter(Boolean).join('/')) : ''}</div>
+  $('#qvInfo').innerHTML = `<div class="eyebrow">${[dexNo(card), esc(card.set?.name || 'Unknown set')].filter(Boolean).join(' · ')}${card.number ? ' · ' + esc([card.number, card.set?.total].filter(Boolean).join('/')) : ''}</div>
     <h2 id="qvName">${esc(card.name || 'Untitled')}</h2>
     <div class="badges">${(card.types || []).map(t => `<span class="badge"><img src="${glyphURL(t)}" alt="">${t}</span>`).join('')}${card.hp ? `<span class="badge mono">HP ${esc(card.hp)}</span>` : ''}${card.rarity ? `<span class="badge">${esc(card.rarity)}</span>` : ''}${f.id !== 'none' ? `<span class="badge holo">${f.label}</span>` : ''}</div>
     <dl class="d-stats"><div><dt>Value</dt><dd class="mono">${money(card.value)}</dd></div><div><dt>Owned</dt><dd class="mono">×${+card.qty || 1}</dd></div><div><dt>Condition</dt><dd>${esc(card.grade || card.condition || '—')}</dd></div></dl>
