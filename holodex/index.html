@@ -54,14 +54,27 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mobile-tabs{display:none}
 
 /* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);font-weight:600;font-size:14px;transition:background-color .2s,border-color .2s,color .2s,opacity .2s;white-space:nowrap}
-.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.btn.primary:hover{background:#ffd66e}
-.btn.danger{color:var(--danger)}
-.btn.danger:hover{background:rgba(255,107,120,.12);border-color:rgba(255,107,120,.4)}
+.btn{gap:8px;min-height:44px;font-weight:600;font-size:14px;border:0;background:none;white-space:nowrap;flex:0 0 auto;min-width:max-content}
 .btn[disabled]{opacity:.5;pointer-events:none}
-.btn .i{width:18px;height:18px}
+.btn .i{width:18px;height:18px;position:relative;z-index:4}
+.btn.danger{color:#ff8a94}
+.btn.danger .i{color:#ff8a94}
+/* Button style supplied by the user (.button-04) */
+.button-04{display:inline-flex;align-items:center;justify-content:center;color:white;position:relative;padding:10px 28px;z-index:3;overflow:hidden;border-radius:4px}
+.button-04::before{content:"";position:absolute;inset:0;background-color:rgb(17,16,15);border-radius:6px;transform-origin:50% 90%;transition:all .5s cubic-bezier(.165,.84,.44,1);z-index:1}
+.button-04::after{content:"";position:absolute;inset:0;background-color:rgb(255,98,0);border-radius:6px;transition:all .5s cubic-bezier(.165,.84,.44,1);z-index:2;transform:translateY(100%)}
+.button-04:active{scale:.99}
+.button-04 .span-wrapper{overflow:hidden;white-space:nowrap;position:relative;z-index:4}
+.button-04 .span-wrapper > span{display:inline-block;position:relative;text-shadow:0 -2em 0 currentColor;transition:transform .3s cubic-bezier(.165,.84,.44,1)}
+.button-04:hover .span-text{transform:translateY(2em)}
+.button-04:hover::before{scale:.9}
+.button-04:hover::after{transform:translateY(0%)}
+.button-04:focus-visible::after{transform:translateY(0%)}
+.button-04:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.button-04.icon-only{padding:10px 12px}
+/* Edge so the near-black face reads on dark panels; primary actions carry the orange */
+.btn.button-04::before{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.btn.primary.button-04::before{box-shadow:inset 0 0 0 1px rgb(255,98,0)}
 .icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);transition:background-color .2s,color .2s,border-color .2s;flex:none}
 .icon-btn:hover{background:rgba(255,255,255,.08);color:var(--text)}
 .icon-btn[aria-pressed="true"]{color:var(--accent);background:rgba(255,201,74,.12);border-color:rgba(255,201,74,.3)}
@@ -81,9 +94,9 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);padding:0 12px 0 38px;font-size:15px;outline:none;transition:border-color .2s}
 .search input:focus{border-color:rgba(255,201,74,.6)}
 .search input::placeholder{color:var(--dim)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
 .chips::-webkit-scrollbar{display:none}
-.side-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.side-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 select.sel{height:40px;border-radius:10px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);padding:0 10px;font-size:13px;flex:1;min-width:0}
 .grid{flex:1;overflow-y:auto;padding:6px 16px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
 .thumb{position:relative;border:0;padding:0;background:none;border-radius:10px;aspect-ratio:63/88;perspective:600px;animation:thumbIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 28ms)}
@@ -141,9 +154,9 @@ select.sel{height:40px;border-radius:10px;border:1px solid var(--line-2);backgro
 .battle b{display:flex;align-items:center;gap:4px;font-weight:600}
 .battle img{width:18px;height:18px}
 .flavor{font-style:italic;color:var(--muted);border-left:2px solid var(--line-2);padding:2px 0 2px 12px;margin:14px 0;font-size:14px;line-height:1.6}
-.d-actions{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
-.d-actions .btn{flex:1}
-.d-actions .btn.danger{flex:none;width:44px;padding:0}
+.d-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.d-actions .btn{flex:1 0 auto}
+.d-actions .btn.danger{flex:none}
 .saved{font-size:12px;color:var(--ok);opacity:0;transition:opacity .3s}
 .saved.on{opacity:1}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -181,7 +194,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .navbtn.next{right:calc(var(--detail-w) + var(--gap) * 2 + 8px)}
 .dock{position:absolute;bottom:var(--gap);left:calc(var(--side-w) + var(--gap) * 2);right:calc(var(--detail-w) + var(--gap) * 2);z-index:var(--z-dock);display:flex;justify-content:center;pointer-events:none}
 .dock-inner{pointer-events:auto;max-width:100%;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.finish-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.finish-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:2px}
 .finish-row::-webkit-scrollbar{display:none}
 .finish-row .chip{min-height:34px}
 .finish-row .chip .sw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.25)}
@@ -224,7 +237,7 @@ body[data-view="gallery"]{overflow:hidden}
 .modal-head{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 20px;border-bottom:1px solid var(--line)}
 .modal-head h2{font:700 19px/1.2 var(--font-display);margin:0;flex:1}
 .modal-body{flex:1;overflow-y:auto;padding:20px;min-height:0}
-.modal-foot{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
+.modal-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
 .add-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
 .add-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--muted);font-weight:600;font-size:13px;transition:background-color .2s,border-color .2s,color .2s}
 .add-tab:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
@@ -297,11 +310,12 @@ body[data-view="gallery"]{overflow:hidden}
   :root{--gap:12px}
   body{overflow:auto}
   .app{position:static}
-  .stage{position:relative;height:64svh;min-height:440px}
+  .stage{position:relative;height:80svh;min-height:560px}
+  .finish-row .chip{min-height:32px;padding:0 10px;font-size:12.5px}
   .topbar{top:12px;left:12px;right:12px;height:52px}
   .brand-sub{display:none}
   .topbar .btn.primary .lbl{display:none}
-  .topbar .btn.primary{width:44px;padding:0}
+  .topbar .btn.primary{padding:10px 12px}
   .caption{top:74px;left:16px;right:16px}
   .navbtn{width:44px;height:44px}
   .navbtn.prev{left:10px}.navbtn.next{right:10px}
@@ -379,6 +393,9 @@ body[data-view="gallery"]{overflow:hidden}
       <button role="menuitem" data-m="import"></button>
       <button role="menuitem" data-m="demo"></button>
       <hr>
+      <button role="menuitem" data-m="back"></button>
+      <button role="menuitem" data-m="backreset"></button>
+      <hr>
       <button role="menuitem" class="danger" data-m="clear"></button>
     </div>
   </header>
@@ -419,6 +436,7 @@ body[data-view="gallery"]{overflow:hidden}
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="backFile" accept="image/*" hidden>
 
 <script type="module">
 import * as THREE from 'three';
@@ -749,6 +767,23 @@ function renderBack(){
   g.globalCompositeOperation = 'lighter';
   [[130,150],[W - 130,150],[130,H - 150],[W - 130,H - 150]].forEach(([x, y]) => { g.save(); g.shadowColor = '#fff'; g.shadowBlur = 20; drawSymbol(g, 'Fairy', x, y, 26, 'rgba(255,240,200,.9)'); g.restore(); });
   return c;
+}
+
+// A user-supplied back image, fitted to the card. Corners outside the die-cut are
+// filled with the image's own border colour so no white shows on the rounded edge.
+function renderBackFromImage(img){
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const probe = document.createElement('canvas'); probe.width = img.width; probe.height = img.height; const pg = probe.getContext('2d'); pg.drawImage(img, 0, 0);
+  const [r, gr, b] = pg.getImageData(Math.round(img.width*.02), Math.round(img.height*.5), 1, 1).data;
+  g.fillStyle = `rgb(${r},${gr},${b})`; g.fillRect(0, 0, W, H);
+  g.save(); rr(g, 0, 0, W, H, W*.05); g.clip(); drawCover(g, img, 0, 0, W, H); g.restore();
+  return c;
+}
+async function applySavedBack(){
+  const blob = await DB.getMeta('back').catch(() => null);
+  if (!stage) return;
+  if (blob) { try { stage.setBack(renderBackFromImage(await blobToImage(blob))); return; } catch {} }
+  stage.setBack(renderBack());
 }
 
 /* =========================================================================
@@ -1176,7 +1211,7 @@ function createStage(host, backCanvas){
   });
   layout();
   return { show, setFinish, setLight, flip, setAuto, nudge, reset, layout, get auto(){ return S.auto; },
-    setFoil(v){ U.holoAmt.value = v; }, setPaused(v){ paused = v; if (!v) layout(); }, setInsets(i){ S.insets = i; layout(); }, canvas: el };
+    setFoil(v){ U.holoAmt.value = v; }, setBack(canvas){ const old = backMat.uniforms.map.value; backMat.uniforms.map.value = texFrom(canvas); old?.dispose?.(); }, setPaused(v){ paused = v; if (!v) layout(); }, setInsets(i){ S.insets = i; layout(); }, canvas: el };
 }
 
 /* =========================================================================
@@ -1691,7 +1726,7 @@ function wire(){
   $('#menuBtn').innerHTML = ico('more'); $('#modalClose').innerHTML = ico('x');
   $('#prevBtn').innerHTML = ico('left'); $('#nextBtn').innerHTML = ico('right');
   $('#flipBtn').innerHTML = ico('flip'); $('#autoBtn').innerHTML = ico('rotate'); $('#resetBtn').innerHTML = ico('reset');
-  const mi = {export:['download','Export collection (JSON)'], import:['upload','Import collection'], demo:['sparkles','Add demo cards'], clear:['trash','Delete all cards']};
+  const mi = {export:['download','Export collection (JSON)'], import:['upload','Import collection'], demo:['sparkles','Add demo cards'], back:['image','Choose card back image…'], backreset:['reset','Use default card back'], clear:['trash','Delete all cards']};
   $$('#menu [data-m]').forEach(b => b.innerHTML = ico(mi[b.dataset.m][0]) + mi[b.dataset.m][1]);
   $('#favOnly').insertAdjacentHTML('afterbegin', ico('star'));
   $('#sort').value = state.sort;
@@ -1740,9 +1775,14 @@ function wire(){
   menu.onclick = async e => { const b = e.target.closest('[data-m]'); if (!b) return; setMenu(false);
     if (b.dataset.m === 'export') exportAll();
     if (b.dataset.m === 'import') $('#importFile').click();
+    if (b.dataset.m === 'back') $('#backFile').click();
+    if (b.dataset.m === 'backreset'){ await DB.setMeta('back', null); await applySavedBack(); stage?.flip(); toast('Default card back restored.'); }
     if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Demo cards added.'); }
     if (b.dataset.m === 'clear' && confirm('Delete every card in your vault? This can’t be undone — export first if you want a backup.')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); toast('Vault cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
+  $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (document.body.dataset.view === 'studio') stage?.flip(); toast('Card back updated for every card.'); }
+    catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); } };
 
   $('#modalClose').onclick = closeModal;
   modal.el.addEventListener('mousedown', e => { if (e.target === modal.el) closeModal(); });
@@ -1780,14 +1820,29 @@ async function setView(v){
   } else { gallery?.close(); stage?.setPaused(false); }
 }
 
+function enhanceButtons(root = document){
+  root.querySelectorAll('.btn:not([data-b4])').forEach(b => {
+    b.dataset.b4 = ''; b.classList.add('button-04');
+    const wrapText = (parent, node) => { const w = document.createElement('span'); w.className = 'span-wrapper'; const t = document.createElement('span'); t.className = 'span-text'; t.textContent = node.textContent.trim(); w.append(t); parent.replaceChild(w, node); };
+    let hasText = false;
+    [...b.childNodes].forEach(n => {
+      if (n.nodeType === 3 && n.textContent.trim()){ wrapText(b, n); hasText = true; }
+      else if (n.nodeType === 1 && n.classList.contains('lbl')){ [...n.childNodes].forEach(k => { if (k.nodeType === 3 && k.textContent.trim()) wrapText(n, k); }); n.style.position = 'relative'; n.style.zIndex = 4; hasText = true; }
+    });
+    if (!hasText) b.classList.add('icon-only');
+  });
+}
+new MutationObserver(() => enhanceButtons()).observe(document.body, {childList:true, subtree:true});
+
 async function init(){
+  enhanceButtons();
   const updateInsets = wire();
   $$('[data-ic]').forEach(s => s.outerHTML = ico(s.dataset.ic));
   $$('.viewseg [data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
   await DB.open();
   try { await Promise.all(['700 64px "Space Grotesk"','600 20px "Space Grotesk"','400 27px Inter','italic 400 21px Inter','600 20px Inter','italic 600 22px Inter'].map(f => document.fonts.load(f))); } catch {}
   stage = createStage($('#stage'), renderBack());
-  if (stage){ stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); }
+  if (stage){ stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); await applySavedBack(); }
   state.cards = await DB.all().catch(() => []);
   if (!state.cards.length && !(await DB.getMeta('seeded').catch(() => false))){ state.cards = demoCards(); for (const c of state.cards) await saveCard(c); DB.setMeta('seeded', true).catch(() => {}); }
   refreshSide();
