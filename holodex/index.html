@@ -70,6 +70,9 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .d-stats dd.mono{font-family:var(--font-mono);font-size:17px}
 .d-stats dd:not(.mono){white-space:normal;overflow-wrap:anywhere;font-size:17px}
 .d-del:hover{color:var(--danger)}
+.fill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.fill-row .btn{flex:1 1 auto}
+.fill-help{font-size:12.5px;color:var(--dim);margin:0 0 14px;line-height:1.5}
 .img-info{font-size:12px;color:var(--muted);margin:0 0 10px}
 .mobile-tabs{display:none}
 
@@ -275,6 +278,7 @@ body[data-view="gallery"]{overflow:hidden}
 .s-hit .t{font-size:13px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-official{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
 .s-official a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.s-hit .src-tag{display:inline-block;margin-top:4px;font:600 10px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);opacity:.85}
 .s-hit .u{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .editor{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:start}
 .ed-preview{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -298,7 +302,7 @@ body[data-view="gallery"]{overflow:hidden}
 .autofill{border:1px solid rgba(255,201,74,.3);background:rgba(255,201,74,.05);border-radius:14px;padding:14px;margin-bottom:12px}
 .autofill .s-results{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:360px;overflow-y:auto}
 
-body.empty .dock,body.empty .navbtn{visibility:hidden}
+body.vault-empty .dock,body.vault-empty .navbtn{visibility:hidden}
 /* ---------- Card detail page ---------- */
 :root{--page-w:min(560px,44vw)}
 .cardpage{position:absolute;top:var(--top);right:var(--gap);bottom:var(--gap);width:var(--page-w);z-index:var(--z-panel);display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);opacity:0;visibility:hidden;transform:translateX(28px);transition:opacity .3s ease,transform .3s var(--ease-out),visibility 0s linear .3s;outline:none}
@@ -1178,6 +1182,120 @@ function mapPtcg(c){
 }
 
 /* =========================================================================
+   Multi-source lookup: TCGdex + Pokémon TCG API in parallel, merged; card links; Claude as fallback
+   ========================================================================= */
+let SAMPLE = null, SAMPLE_IMG = false;
+try { window.claude?.use?.('sample').then(n => { SAMPLE = n; n?.limits?.().then(l => { SAMPLE_IMG = !!l?.images; }).catch(() => {}); }).catch(() => {}); } catch {}
+const SRC_LABEL = {tcgdex:'TCGdex', ptcg:'Pokémon TCG API', claude:'Claude'};
+// Read what a card link encodes: database ids, set code + number, name
+function parseCardLink(raw){
+  let u; try { u = new URL(raw.trim()); } catch { return null; }
+  const h = u.hostname.replace(/^www\./, ''), parts = decodeURIComponent(u.pathname).split('/').filter(Boolean), out = {url:u.href, site:h};
+  const words = str => str.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/tcgdex/.test(h)){
+    const i = parts.indexOf('cards'); if (i >= 0 && parts[i + 1]) out.tcgdexId = parts[i + 1];
+    if (h.startsWith('assets.') && parts.length >= 4){ out.tcgdexId = parts[2] + '-' + parts[3]; out.imageUrl = `https://${h}/${parts.slice(0, 4).join('/')}/high.png`; }
+    if (/database/.test(u.pathname) && parts.length >= 3){ const [set, num] = parts.slice(-2); out.tcgdexId = set + '-' + num; }
+  } else if (/pokemontcg\.io/.test(h)){
+    if (h.startsWith('images.') && parts.length >= 2){ out.ptcgId = parts[0] + '-' + parts[1].replace(/(_hires)?\.\w+$/, ''); out.imageUrl = u.href; }
+    else { const i = parts.indexOf('cards'); if (i >= 0 && parts[i + 1]) out.ptcgId = parts[i + 1]; }
+  } else if (/pokemon\.com$/.test(h)){
+    const i = parts.indexOf('series'); if (i >= 0 && parts[i + 2]){ out.ptcgId = parts[i + 1] + '-' + parts[i + 2]; out.setCode = parts[i + 1]; out.number = parts[i + 2]; }
+  } else if (/limitlesstcg/.test(h)){
+    const i = parts.indexOf('cards'); if (i >= 0 && parts[i + 2]){ out.setCode = parts[i + 1]; out.number = parts[i + 2]; }
+  } else if (/pkmncards/.test(h)){
+    const slug = parts[1] || ''; const m = slug.match(/^(.*?)-([a-z0-9]+)-(\w+)$/i); if (m){ out.number = m[3]; out.setCode = m[2]; out.hint = words(m[1]); } else out.hint = words(slug);
+  } else if (/bulbapedia/.test(h)){
+    const t = (parts.at(-1) || '').replace(/_/g, ' '); const m = t.match(/^(.*?)\s*\((.*?)\s+(\w+)\)$/); if (m){ out.name = m[1]; out.setName = m[2]; out.number = m[3]; } else out.hint = t;
+  } else if (/tcgplayer/.test(h)){ const slug = parts.at(-1) || ''; out.hint = words(slug.replace(/^pokemon-/, '')); const m = slug.match(/-(\d+)-(\d+)$/); if (m) out.number = m[1];
+  } else if (/cardmarket/.test(h)){ out.hint = words(parts.slice(-2).join(' ')); const m = (parts.at(-1) || '').match(/([A-Z]{2,4})(\d+)$/); if (m){ out.setCode = m[1]; out.number = m[2]; } }
+  if (!out.hint && !out.name) out.hint = words(parts.at(-1) || '');
+  return out;
+}
+const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.values(v).some(x => !empty(x)));
+// fill the gaps in `a` from `b`
+function mergeCardData(a, b){
+  if (!b) return a; const out = {...a};
+  for (const [k, v] of Object.entries(b)){ if (k === 'source' || k === 'sourceId') continue;
+    if (k === 'set') out.set = {...(b.set || {}), ...Object.fromEntries(Object.entries(a.set || {}).filter(([, x]) => !empty(x)))};
+    else if (empty(out[k]) && !empty(v)) out[k] = v; }
+  if (a.source && b.source && a.source !== b.source) out.source = a.source + ' + ' + b.source;
+  return out;
+}
+// make loosely-shaped data (from Claude) safe and app-shaped
+function normalizeCardData(o){
+  if (!o || typeof o !== 'object') return null; const str = v => v == null ? '' : String(v).slice(0, 400);
+  const types = arr => (Array.isArray(arr) ? arr : []).map(normType).filter(Boolean);
+  const cat = /trainer/i.test(o.category) ? 'Trainer' : /energy/i.test(o.category) ? 'Energy' : 'Pokemon';
+  const wr = arr => (Array.isArray(arr) ? arr : []).map(w => ({type:normType(w?.type), value:str(w?.value)})).filter(w => w.type).slice(0, 2);
+  const d = { name:str(o.name).slice(0, 60), category:cat, hp:o.hp ? String(parseInt(o.hp) || '') : '', types:types(o.types).slice(0, 2), stage:str(o.stage) || 'Basic', evolvesFrom:str(o.evolvesFrom),
+    dex:+o.dex > 0 && +o.dex <= 1025 ? Math.round(+o.dex) : '',
+    attacks:(Array.isArray(o.attacks) ? o.attacks : []).slice(0, 4).map(a => ({name:str(a?.name).slice(0, 60), cost:types(a?.cost).slice(0, 5), damage:str(a?.damage).slice(0, 8), text:str(a?.text), ability:!!a?.ability})).filter(a => a.name),
+    weaknesses:wr(o.weaknesses), resistances:wr(o.resistances), retreat:Math.max(0, Math.min(5, parseInt(o.retreat) || 0)),
+    set:{name:str(o.set?.name || o.setName), total:str(o.set?.total || o.setTotal)}, number:str(o.number), rarity:str(o.rarity), artist:str(o.artist), flavor:str(o.flavor), regulation:str(o.regulation).slice(0, 2),
+    effect:str(o.effect), trainerType:str(o.trainerType) };
+  d.finish = finishFromRarity(d.rarity); return d.name ? d : null;
+}
+const CARD_SHAPE = `{"name":"","category":"Pokemon|Trainer|Energy","hp":0,"types":["Fire"],"stage":"Basic|Stage 1|Stage 2|VMAX|VSTAR","evolvesFrom":"","dex":0,"attacks":[{"name":"","cost":["Fire","Colorless"],"damage":"","text":"","ability":false}],"weaknesses":[{"type":"Water","value":"×2"}],"resistances":[],"retreat":0,"set":{"name":"","total":""},"number":"","rarity":"","artist":"","flavor":"","regulation":"","effect":"","trainerType":""}`;
+const TYPE_LIST = 'Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness, Metal, Dragon, Fairy, Colorless';
+async function askClaude(prompt, images){
+  if (!SAMPLE) throw new Error('Claude isn’t available here');
+  try { return await SAMPLE.json(prompt, images ? {images, modelTier:'default'} : {modelTier:'default'}); }
+  catch (e) { throw new Error(e?.code === 'not_granted' ? 'Claude wasn’t allowed to help on this page' : e?.code === 'rate_limited' ? 'Claude is busy — try again in a moment' : (e?.message || 'Claude couldn’t answer')); }
+}
+async function claudeCandidates(q, link){
+  const hints = link ? `\nThe viewer pasted this card link: ${link.url}\nWhat the link encodes: ${JSON.stringify({set:link.setCode || link.setName, number:link.number, name:link.name || link.hint, ids:[link.tcgdexId, link.ptcgId].filter(Boolean)})}` : '';
+  const r = await askClaude(`You help fill in a personal Pokémon Trading Card Game collection. Identify the real printed card(s) the viewer means by: "${q.slice(0, 300)}".${hints}
+Reply with only JSON: {"cards":[CARD,...]} — up to 4 most likely printings, best match first. Each CARD has this shape: ${CARD_SHAPE}
+Rules: "types" and attack "cost" use only these words: ${TYPE_LIST}. "dex" is the National Pokédex number (0 if not a Pokémon). Use the card's printed English text. Leave a field empty ("" or [] or 0) rather than guessing; never invent attack text you don't know.`);
+  return (Array.isArray(r?.cards) ? r.cards : Array.isArray(r) ? r : [r]).map(normalizeCardData).filter(Boolean).map(d => ({...d, source:'Claude', sourceId:''}));
+}
+async function claudeReadPhoto(blob){
+  const r = await askClaude(`This image is a photo or scan of one Pokémon Trading Card Game card. Read the card and reply with only JSON in this shape: ${CARD_SHAPE}
+Rules: copy names, HP, attack names, damage and attack text exactly as printed. "types" and attack "cost" use only these words: ${TYPE_LIST} (read them from the energy symbols). "number" is the collector number at the bottom (without the set total), "set.total" the number after the slash. "dex" is the National Pokédex number of the Pokémon if you know it, else 0. Leave anything unreadable empty.`, [blob]);
+  return normalizeCardData(r);
+}
+const thumbFor = d => { const c = renderFront({...d, mode:'template', id:'t'}, null); const t = document.createElement('canvas'); t.width = 200; t.height = 279; t.getContext('2d').drawImage(c, 0, 0, 200, 279); return t.toDataURL('image/jpeg', .8); };
+const ptcgById = async id => { const r = await fetch(`https://api.pokemontcg.io/v2/cards/${encodeURIComponent(id)}`); if (!r.ok) throw new Error('HTTP ' + r.status); return mapPtcg((await r.json()).data); };
+const tcgdexById = async id => API.detail({src:'tcgdex', id});
+// search every source at once; returns {hits, notes}
+async function searchAll(q, which = 'all'){
+  const link = /^https?:\/\//i.test(q.trim()) ? parseCardLink(q) : null, notes = [], hits = [];
+  if (link){
+    const tries = [];
+    if (link.tcgdexId && which !== 'ptcg') tries.push(tcgdexById(link.tcgdexId).catch(() => null), ptcgById(link.tcgdexId).catch(() => null));
+    if (link.ptcgId && which !== 'tcgdex') tries.push(ptcgById(link.ptcgId).catch(() => null), tcgdexById(link.ptcgId).catch(() => null));
+    const got = (await Promise.all(tries)).filter(Boolean);
+    if (got.length){ const merged = got.reduce((a, b) => mergeCardData(a, b)); if (link.imageUrl && !merged.imageUrl) merged.imageUrl = link.imageUrl; hits.push({src:'link', id:merged.sourceId, name:merged.name, sub:`${merged.set?.name || ''} · ${merged.number}`, thumb:merged.imageUrl || thumbFor(merged), data:merged}); return {hits, notes, link}; }
+    q = [link.name || link.hint, link.number].filter(Boolean).join(' ') || q;
+  }
+  const qn = (link?.name || link?.hint || q).trim();
+  const jobs = [];
+  if (which !== 'ptcg' && which !== 'claude') jobs.push(API.search(qn, 'tcgdex').then(r => ({src:'tcgdex', r})).catch(e => ({src:'tcgdex', e})));
+  if (which !== 'tcgdex' && which !== 'claude') jobs.push(API.search(qn, 'ptcg').then(r => ({src:'ptcg', r})).catch(e => ({src:'ptcg', e})));
+  const done = await Promise.all(jobs), seen = new Map();
+  for (const j of done){ if (j.e){ notes.push(`${SRC_LABEL[j.src]} couldn’t be reached`); continue; }
+    for (const h of j.r){ const key = h.id.toLowerCase(); if (seen.has(key)){ seen.get(key).alt = h; continue; } seen.set(key, h); hits.push(h); } }
+  if (link?.number) hits.sort((a, b) => (b.id.endsWith('-' + link.number) ? 1 : 0) - (a.id.endsWith('-' + link.number) ? 1 : 0));
+  // nothing reachable (as in the published page) or nothing found: ask Claude
+  if ((!hits.length && SAMPLE) || which === 'claude'){
+    try { const cs = await claudeCandidates(q, link); cs.forEach((d, i) => hits.push({src:'claude', id:'claude-' + i, name:d.name, sub:`${d.set?.name || 'Set unknown'}${d.number ? ' · ' + d.number : ''}`, thumb:thumbFor(d), data:d})); }
+    catch (e) { notes.push(e.message); }
+  }
+  if (!hits.length && link && (link.name || link.hint)){
+    const d = {name:link.name || link.hint, number:link.number || '', set:{name:link.setName || link.setCode || '', total:''}, source:'Link'}; hits.push({src:'link', id:'link', name:d.name, sub:'From the link: ' + [d.set.name, d.number].filter(Boolean).join(' · '), thumb:thumbFor(d), data:d});
+  }
+  return {hits, notes, link};
+}
+// full details for a pick: its own source, enriched by the other database
+async function detailAll(hit){
+  if (hit.data) return hit.data;
+  const primary = await API.detail(hit); let other = null;
+  try { other = hit.alt ? await API.detail(hit.alt) : await (hit.src === 'tcgdex' ? ptcgById(hit.id) : tcgdexById(hit.id)); } catch {}
+  return mergeCardData(primary, other);
+}
+
+/* =========================================================================
    3D stage
    ========================================================================= */
 const CARD_VS = /* glsl */`
@@ -1827,7 +1945,7 @@ async function renderGrid(){
     const f = grid.querySelector(`[data-id="${c.id}"] .face`); if (f){ f.classList.remove('skel'); f.innerHTML = `<img src="${url}" alt="">`; }
   }
 }
-function refreshSide(){ document.body.classList.toggle('empty', !state.cards.length); renderStats(); renderChips(); renderGrid(); prepareGallery(); }
+function refreshSide(){ document.body.classList.toggle('vault-empty', !state.cards.length); renderStats(); renderChips(); renderGrid(); prepareGallery(); }
 
 /* =========================================================================
    Detail panel
@@ -1994,26 +2112,30 @@ function _uploadPaneRest(drop, inp, handle){
   drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
 }
 function searchPane(pane, onPick, compact = false){
-  pane.innerHTML = `<form class="s-form" role="search"><div class="search">${ico('search')}<input name="q" placeholder="Card name, e.g. Charizard" aria-label="Card name to search" required autocomplete="off"></div>
-    <select class="sel" name="src" aria-label="Card database"><option value="tcgdex">TCGdex</option><option value="ptcg">Pokémon TCG API</option></select>
+  pane.innerHTML = `<form class="s-form" role="search"><div class="search">${ico('search')}<input name="q" placeholder="Card name, or paste a card link" aria-label="Card name or card link" required autocomplete="off"></div>
+    <select class="sel" name="src" aria-label="Where to search"><option value="all">All sources</option><option value="tcgdex">TCGdex</option><option value="ptcg">Pokémon TCG API</option><option value="claude">Ask Claude</option></select>
     <select class="sel" name="fmt" aria-label="Image format to save"><option value="png">PNG · lossless</option><option value="jpg">JPG · smaller</option></select>
     <button class="btn primary" type="submit">Search</button></form><div class="s-status" role="status"></div><div class="s-results"></div>
     <p class="s-official" hidden><a target="_blank" rel="noopener" href="#">Also search the official card database on pokemon.com <span aria-hidden="true">↗</span></a> <span>— opens in a new tab; pokemon.com doesn’t allow apps to read its data, so save an image from there and use Upload.</span></p>`;
   const form = pane.querySelector('form'), status = pane.querySelector('.s-status'), res = pane.querySelector('.s-results');
-  form.src.value = ls.get('src', 'tcgdex'); form.fmt.value = imgFormat();
+  form.src.value = ['all', 'tcgdex', 'ptcg', 'claude'].includes(ls.get('src', 'all')) ? ls.get('src', 'all') : 'all'; form.fmt.value = imgFormat();
+  form.q.addEventListener('paste', () => setTimeout(() => { if (/^https?:\/\//i.test(form.q.value.trim())) form.requestSubmit(); }, 0));
   form.fmt.onchange = () => ls.set('imgfmt', form.fmt.value);
   const official = pane.querySelector('.s-official');
   form.onsubmit = async e => {
     e.preventDefault(); const q = form.q.value.trim(); if (!q) return; ls.set('src', form.src.value); ls.set('imgfmt', form.fmt.value);
-    official.hidden = false; official.querySelector('a').href = officialSearchURL(q);
-    const btn = form.querySelector('button'); btn.disabled = true; status.className = 's-status'; status.textContent = 'Searching…';
+    const isLink = /^https?:\/\//i.test(q); official.hidden = isLink; official.querySelector('a').href = officialSearchURL(q);
+    const btn = form.querySelector('button'); btn.disabled = true; status.className = 's-status'; status.textContent = isLink ? 'Reading the link…' : form.src.value === 'claude' ? 'Asking Claude…' : 'Searching all sources…';
     res.innerHTML = Array.from({length:compact ? 6 : 12}, () => `<div class="s-hit"><div class="im skel"></div></div>`).join('');
-    try { const hits = await API.search(q, form.src.value);
-      status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'} — pick your exact printing.` : 'No cards found. Try a shorter name or the other database.';
-      res.innerHTML = hits.map((h, i) => `<button type="button" class="s-hit" data-i="${i}" style="--i:${i}"><div class="im"><img loading="lazy" src="${esc(h.thumb)}" alt="${esc(h.name)} ${esc(h.sub)}"></div><div class="t">${esc(h.name)}</div><div class="u">${esc(h.sub)}</div></button>`).join('');
+    const slow = setTimeout(() => { if (btn.disabled) status.textContent = 'The card databases aren’t answering — asking Claude instead…'; }, 4000);
+    try { const {hits, notes} = await searchAll(q, form.src.value); clearTimeout(slow);
+      const from = [...new Set(hits.map(h => SRC_LABEL[h.src] || 'the link'))].join(' + ');
+      status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'} from ${from} — pick your exact printing.${hits.some(h => h.src === 'claude') ? ' Claude’s answers are from memory: check them against your card.' : ''}` : 'No cards found. ' + (notes.length ? notes.join('; ') + '.' : 'Try a shorter name.');
+      if (!hits.length && notes.length) status.className = 's-status error';
+      res.innerHTML = hits.map((h, i) => `<button type="button" class="s-hit" data-i="${i}" style="--i:${i}"><div class="im"><img loading="lazy" src="${esc(h.thumb)}" alt="${esc(h.name)} ${esc(h.sub)}"></div><div class="t">${esc(h.name)}</div><div class="u">${esc(h.sub)}</div><div class="src-tag">${esc(SRC_LABEL[h.src] || 'Link')}${h.alt ? ' + ' + SRC_LABEL[h.alt.src] : ''}</div></button>`).join('');
       res.querySelectorAll('.s-hit').forEach(b => b.onclick = async () => {
         status.className = 's-status'; status.textContent = 'Loading card details…'; res.querySelectorAll('.s-hit').forEach(x => x.disabled = true);
-        try { await onPick(await API.detail(hits[+b.dataset.i])); }
+        try { await onPick(await detailAll(hits[+b.dataset.i])); }
         catch (err) { status.className = 's-status error'; status.textContent = 'Couldn’t load that card: ' + err.message; res.querySelectorAll('.s-hit').forEach(x => x.disabled = false); }
       });
     } catch (err) { res.innerHTML = ''; status.className = 's-status error'; status.textContent = 'Search failed — check your connection, or try the other database. (' + err.message + ')'; }
@@ -2167,7 +2289,8 @@ function renderEditor(){
         ${draftImg ? (cropMode ? '' : rng('zoom', 'Zoom', .5, 3, .01) + rng('x', 'Offset X', -.5, .5, .005) + rng('y', 'Offset Y', -.5, .5, .005)) + rng('bright', 'Brightness', .5, 1.6, .01) + rng('contrast', 'Contrast', .5, 1.6, .01) + rng('sat', 'Saturation', 0, 2, .01) : '<p class="help" style="text-align:left;margin:0 0 8px">No image yet — the template generates artwork from the card’s type.</p>'}
       </div></details>
       <details open><summary>Identity</summary><div class="dbody">
-        <button type="button" class="btn" id="edLookup" style="width:100%;margin-bottom:12px">${ico('wand')}Autofill from online database</button>
+        <div class="fill-row"><button type="button" class="btn" id="edLookup">${ico('search')}Find card details</button>${draftImg && SAMPLE ? `<button type="button" class="btn" id="edRead">${ico('sparkles')}Read card from photo</button>` : ''}</div>
+        <p class="fill-help">Search TCGdex, the Pokémon TCG API and Claude at once, or paste a card link from pokemon.com, TCGdex, Limitless, PkmnCards, Bulbapedia or TCGplayer.</p>
         <div class="field"><label for="ed-name">Card name</label><input id="ed-name" data-f="name" value="${esc(d.name)}" required aria-describedby="ed-name-err"><span class="err" id="ed-name-err" hidden>Give the card a name.</span></div>
         <div class="row2"><div class="field"><label for="ed-cat">Category</label><select id="ed-cat" data-f="category" data-rerender>${[['Pokemon','Pokémon'],['Trainer','Trainer'],['Energy','Energy']].map(([v, l]) => `<option value="${v}" ${v === d.category ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         ${isPoke ? `<div class="field"><label for="ed-hp">HP</label><input id="ed-hp" data-f="hp" inputmode="numeric" value="${esc(d.hp)}"></div>` : `<div class="field"><label for="ed-tt">Subtype</label><input id="ed-tt" data-f="trainerType" value="${esc(d.trainerType)}" placeholder="Item, Supporter…"></div>`}</div>
@@ -2215,6 +2338,14 @@ function renderMoves(){
 }
 let pvRaf = 0;
 function preview(){ scheduleDraftSave(); cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(() => { const cv = $('#edCanvas'); if (!cv) return; if (d0CropMode() && CROP.busy) return; renderFront(draft, draftImg, cv); }); }
+async function applyCardData(data, how){
+  const keep = {id:draft.id, mode:draft.mode, image:draft.image, original:draft.original, crop:draft.crop, imageInfo:draft.imageInfo, adjust:draft.adjust, condition:draft.condition, grade:draft.grade, qty:draft.qty, paid:draft.paid, notes:draft.notes, location:draft.location, favorite:draft.favorite, addedAt:draft.addedAt, rev:draft.rev};
+  const {imageUrl, ...meta} = data; const filled = Object.entries(meta).filter(([k, v]) => !empty(v) && !['source', 'sourceId', 'finish'].includes(k)).length;
+  draft = Object.assign(draft, meta, keep, {value: draft.value || meta.value, finish: draft.finish && draft.finish !== 'none' ? draft.finish : (meta.finish || 'none')});
+  if (!draft.weaknesses?.length) draft.weaknesses = [{type:'', value:'×2'}]; if (!draft.resistances?.length) draft.resistances = [{type:'', value:'-30'}];
+  if (!draftImg && imageUrl){ try { const {blob, img} = await normalizeBlob(await fetchImageBlob(imageUrl), 2048, imgFormat()); draft.image = blob; draftImg = img; draft.mode = 'scan'; draft.imageInfo = imageInfo(blob, img); draftOrig = {img, blob}; cropStart(true); } catch {} }
+  renderEditor(); toast(how === 'read' ? `Claude read ${filled} details off your card — check them before saving.` : `Card details filled in from ${data.source || 'the link'}.`);
+}
 const d0CropMode = () => draft?.mode === 'scan' && !!draftOrig && !!$('#cropSvg');
 function bindEditor(){
   const form = $('#edForm');
@@ -2232,17 +2363,18 @@ function bindEditor(){
     if (t.matches('[data-cost-add]') && t.value){ const i = +t.closest('.atk').dataset.i; (draft.attacks[i].cost ||= []).push(t.value); renderMoves(); preview(); }
     if (t.dataset.f === 'category') renderEditor();
   });
-  form.addEventListener('click', e => {
+  form.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'addMove'){ draft.attacks.push({name:'', cost:['Colorless'], damage:'', text:'', ability:false}); renderMoves(); preview(); }
     else if (t.hasAttribute('data-atk-del')){ draft.attacks.splice(+t.closest('.atk').dataset.i, 1); renderMoves(); preview(); }
     else if (t.dataset.costDel != null){ const i = +t.closest('.atk').dataset.i; draft.attacks[i].cost.splice(+t.dataset.costDel, 1); renderMoves(); preview(); }
     else if (t.id === 'edLookup'){ const af = $('#autofill'); af.hidden = !af.hidden; if (!af.hidden){ af.innerHTML = '<div id="afPane"></div>';
-      searchPane($('#afPane'), async data => { const keep = {id:draft.id, mode:draft.mode, image:draft.image, adjust:draft.adjust, condition:draft.condition, grade:draft.grade, qty:draft.qty, paid:draft.paid, notes:draft.notes, location:draft.location, favorite:draft.favorite, addedAt:draft.addedAt, rev:draft.rev};
-        const {imageUrl, ...meta} = data; draft = Object.assign(draft, meta, keep, {value: draft.value || meta.value});
-        if (!draft.weaknesses?.length) draft.weaknesses = [{type:'', value:'×2'}]; if (!draft.resistances?.length) draft.resistances = [{type:'', value:'-30'}];
-        if (!draftImg && imageUrl){ try { const {blob, img} = await normalizeBlob(await fetchImageBlob(imageUrl), 2048, imgFormat()); draft.image = blob; draftImg = img; draft.mode = 'scan'; draft.imageInfo = imageInfo(blob, img); } catch {} }
-        renderEditor(); toast('Card details filled in from ' + data.source + '.'); }, true); } }
+      searchPane($('#afPane'), data => applyCardData(data), true); } }
+    else if (t.id === 'edRead'){ t.disabled = true; const label = t.innerHTML; t.innerHTML = `${ico('sparkles')}Reading the card…`;
+      try { const c = document.createElement('canvas'), k = Math.min(1, 1100/Math.max(draftImg.width, draftImg.height)); c.width = Math.round(draftImg.width*k); c.height = Math.round(draftImg.height*k); c.getContext('2d').drawImage(draftImg, 0, 0, c.width, c.height);
+        const d = await claudeReadPhoto(await canvasBlob(c, 'image/jpeg')); if (!d) throw new Error('Claude couldn’t read a card in this photo');
+        await applyCardData({...d, source: draft.source || 'Scan'}, 'read'); }
+      catch (e) { toast(e.message + '.', 'err'); t.disabled = false; t.innerHTML = label; } }
   });
   $$('[data-mode]', modal.body).forEach(b => b.onclick = () => { draft.mode = b.dataset.mode; if (draft.mode === 'template' && !draft.attacks.length) draft.attacks = [{name:'', cost:['Colorless'], damage:'', text:'', ability:false}]; renderEditor(); });
   const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f, 3000);

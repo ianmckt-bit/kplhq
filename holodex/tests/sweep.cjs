@@ -219,7 +219,7 @@ const settle = page => page.waitForTimeout(1300);
   check(await page.getAttribute('.s-official a', 'href') === 'https://www.pokemon.com/us/pokemon-tcg/pokemon-cards?cardName=charizard', 'search links to the same search on pokemon.com');
   await shot(page, 'd14-search-results');
   check(await page.$$eval('.s-hit', h => h.length) === 1, 'search shows the API results');
-  await page.click('.s-hit'); await page.waitForTimeout(1800); await shot(page, 'd15-online-editor');
+  await page.click('button.s-hit'); await page.waitForSelector('#ed-name', { timeout: 30000 }); await page.waitForFunction(() => !window.__holodex.draft.crop.busy, null, { timeout: 30000 }); await page.waitForTimeout(400); await shot(page, 'd15-online-editor');
   const ed = await page.evaluate(() => ({ name: document.querySelector('#ed-name')?.value, scan: document.querySelector('[data-mode="scan"]')?.getAttribute('aria-pressed') }));
   check(ed.name === 'Charizard' && ed.scan === 'true', 'online pick fills the editor and uses the downloaded card image');
   check(await page.inputValue('#ed-dex') === '6', 'online lookup fills the Pokédex number');
