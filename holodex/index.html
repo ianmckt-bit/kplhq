@@ -306,6 +306,37 @@ body[data-view="gallery"]{overflow:hidden}
 .autofill{border:1px solid rgba(255,201,74,.3);background:rgba(255,201,74,.05);border-radius:14px;padding:14px;margin-bottom:12px}
 .autofill .s-results{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:360px;overflow-y:auto}
 
+body.empty .dock,body.empty .navbtn{visibility:hidden}
+/* ---------- Placeholder slots ---------- */
+.slot{position:relative;aspect-ratio:63/88;border:1.5px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(255,255,255,.015);display:grid;place-items:center;color:rgba(255,255,255,.45);transition:border-color .2s,color .2s,background-color .2s;animation:thumbIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 28ms)}
+.slot::before,.slot::after{content:"";position:absolute;left:50%;top:50%;width:26%;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
+.slot::after{width:1.5px;height:18.6%}
+.slot:hover,.slot:focus-visible{border-color:var(--accent);color:var(--accent);background:rgba(255,201,74,.04)}
+
+/* ---------- Quick view (gallery wall) ---------- */
+.quick{position:fixed;inset:0;z-index:16;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);align-items:center;gap:clamp(20px,4vw,64px);padding:96px clamp(20px,6vw,96px) 40px}
+.quick[hidden]{display:none}
+.qv-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 40% 50%,rgba(2,2,3,.72),rgba(2,2,3,.94));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .35s}
+.quick.open .qv-backdrop{opacity:1}
+.qv-stage{position:relative;display:grid;place-items:center;perspective:1400px;min-height:0;height:100%}
+.qv-float{animation:qvFloat 5.5s ease-in-out infinite}
+@keyframes qvFloat{0%,100%{transform:translateY(-6px)}50%{transform:translateY(8px)}}
+.qv-card{position:relative;height:min(70svh,640px);aspect-ratio:63/88;max-width:100%;border-radius:4.6%/3.3%;transform-style:preserve-3d;transition:transform .25s var(--ease-out);box-shadow:0 50px 90px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);cursor:grab;touch-action:none;will-change:transform}
+.qv-card canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;display:block}
+.qv-sheen,.qv-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.qv-sheen{background:linear-gradient(115deg,transparent 20%,#ff7ad9 32%,#8c9bff 42%,#71f5c9 52%,#ffe57a 62%,transparent 78%);background-size:260% 260%;background-position:var(--sx,50%) var(--sy,50%);mix-blend-mode:color-dodge;opacity:0;transition:opacity .3s}
+.qv-card.foil .qv-sheen{opacity:.42}
+.qv-glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.38),transparent 45%);mix-blend-mode:overlay}
+.qv-info{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;transform:translateX(16px);transition:opacity .35s .12s,transform .35s .12s var(--ease-out);min-width:0}
+.quick.open .qv-info{opacity:1;transform:none}
+.qv-info h2{font:700 clamp(26px,3vw,38px)/1.05 var(--font-display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.qv-info .kpis{margin:0}
+.qv-actions{display:flex;flex-wrap:wrap;gap:8px}
+.qv-actions .btn.primary{flex:1 0 auto}
+.qv-nav{display:flex;gap:8px;align-items:center;color:var(--muted);font:500 12px var(--font-mono);letter-spacing:.08em}
+.qv-close{position:absolute;top:84px;right:clamp(16px,3vw,40px);z-index:2}
+@media (max-width:899px){.quick{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:76px 16px 20px;gap:14px;align-items:stretch;overflow-y:auto}.qv-card{height:min(52svh,480px)}.qv-close{top:70px;right:12px}.qv-info h2{font-size:24px}}
+
 /* ---------- Auto crop / enhance ---------- */
 .proc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .proc .chip{min-height:40px}
@@ -401,6 +432,13 @@ body[data-view="gallery"]{overflow:hidden}
   <section class="gallery" id="gallery" aria-label="Gallery wall. Drag to explore, click a card to open it in the studio.">
     <div class="gal-hint" id="galHint">Drag to explore · click a card to inspect</div>
   </section>
+
+  <div class="quick" id="quick" hidden role="dialog" aria-modal="true" aria-labelledby="qvName">
+    <div class="qv-backdrop" id="qvBackdrop"></div>
+    <div class="qv-stage"><div class="qv-float"><div class="qv-card" id="qvCard"><canvas id="qvCanvas" width="1024" height="1430" role="img" aria-label="Card"></canvas><span class="qv-sheen"></span><span class="qv-glare"></span></div></div></div>
+    <div class="qv-info" id="qvInfo"></div>
+    <button class="icon-btn qv-close" id="qvClose" aria-label="Close quick view"></button>
+  </div>
 
   <header class="topbar">
     <div class="brand">
@@ -812,6 +850,18 @@ async function applySavedBack(){
   stage.setBack(renderBack());
 }
 
+// An empty slot: plain rectangle border with a + in the centre
+function placeholderCanvas(w = W, h = H, label = ''){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const u = w/1024;
+  g.fillStyle = '#0c0c10'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = Math.max(1.5, 6*u); rr(g, 34*u, 34*u, w - 68*u, h - 68*u, 26*u); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1.5, 7*u); g.lineCap = 'round';
+  const L = 120*u; g.beginPath(); g.moveTo(w/2 - L, h/2); g.lineTo(w/2 + L, h/2); g.moveTo(w/2, h/2 - L); g.lineTo(w/2, h/2 + L); g.stroke();
+  if (label){ g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 ${Math.round(40*u)}px Inter, sans-serif`; g.textAlign = 'center'; g.fillText(label, w/2, h/2 + L + 90*u); }
+  return c;
+}
+const blankMask = () => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 4, 4); return c; };
+
 /* =========================================================================
    Storage (IndexedDB with in-memory fallback)
    ========================================================================= */
@@ -870,7 +920,7 @@ async function cardImage(card){
 const thumbCache = new Map();
 async function thumbURL(card){
   const key = card.id + ':' + card.rev; if (thumbCache.has(key)) return thumbCache.get(key);
-  const big = renderFront(card, await cardImage(card)); const c = document.createElement('canvas'); c.width = 240; c.height = 335;
+  const big = card.placeholder ? placeholderCanvas(W, H) : renderFront(card, await cardImage(card)); const c = document.createElement('canvas'); c.width = 240; c.height = 335;
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, 240, 335);
   const url = await new Promise(r => c.toBlob(b => r(URL.createObjectURL(b)), 'image/webp', .86));
   thumbCache.set(key, url); return url;
@@ -1272,7 +1322,7 @@ function createStage(host, backCanvas){
     const stale = performance.now() - lastPointer.t > 90;
     S.velY = stale ? 0 : clamp(velSample, -28, 28);
     const moved = Math.hypot(e.clientX - lastPointer.x0, e.clientY - lastPointer.y0);
-    if (moved < 8){ const now = performance.now(); if (now - lastTap < 320){ flip(); lastTap = 0; } else lastTap = now; }
+    if (moved < 8){ if (!state.cards.length){ openAdd('upload'); return; } const now = performance.now(); if (now - lastTap < 320){ flip(); lastTap = 0; } else lastTap = now; }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('pointerleave', () => { S.hoverT.x = 0; S.hoverT.y = 0; });
@@ -1442,8 +1492,9 @@ function createGallery(host){
   };
   let leaving = false;
   function pick(hit){
-    if (!hit || leaving || !G.onPick) return; leaving = true; U.uSel.value = hit.i;
-    const card = G.cards[hit.i]; const rect = G.studioRect?.() || {x:host.clientWidth/2, y:host.clientHeight/2, h:host.clientHeight*.6};
+    if (!hit || leaving || !G.onPick) return; const card = G.cards[hit.i];
+    if (card.placeholder){ G.onAdd?.(); return; }
+    leaving = true; U.uSel.value = hit.i; const rect = G.studioRect?.() || {x:host.clientWidth/2, y:host.clientHeight/2, h:host.clientHeight*.6};
     const m = matchRect(hit.ix, hit.iy, rect); G.tOff = m.off; G.tZoom = m.z; G.lock = true;
     setTimeout(() => { leaving = false; G.onPick(card); }, reducedMotion ? 0 : 430);
   }
@@ -1457,7 +1508,8 @@ function createGallery(host){
     const k = 2*G.zoom/r.height; G.tOff.x -= dx*k; G.tOff.y += dy*k; G.prev = {x:e.clientX, y:e.clientY};
   });
   const up = e => { if (!G.drag) return; G.drag = false; el.classList.remove('dragging'); if (G.lock) return; G.tZoom = G.base;
-    if (Math.hypot(e.clientX - G.down.x, e.clientY - G.down.y) < 6){ const r = el.getBoundingClientRect(); pick(cellAt(e.clientX - r.left, e.clientY - r.top)); } };
+    if (Math.hypot(e.clientX - G.down.x, e.clientY - G.down.y) < 6){ const r = el.getBoundingClientRect(); const hit = cellAt(e.clientX - r.left, e.clientY - r.top); if (!hit) return;
+      const card = G.cards[hit.i]; if (card.placeholder) G.onAdd?.(); else if (G.onQuick) G.onQuick(hit, card); else pick(hit); } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('pointerleave', () => U.uMouse.value.set(-1, -1));
   let inAccum = 0, inT = 0;
@@ -1494,9 +1546,9 @@ function createGallery(host){
       const url = await thumbURL(c); const im = new Image(); im.src = url; try { await im.decode(); ig.drawImage(im, x*tw, y*th, tw, th); } catch {}
       const fs = Math.round(txh*.95); tg.font = `500 ${fs}px "JetBrains Mono", ui-monospace, monospace`; tg.textBaseline = 'middle';
       const L = x*tw*2 + 2, R = (x + 1)*tw*2 - 2, my = y*txh*2 + txh;
-      const right = c.value ? money(c.value).replace(/\.00$/, '') : (c.number ? '#' + c.number : '');
+      const right = c.placeholder ? '' : c.value ? money(c.value).replace(/\.00$/, '') : (c.number ? '#' + c.number : '');
       tg.fillStyle = 'rgba(150,152,162,1)'; tg.textAlign = 'right'; tg.fillText(right, R, my); const rw = tg.measureText(right).width;
-      tg.fillStyle = 'rgba(214,216,224,1)'; tg.textAlign = 'left'; let name = (c.name || 'Untitled').toUpperCase();
+      tg.fillStyle = 'rgba(214,216,224,1)'; tg.textAlign = 'left'; let name = c.placeholder ? 'ADD CARD' : (c.name || 'Untitled').toUpperCase();
       while (name.length > 1 && tg.measureText(name).width > (R - L) - rw - 16) name = name.slice(0, -2) + '…';
       tg.fillText(name, L, my);
       foil[i*4] = c.finish && c.finish !== 'none' ? 255 : 0; foil[i*4 + 3] = 255;
@@ -1519,6 +1571,15 @@ function createGallery(host){
       if (!G.running){ G.running = true; clock.getDelta(); loop(); }
     },
     prepare(cards){ return build(cards).catch(() => {}); },
+    set onQuick(f){ G.onQuick = f; }, set onAdd(f){ G.onAdd = f; },
+    dive(hit){ pick(hit); }, select(i){ U.uSel.value = i; },
+    get cards(){ return G.cards; },
+    // on-screen rect of tile (ix,iy)'s card image, in page pixels
+    rectOf(ix, iy){ const w = host.clientWidth, h = host.clientHeight, z = G.zoom, c = tileCenter(ix, iy), tileH = IMGS[1]*U.uCell.value*CHR;
+      let sx = (c.x - G.off.x)/((w/h)*z), sy = (c.y - G.off.y)/z; const r = Math.hypot(sx, sy), k = 1 - .08*r*r; sx /= k; sy /= k;
+      const ph = tileH*h/(2*z); return {x:(sx + 1)/2*w, y:(1 - sy)/2*h, h:ph, w:ph*63/88}; },
+    centerOn(ix, iy){ G.tOff = tileCenter(ix, iy); },
+    set paused(v){ G.lock = v; },
     close(){ G.running = false; G.lock = false; },
     pan(dx, dy){ G.tOff.x += dx*U.uCell.value; G.tOff.y += dy*U.uCell.value*CHR; }
   };
@@ -1562,16 +1623,17 @@ function renderChips(){
 let gridToken = 0;
 async function renderGrid(){
   const list = filtered(), grid = $('#grid'), token = ++gridToken;
-  if (!state.cards.length){ grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><p>Your vault is empty.</p><button class="btn primary" data-act="add">${ico('plus')}Add your first card</button></div>`; return; }
-  if (!list.length){ grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No cards match these filters.</div>`; return; }
+  if (state.cards.length && !list.length){ grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No cards match these filters.</div>`; return; }
+  const slots = Math.max(1, 9 - list.length, (3 - (list.length + 1) % 3) % 3 + 1);
+  const slotHTML = Array.from({length:slots}, (_, k) => `<button class="slot" data-act="add" style="--i:${Math.min(list.length + k, 24)}" aria-label="Add a card"></button>`).join('');
   grid.innerHTML = list.map((c, i) => `<button class="thumb ${c.finish && c.finish !== 'none' ? 'holo' : ''}" role="option" data-id="${c.id}" aria-selected="${c.id === state.sel}" style="--i:${Math.min(i, 24)}" aria-label="${esc(c.name || 'Untitled')}${c.set?.name ? ', ' + esc(c.set.name) : ''}">
-    <span class="face skel"></span>${c.favorite ? `<span class="fv">${ico('star')}</span>` : ''}${(+c.qty || 1) > 1 ? `<span class="qty">×${c.qty}</span>` : ''}</button>`).join('');
+    <span class="face skel"></span>${c.favorite ? `<span class="fv">${ico('star')}</span>` : ''}${(+c.qty || 1) > 1 ? `<span class="qty">×${c.qty}</span>` : ''}</button>`).join('') + slotHTML;
   for (const c of list){
     const url = await thumbURL(c); if (token !== gridToken) return;
     const f = grid.querySelector(`[data-id="${c.id}"] .face`); if (f){ f.classList.remove('skel'); f.innerHTML = `<img src="${url}" alt="">`; }
   }
 }
-function refreshSide(){ renderStats(); renderChips(); renderGrid(); prepareGallery(); }
+function refreshSide(){ document.body.classList.toggle('empty', !state.cards.length); renderStats(); renderChips(); renderGrid(); prepareGallery(); }
 
 /* =========================================================================
    Detail panel
@@ -1635,6 +1697,7 @@ async function select(id, dir = 1){
   if (stage){ const img = await cardImage(c); if (state.sel !== id) return; stage.show(renderFront(c, img), renderMask(c), (FIN[c.finish] || FIN.none).code, dir); }
 }
 async function refreshStageCard(){ const c = cur(); if (!c || !stage) return; const img = await cardImage(c); stage.show(renderFront(c, img), renderMask(c), (FIN[c.finish] || FIN.none).code, 1); }
+function showEmptyStage(){ stage?.show(placeholderCanvas(W, H, 'Add your first card'), blankMask(), 0, 0); $('#capName').textContent = 'Empty slot'; $('#capSub').textContent = 'Tap the card or Add card to start your collection'; }
 function step(d){ const list = filtered(); if (!list.length) return; const i = list.findIndex(c => c.id === state.sel); const n = list[(i + d + list.length) % list.length]; select(n.id, d); }
 
 /* =========================================================================
@@ -1971,10 +2034,10 @@ function demoCards(){
    ========================================================================= */
 function wire(){
   $('#addIco').outerHTML = ico('plus'); $('#qIco').outerHTML = ico('search');
-  $('#menuBtn').innerHTML = ico('more'); $('#modalClose').innerHTML = ico('x');
+  $('#menuBtn').innerHTML = ico('more'); $('#modalClose').innerHTML = ico('x'); $('#qvClose').innerHTML = ico('x');
   $('#prevBtn').innerHTML = ico('left'); $('#nextBtn').innerHTML = ico('right');
   $('#flipBtn').innerHTML = ico('flip'); $('#autoBtn').innerHTML = ico('rotate'); $('#resetBtn').innerHTML = ico('reset');
-  const mi = {export:['download','Export collection (JSON)'], import:['upload','Import collection'], demo:['sparkles','Add demo cards'], back:['image','Choose card back image…'], backreset:['reset','Use default card back'], clear:['trash','Delete all cards']};
+  const mi = {export:['download','Export collection (JSON)'], import:['upload','Import collection'], demo:['sparkles','Add sample cards'], back:['image','Choose card back image…'], backreset:['reset','Use default card back'], clear:['trash','Delete all cards']};
   $$('#menu [data-m]').forEach(b => b.innerHTML = ico(mi[b.dataset.m][0]) + mi[b.dataset.m][1]);
   $('#favOnly').insertAdjacentHTML('afterbegin', ico('star'));
   $('#sort').value = state.sort;
@@ -2001,13 +2064,13 @@ function wire(){
 
   document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const c = cur();
     switch (t.dataset.act){
-      case 'add': openAdd('scan'); break;
+      case 'add': openAdd(t.classList.contains('slot') || t.closest('.stage') ? 'upload' : 'scan'); break;
       case 'edit': if (c) cardImage(c).then(img => { openModal(); openEditor(c, img, false); }); break;
       case 'png': if (c) exportImage(c, 'png'); break;
       case 'jpg': if (c) exportImage(c, 'jpg'); break;
       case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); } break;
       case 'del': if (c) confirmDialog(`Delete “${c.name}” from your vault?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
-        const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); } toast('Card deleted.'); }); break;
+        const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); showEmptyStage(); } toast('Card deleted.'); }); break;
     } });
   $('#detailPanel').addEventListener('click', e => { const b = e.target.closest('[data-dtab]'); if (b){ state.dtab = b.dataset.dtab; renderDetail(); } });
   let saveT = 0;
@@ -2026,8 +2089,8 @@ function wire(){
     if (b.dataset.m === 'import') $('#importFile').click();
     if (b.dataset.m === 'back') $('#backFile').click();
     if (b.dataset.m === 'backreset'){ await DB.setMeta('back', null); await applySavedBack(); stage?.flip(); toast('Default card back restored.'); }
-    if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Demo cards added.'); }
-    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your vault? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); toast('Vault cleared.'); } };
+    if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Sample cards added.'); }
+    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your vault? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); toast('Vault cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (document.body.dataset.view === 'studio') stage?.flip(); toast('Card back updated for every card.'); }
@@ -2036,6 +2099,7 @@ function wire(){
   $('#modalClose').onclick = closeModal;
   modal.el.addEventListener('mousedown', e => { if (e.target === modal.el) closeModal(); });
   document.addEventListener('keydown', e => {
+    if (!QV.el.hidden && modal.el.hidden){ if (e.key === 'Escape'){ closeQuick(); return; } if (e.key === 'ArrowRight'){ quickStep(1); return; } if (e.key === 'ArrowLeft'){ quickStep(-1); return; } if (e.key === 'Enter' && !e.target.closest('button')){ quickToFull(); return; } if (e.key === 'Tab'){ const f = $$('button', QV.el).filter(x => x.offsetParent); if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
     if (e.key === 'Escape'){ if (!modal.el.hidden){ if (modal.onEscape){ const f = modal.onEscape; modal.onEscape = null; f(); } else closeModal(); } else if (!menu.hidden) setMenu(false); else if (document.body.dataset.view === 'gallery') setView('studio'); return; }
     if (!modal.el.hidden){ if (e.key === 'Tab'){ const f = $$('button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex="0"],summary', modal.el.querySelector('.modal-card')).filter(x => x.offsetParent); if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
@@ -2058,29 +2122,88 @@ function wire(){
 let gallery = null, viewBusy = false;
 async function setView(v){
   if (viewBusy || document.body.dataset.view === v) return;
-  if (v === 'gallery' && !state.cards.length){ toast('Add some cards first to see the gallery wall.', 'warn'); return; }
   const list = filtered(); const ge = $('#gallery');
   if (v === 'gallery'){
-    if (!list.length){ toast('No cards match your current filters.', 'warn'); return; }
+    if (state.cards.length && !list.length){ toast('No cards match your current filters.', 'warn'); return; }
     gallery ||= createGallery(ge);
     if (!gallery){ ge.insertAdjacentHTML('beforeend', '<div class="gal-empty">The gallery wall needs WebGL.</div>'); }
     viewBusy = true;
     $('#galHint').textContent = `${list.length} card${list.length === 1 ? '' : 's'}${state.q || state.type !== 'all' || state.fav ? ' (filtered)' : ''} · drag to explore · click or pinch a card to open it`;
     const from = stage?.cardRect();
-    if (gallery) await gallery.open(list, state.sel, c => toStudio(c), from, () => stage?.cardRect());
+    if (gallery){ gallery.onQuick = openQuick; gallery.onAdd = () => openAdd('upload'); await gallery.open(wallCards(list), state.sel, c => toStudio(c), from, () => stage?.cardRect()); }
     document.body.dataset.view = 'gallery'; syncViewButtons();
     setTimeout(() => { if (document.body.dataset.view === 'gallery') stage?.setPaused(true); viewBusy = false; }, 400);
   } else toStudio(null);
 }
 async function toStudio(card){
   stage?.setPaused(false);
+  if (!QV.el.hidden) await closeQuick(true);
   if (card && card.id !== state.sel) await select(card.id, 0);
   document.body.dataset.view = 'studio'; syncViewButtons();
   setTimeout(() => { if (document.body.dataset.view === 'studio') gallery?.close(); viewBusy = false; }, 420);
 }
 function syncViewButtons(){ $$('.viewseg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === document.body.dataset.view))); }
 let prepT = 0;
-function prepareGallery(){ clearTimeout(prepT); prepT = setTimeout(() => { if (!state.cards.length) return; gallery ||= createGallery($('#gallery')); gallery?.prepare(filtered()); }, 1200); }
+function prepareGallery(){ clearTimeout(prepT); prepT = setTimeout(() => { gallery ||= createGallery($('#gallery')); gallery?.prepare(wallCards(filtered())); }, 1200); }
+// the wall always carries a few empty slots, so there is somewhere to add the next card
+const PH = Array.from({length:12}, (_, i) => ({id:'slot-' + i, placeholder:true, rev:1}));
+function wallCards(list){ return [...list, ...PH.slice(0, Math.max(3, 12 - list.length))]; }
+
+/* ---------- Quick view: a larger floating card over the wall, before the full 3D view ---------- */
+const QV = { el:$('#quick'), hit:null, card:null };
+function qvRealIndices(){ return gallery.cards.map((c, i) => c.placeholder ? -1 : i).filter(i => i >= 0); }
+async function fillQuick(card){
+  const img = await cardImage(card); renderFront(card, img, $('#qvCanvas'));
+  $('#qvCard').classList.toggle('foil', !!card.finish && card.finish !== 'none');
+  const f = FIN[card.finish] || FIN.none, reals = qvRealIndices(), pos = reals.indexOf(QV.hit.i) + 1;
+  $('#qvInfo').innerHTML = `<div class="eyebrow">${esc(card.set?.name || 'Unknown set')}${card.number ? ' · ' + esc([card.number, card.set?.total].filter(Boolean).join('/')) : ''}</div>
+    <h2 id="qvName">${esc(card.name || 'Untitled')}</h2>
+    <div class="badges">${(card.types || []).map(t => `<span class="badge"><img src="${glyphURL(t)}" alt="">${t}</span>`).join('')}${card.hp ? `<span class="badge mono">HP ${esc(card.hp)}</span>` : ''}${card.rarity ? `<span class="badge">${esc(card.rarity)}</span>` : ''}${f.id !== 'none' ? `<span class="badge holo">${f.label}</span>` : ''}</div>
+    <div class="kpis"><div class="kpi"><span>Value</span><strong class="mono">${money(card.value)}</strong></div><div class="kpi"><span>Qty</span><strong class="mono">${+card.qty || 1}</strong></div><div class="kpi"><span>Condition</span><strong>${esc(card.grade || card.condition || '—')}</strong></div></div>
+    <div class="qv-actions"><button class="btn primary" id="qvFull">${ico('sparkles')}Full view</button><button class="btn" id="qvEdit">${ico('pen')}Edit</button></div>
+    <div class="qv-nav"><button class="icon-btn" id="qvPrev" aria-label="Previous card">${ico('left')}</button><span>${pos} / ${reals.length}</span><button class="icon-btn" id="qvNext" aria-label="Next card">${ico('right')}</button></div>`;
+  $('#qvFull').onclick = () => quickToFull(); $('#qvEdit').onclick = async () => { const c = QV.card; await closeQuick(true); state.sel !== c.id && await select(c.id, 0); openModal(); openEditor(c, await cardImage(c), false); };
+  $('#qvPrev').onclick = () => quickStep(-1); $('#qvNext').onclick = () => quickStep(1);
+}
+function flipFrom(rect, reverse = false){
+  const el = $('#qvCard'), r = el.getBoundingClientRect(); if (!rect || reducedMotion || !r.height) return Promise.resolve();
+  const s = rect.h/r.height, dx = rect.x - (r.left + r.width/2), dy = rect.y - (r.top + r.height/2);
+  const from = `translate(${dx}px, ${dy}px) scale(${s})`, to = 'translate(0,0) scale(1)';
+  return el.animate([{transform: reverse ? to : from}, {transform: reverse ? from : to}], {duration: reverse ? 320 : 460, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'}).finished;
+}
+async function openQuick(hit, card){
+  QV.hit = hit; QV.card = card; gallery.paused = true; gallery.select(hit.i);
+  QV.el.hidden = false; await fillQuick(card); requestAnimationFrame(() => QV.el.classList.add('open'));
+  await flipFrom(gallery.rectOf(hit.ix, hit.iy)); $('#qvCard').getAnimations().forEach(a => a.cancel());
+  $('#qvFull').focus();
+}
+async function closeQuick(instant = false){
+  if (QV.el.hidden) return; QV.el.classList.remove('open');
+  if (!instant) await flipFrom(gallery.rectOf(QV.hit.ix, QV.hit.iy), true);
+  QV.el.hidden = true; $('#qvCard').getAnimations().forEach(a => a.cancel()); $('#qvCard').style.transform = ''; gallery.paused = false;
+}
+function quickStep(d){
+  const reals = qvRealIndices(); if (reals.length < 2) return; const n = gallery.cards.length;
+  const i = reals[(reals.indexOf(QV.hit.i) + d + reals.length) % reals.length];
+  let delta = ((i - QV.hit.i) % n + n) % n; if (delta > n/2) delta -= n;            // nearest tile in the same row
+  QV.hit = {i, ix:QV.hit.ix + delta, iy:QV.hit.iy}; QV.card = gallery.cards[i];
+  gallery.select(i); gallery.centerOn(QV.hit.ix, QV.hit.iy);
+  const cv = $('#qvCard'); cv.animate([{opacity:.3, transform:`translateX(${d*24}px)`}, {opacity:1, transform:'none'}], {duration:260, easing:'ease-out'});
+  fillQuick(QV.card);
+}
+async function quickToFull(){
+  const hit = QV.hit; await closeQuick(true); gallery.paused = false; gallery.dive(hit);
+}
+(function wireQuick(){
+  const card = $('#qvCard');
+  const tilt = e => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left)/r.width, y = (e.clientY - r.top)/r.height;
+    card.style.transform = `rotateY(${(x - .5)*22}deg) rotateX(${(.5 - y)*18}deg)`; card.style.setProperty('--gx', x*100 + '%'); card.style.setProperty('--gy', y*100 + '%');
+    card.style.setProperty('--sx', (20 + x*60) + '%'); card.style.setProperty('--sy', (20 + y*60) + '%'); };
+  card.addEventListener('pointermove', tilt); card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); tilt(e); });
+  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  card.addEventListener('dblclick', quickToFull);
+  $('#qvBackdrop').onclick = () => closeQuick(); $('#qvClose').onclick = () => closeQuick();
+})();
 
 function enhanceButtons(root = document){
   root.querySelectorAll('.btn:not([data-b4])').forEach(b => {
@@ -2107,11 +2230,12 @@ async function init(){
   stage = createStage($('#stage'), renderBack());
   if (stage){ stage.onZoomOutLimit = () => setView('gallery'); stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); await applySavedBack(); }
   state.cards = await DB.all().catch(() => []);
-  if (!state.cards.length && !(await DB.getMeta('seeded').catch(() => false))){ state.cards = demoCards(); for (const c of state.cards) await saveCard(c); DB.setMeta('seeded', true).catch(() => {}); }
+  // Demo cards are no longer seeded; empty slots stand in. Remove the ones earlier versions added, once.
+  if (!(await DB.getMeta('demoSwap').catch(() => true))){ const demos = state.cards.filter(c => c.source === 'Demo'); for (const c of demos) await DB.del(c.id).catch(() => {}); state.cards = state.cards.filter(c => c.source !== 'Demo'); DB.setMeta('demoSwap', true).catch(() => {}); }
   refreshSide();
   const last = await DB.getMeta('sel').catch(() => null);
   const first = state.cards.find(c => c.id === last) || filtered()[0];
-  if (first) await select(first.id); else { renderDetail(); renderCaption(); }
+  if (first) await select(first.id); else { renderDetail(); renderCaption(); showEmptyStage(); }
   $('#loader').classList.add('done');
   setTimeout(() => $('#hint')?.classList.add('gone'), 7000);
   window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, procInfo}; }};

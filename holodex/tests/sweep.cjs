@@ -70,6 +70,19 @@ const settle = page => page.waitForTimeout(1300);
   /* ---------------- Desktop ---------------- */
   console.log('DESKTOP 1440x900');
   const { page, errors, fixture } = await setup(browser, { width: 1440, height: 900 });
+  // first run: no seeded cards, empty slots everywhere
+  await shot(page, 'd00-empty-vault');
+  check(await page.evaluate(() => window.__holodex.state.cards.length) === 0, 'first run starts with an empty vault (no demo cards)');
+  check(await page.$$eval('#grid .slot', s => s.length) >= 9, 'collection shows empty + slots');
+  await page.click('#grid .slot'); await page.waitForTimeout(500);
+  check(await page.evaluate(() => !document.getElementById('modal').hidden && document.querySelector('[data-addtab="upload"]').getAttribute('aria-selected') === 'true'), 'an empty slot opens Add card on Upload');
+  await page.keyboard.press('Escape');
+  await page.click('[data-view="gallery"]'); await page.waitForTimeout(2500); await shot(page, 'd00b-empty-wall');
+  check(await page.evaluate(() => document.body.dataset.view) === 'gallery', 'the wall opens on an empty vault, filled with empty slots');
+  await page.mouse.click(720, 450); await page.waitForTimeout(800);
+  check(await page.evaluate(() => !document.getElementById('modal').hidden), 'clicking an empty slot on the wall opens Add card');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+  await page.click('#menuBtn'); await page.click('#menu [data-m="demo"]'); await page.waitForTimeout(2500);
   const inv = await page.evaluate(() => ({
     views: [...document.querySelectorAll('.viewseg [data-view]')].map(b => b.dataset.view),
     fins: [...document.querySelectorAll('#finishRow [data-fin]')].map(b => b.dataset.fin),
@@ -214,16 +227,24 @@ const settle = page => page.waitForTimeout(1300);
   await page.mouse.move(box.x + box.width/2, box.y + box.height/2); for (let i = 0; i < 12; i++){ await page.mouse.wheel(0, 120); await page.waitForTimeout(30); }
   await page.waitForTimeout(1500); check(await page.evaluate(() => document.body.dataset.view) === 'gallery', 'scrolling out past the closest zoom opens the grid');
   const before2 = await page.evaluate(() => window.__holodex.state.sel);
-  await page.waitForTimeout(1500); await page.mouse.click(720 + 260, 450); await page.waitForTimeout(250); await shot(page, 'd19b-diving-in'); await page.waitForTimeout(1500);
-  check(await page.evaluate(b => document.body.dataset.view === 'studio' && window.__holodex.state.sel !== b, before2), 'clicking a grid tile dives into that card in the studio');
+  await page.waitForTimeout(1500); await page.mouse.click(720 + 260, 450); await page.waitForTimeout(250); await shot(page, 'd19b-quick-opening'); await page.waitForTimeout(900);
+  check(await page.isVisible('#quick') && await page.evaluate(() => document.body.dataset.view) === 'gallery', 'clicking a wall tile opens the floating quick view');
+  await page.mouse.move(560, 360); await page.waitForTimeout(400); await shot(page, 'd19c-quick-view');
+  const qn1 = await page.textContent('#qvName'); await page.click('#qvNext'); await page.waitForTimeout(600);
+  check(qn1 !== await page.textContent('#qvName'), 'quick view steps to the next card');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+  check(await page.isHidden('#quick') && await page.evaluate(() => document.body.dataset.view) === 'gallery', 'Escape returns from quick view to the wall');
+  await page.mouse.click(720 + 260, 450); await page.waitForTimeout(1200);
+  const qn = await page.textContent('#qvName');
+  await page.click('#qvFull'); await page.waitForTimeout(250); await shot(page, 'd19d-diving-in'); await page.waitForTimeout(1500);
+  check(await page.evaluate(n => document.body.dataset.view === 'studio' && window.__holodex.state.cards.find(c => c.id === window.__holodex.state.sel)?.name === n, qn), `Full view dives into that card in the studio (${qn})`);
   await page.keyboard.press('g'); await page.waitForTimeout(1500); check(await page.evaluate(() => document.body.dataset.view) === 'gallery', 'G toggles the grid');
   await page.keyboard.press('Escape'); await page.waitForTimeout(800);
 
   // clear -> empty states -> import restores
   await page.click('#menuBtn'); await page.click('#menu [data-m="clear"]'); await page.click('#confirmOk'); await settle(page); await shot(page, 'd20-empty-vault');
   check(await page.evaluate(() => window.__holodex.state.cards.length) === 0, 'Delete all empties the vault');
-  await page.click('[data-view="gallery"]'); await page.waitForTimeout(500);
-  check(await page.evaluate(() => document.body.dataset.view) === 'studio', 'gallery refuses to open on an empty vault');
+  check(await page.$$eval('#grid .slot', s => s.length) >= 9, 'an emptied vault shows empty slots again');
   await page.setInputFiles('#importFile', { name: 'backup.json', mimeType: 'application/json', buffer: fs.readFileSync(await js.path()) });
   await page.waitForFunction(n => window.__holodex.state.cards.length === n && window.__holodex.state.sel, n, { timeout: 30000 }).catch(() => {}); await settle(page);
   await shot(page, 'd21-after-import');
