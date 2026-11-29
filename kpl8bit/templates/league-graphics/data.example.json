@@ -1,0 +1,875 @@
+{
+ "season": 2026,
+ "lastSeason": 2025,
+ "current": 12,
+ "through": 11,
+ "weights": {
+  "allplay": 0.4,
+  "ppg": 0.3,
+  "form": 0.2,
+  "win": 0.1
+ },
+ "fetched": "2026-11-29T16:47:31.264Z",
+ "asof": "THROUGH WEEK 11 \u00b7 LIVE WEEK 12 AS OF 2026-11-29 16:47Z",
+ "teams": [
+  {
+   "id": 3,
+   "name": "KEELDAWGS",
+   "logo": "assets/logos/teams/3.png",
+   "rank": 1,
+   "score": 78.2,
+   "rec": [
+    6,
+    5,
+    0
+   ],
+   "allplay": [
+    78,
+    43
+   ],
+   "apw": 0.645,
+   "pf": 1520.98,
+   "ppg": 138.3,
+   "form": 136.0,
+   "wins_vs_allplay": -0.099,
+   "move": 0,
+   "race": [
+    4,
+    3,
+    4,
+    3,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "live": {
+    "opp": 6,
+    "score": 65.5,
+    "oppScore": 83.1,
+    "win": 38,
+    "proj": 142.5
+   },
+   "oppName": "HOUSE OF HECK",
+   "c1": "#bf9a51",
+   "c2": "#e5d7b9",
+   "dark": "#604d28"
+  },
+  {
+   "id": 11,
+   "name": "RONNIES REGIME",
+   "logo": "assets/logos/teams/11.png",
+   "rank": 2,
+   "score": 75.9,
+   "rec": [
+    5,
+    6,
+    0
+   ],
+   "allplay": [
+    77,
+    44
+   ],
+   "apw": 0.636,
+   "pf": 1455.68,
+   "ppg": 132.3,
+   "form": 144.6,
+   "wins_vs_allplay": -0.182,
+   "move": 3,
+   "race": [
+    5,
+    5,
+    6,
+    5,
+    6,
+    5,
+    5,
+    5,
+    2
+   ],
+   "live": {
+    "opp": 2,
+    "score": 32.1,
+    "oppScore": 57,
+    "win": 44,
+    "proj": 127.6
+   },
+   "oppName": "THE T SERIES",
+   "c1": "#9a9aa4",
+   "c2": "#ffffff",
+   "dark": "#4d4d52"
+  },
+  {
+   "id": 6,
+   "name": "HOUSE OF HECK",
+   "logo": "assets/logos/teams/6.png",
+   "rank": 3,
+   "score": 72.6,
+   "rec": [
+    8,
+    3,
+    0
+   ],
+   "allplay": [
+    68,
+    53
+   ],
+   "apw": 0.562,
+   "pf": 1475.32,
+   "ppg": 134.1,
+   "form": 132.4,
+   "wins_vs_allplay": 0.165,
+   "move": 1,
+   "race": [
+    2,
+    2,
+    1,
+    4,
+    3,
+    6,
+    6,
+    4,
+    3
+   ],
+   "live": {
+    "opp": 3,
+    "score": 83.1,
+    "oppScore": 65.5,
+    "win": 62,
+    "proj": 158.1
+   },
+   "oppName": "KEELDAWGS",
+   "c1": "#e4403f",
+   "c2": "#938987",
+   "dark": "#4e0c0b"
+  },
+  {
+   "id": 1,
+   "name": "CK COALITION",
+   "logo": "assets/logos/teams/1.png",
+   "rank": 4,
+   "score": 69.8,
+   "rec": [
+    6,
+    5,
+    0
+   ],
+   "allplay": [
+    76,
+    45
+   ],
+   "apw": 0.628,
+   "pf": 1462.74,
+   "ppg": 133.0,
+   "form": 124.3,
+   "wins_vs_allplay": -0.083,
+   "move": -2,
+   "race": [
+    9,
+    7,
+    5,
+    6,
+    4,
+    2,
+    2,
+    2,
+    4
+   ],
+   "live": {
+    "opp": 8,
+    "score": 47.9,
+    "oppScore": 13.1,
+    "win": 40,
+    "proj": 101.8
+   },
+   "oppName": "CORGI'S UNDERDOG KENNEL",
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "dark": "#484646"
+  },
+  {
+   "id": 10,
+   "name": "BAJA BOYZ",
+   "logo": "assets/logos/teams/10.png",
+   "rank": 5,
+   "score": 68.2,
+   "rec": [
+    7,
+    4,
+    0
+   ],
+   "allplay": [
+    74,
+    47
+   ],
+   "apw": 0.612,
+   "pf": 1447.52,
+   "ppg": 131.6,
+   "form": 121.9,
+   "wins_vs_allplay": 0.025,
+   "move": -2,
+   "race": [
+    7,
+    4,
+    3,
+    1,
+    2,
+    3,
+    3,
+    3,
+    5
+   ],
+   "live": {
+    "opp": 9,
+    "score": 39,
+    "oppScore": 66.1,
+    "win": 75,
+    "proj": 144.8
+   },
+   "oppName": "THE E-TEAM",
+   "c1": "#d3e796",
+   "c2": "#70906a",
+   "dark": "#6a744b"
+  },
+  {
+   "id": 7,
+   "name": "BIG BALLS BLUM",
+   "logo": "assets/logos/teams/7.png",
+   "rank": 6,
+   "score": 66.1,
+   "rec": [
+    7,
+    4,
+    0
+   ],
+   "allplay": [
+    70,
+    51
+   ],
+   "apw": 0.579,
+   "pf": 1426.58,
+   "ppg": 129.7,
+   "form": 123.2,
+   "wins_vs_allplay": 0.058,
+   "move": 0,
+   "race": [
+    1,
+    1,
+    2,
+    2,
+    5,
+    4,
+    4,
+    6,
+    6
+   ],
+   "live": {
+    "opp": 12,
+    "score": 43.9,
+    "oppScore": 56.6,
+    "win": 25,
+    "proj": 114.5
+   },
+   "oppName": "BAYSHORE BARSLUGS",
+   "c1": "#af811f",
+   "c2": "#519768",
+   "dark": "#584010"
+  },
+  {
+   "id": 4,
+   "name": "MANGES MILITIA",
+   "logo": "assets/logos/teams/4.png",
+   "rank": 7,
+   "score": 60.8,
+   "rec": [
+    7,
+    4,
+    0
+   ],
+   "allplay": [
+    62,
+    58
+   ],
+   "apw": 0.517,
+   "pf": 1331.1,
+   "ppg": 121.0,
+   "form": 132.2,
+   "wins_vs_allplay": 0.12,
+   "move": 0,
+   "race": [
+    3,
+    8,
+    9,
+    10,
+    10,
+    8,
+    7,
+    7,
+    7
+   ],
+   "live": {
+    "opp": 5,
+    "score": 0,
+    "oppScore": 40.4,
+    "win": 63,
+    "proj": 126.9
+   },
+   "oppName": "TEAM BLISS",
+   "c1": "#d35a18",
+   "c2": "#9f8777",
+   "dark": "#5c270a"
+  },
+  {
+   "id": 2,
+   "name": "THE T SERIES",
+   "logo": "assets/logos/teams/2.png",
+   "rank": 8,
+   "score": 53.1,
+   "rec": [
+    4,
+    7,
+    0
+   ],
+   "allplay": [
+    58,
+    63
+   ],
+   "apw": 0.479,
+   "pf": 1298.5,
+   "ppg": 118.0,
+   "form": 128.1,
+   "wins_vs_allplay": -0.116,
+   "move": 0,
+   "race": [
+    10,
+    10,
+    10,
+    8,
+    8,
+    9,
+    9,
+    8,
+    8
+   ],
+   "live": {
+    "opp": 11,
+    "score": 57,
+    "oppScore": 32.1,
+    "win": 56,
+    "proj": 135.2
+   },
+   "oppName": "RONNIES REGIME",
+   "c1": "#8675ae",
+   "c2": "#ffffff",
+   "dark": "#181422"
+  },
+  {
+   "id": 12,
+   "name": "BAYSHORE BARSLUGS",
+   "logo": "assets/logos/teams/12.png",
+   "rank": 9,
+   "score": 47.1,
+   "rec": [
+    5,
+    6,
+    0
+   ],
+   "allplay": [
+    45,
+    76
+   ],
+   "apw": 0.372,
+   "pf": 1184.84,
+   "ppg": 107.7,
+   "form": 140.8,
+   "wins_vs_allplay": 0.083,
+   "move": 1,
+   "race": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    10,
+    10,
+    9
+   ],
+   "live": {
+    "opp": 7,
+    "score": 56.6,
+    "oppScore": 43.9,
+    "win": 75,
+    "proj": 148.9
+   },
+   "oppName": "BIG BALLS BLUM",
+   "c1": "#3c7add",
+   "c2": "#8b8a8b",
+   "dark": "#08162e"
+  },
+  {
+   "id": 5,
+   "name": "TEAM BLISS",
+   "logo": "assets/logos/teams/5.png",
+   "rank": 10,
+   "score": 34.3,
+   "rec": [
+    3,
+    8,
+    0
+   ],
+   "allplay": [
+    48,
+    72
+   ],
+   "apw": 0.4,
+   "pf": 1245.7,
+   "ppg": 113.2,
+   "form": 95.6,
+   "wins_vs_allplay": -0.127,
+   "move": -1,
+   "race": [
+    6,
+    6,
+    7,
+    9,
+    9,
+    7,
+    8,
+    9,
+    10
+   ],
+   "live": {
+    "opp": 4,
+    "score": 40.4,
+    "oppScore": 0,
+    "win": 37,
+    "proj": 106.2
+   },
+   "oppName": "MANGES MILITIA",
+   "c1": "#b06b51",
+   "c2": "#98857f",
+   "dark": "#3c241c"
+  },
+  {
+   "id": 9,
+   "name": "THE E-TEAM",
+   "logo": "assets/logos/teams/9.png",
+   "rank": 11,
+   "score": 26.5,
+   "rec": [
+    5,
+    6,
+    0
+   ],
+   "allplay": [
+    45,
+    76
+   ],
+   "apw": 0.372,
+   "pf": 1153.92,
+   "ppg": 104.9,
+   "form": 87.8,
+   "wins_vs_allplay": 0.083,
+   "move": 0,
+   "race": [
+    8,
+    9,
+    8,
+    7,
+    7,
+    10,
+    11,
+    11,
+    11
+   ],
+   "live": {
+    "opp": 10,
+    "score": 66.1,
+    "oppScore": 39,
+    "win": 25,
+    "proj": 108.4
+   },
+   "oppName": "BAJA BOYZ",
+   "c1": "#8e6fb9",
+   "c2": "#ffffff",
+   "dark": "#1a1226"
+  },
+  {
+   "id": 8,
+   "name": "CORGI'S UNDERDOG KENNEL",
+   "logo": "assets/logos/teams/8.png",
+   "rank": 12,
+   "score": 15.8,
+   "rec": [
+    3,
+    8,
+    0
+   ],
+   "allplay": [
+    24,
+    97
+   ],
+   "apw": 0.198,
+   "pf": 1041.02,
+   "ppg": 94.6,
+   "form": 102.4,
+   "wins_vs_allplay": 0.074,
+   "move": 0,
+   "race": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "live": {
+    "opp": 1,
+    "score": 13.1,
+    "oppScore": 47.9,
+    "win": 60,
+    "proj": 115.1
+   },
+   "oppName": "CK COALITION",
+   "c1": "#dac67a",
+   "c2": "#838786",
+   "dark": "#6d633d"
+  }
+ ],
+ "race_weeks": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "last": [
+  {
+   "id": 6,
+   "then": "NJIGBAS IN PARIS",
+   "now": "HOUSE OF HECK",
+   "logo": "assets/logos/teams/6.png",
+   "rank": 1,
+   "score": 91.6,
+   "rec": [
+    9,
+    2,
+    0
+   ],
+   "allplay": [
+    101,
+    20
+   ],
+   "apw": 0.835,
+   "pf": 1637.2,
+   "ppg": 148.8,
+   "form": 151.7,
+   "wins_vs_allplay": -0.017,
+   "final": 2,
+   "nowRank": 3,
+   "c1": "#e4403f",
+   "c2": "#938987"
+  },
+  {
+   "id": 10,
+   "then": "THACHANE GANG",
+   "now": "BAJA BOYZ",
+   "logo": "assets/logos/teams/10.png",
+   "rank": 2,
+   "score": 70.6,
+   "rec": [
+    7,
+    4,
+    0
+   ],
+   "allplay": [
+    79,
+    42
+   ],
+   "apw": 0.653,
+   "pf": 1426.76,
+   "ppg": 129.7,
+   "form": 147.6,
+   "wins_vs_allplay": -0.017,
+   "final": 5,
+   "nowRank": 5,
+   "c1": "#d3e796",
+   "c2": "#70906a"
+  },
+  {
+   "id": 11,
+   "then": "TAYLOR GANG",
+   "now": "RONNIES REGIME",
+   "logo": "assets/logos/teams/11.png",
+   "rank": 3,
+   "score": 66.0,
+   "rec": [
+    6,
+    5,
+    0
+   ],
+   "allplay": [
+    80,
+    41
+   ],
+   "apw": 0.661,
+   "pf": 1508.14,
+   "ppg": 137.1,
+   "form": 120.8,
+   "wins_vs_allplay": -0.116,
+   "final": 1,
+   "nowRank": 2,
+   "c1": "#9a9aa4",
+   "c2": "#ffffff"
+  },
+  {
+   "id": 2,
+   "then": "THE T SERIES",
+   "now": "THE T SERIES",
+   "logo": "assets/logos/teams/2.png",
+   "rank": 4,
+   "score": 61.5,
+   "rec": [
+    6,
+    5,
+    0
+   ],
+   "allplay": [
+    74,
+    47
+   ],
+   "apw": 0.612,
+   "pf": 1419.34,
+   "ppg": 129.0,
+   "form": 127.3,
+   "wins_vs_allplay": -0.066,
+   "final": 3,
+   "nowRank": 8,
+   "c1": "#8675ae",
+   "c2": "#ffffff"
+  },
+  {
+   "id": 3,
+   "then": "KEELDAWGS",
+   "now": "KEELDAWGS",
+   "logo": "assets/logos/teams/3.png",
+   "rank": 5,
+   "score": 57.6,
+   "rec": [
+    8,
+    3,
+    0
+   ],
+   "allplay": [
+    64,
+    57
+   ],
+   "apw": 0.529,
+   "pf": 1340.46,
+   "ppg": 121.9,
+   "form": 132.5,
+   "wins_vs_allplay": 0.198,
+   "final": 4,
+   "nowRank": 1,
+   "c1": "#bf9a51",
+   "c2": "#e5d7b9"
+  },
+  {
+   "id": 12,
+   "then": "BAYSHORE BAR SLUGS",
+   "now": "BAYSHORE BARSLUGS",
+   "logo": "assets/logos/teams/12.png",
+   "rank": 6,
+   "score": 52.1,
+   "rec": [
+    5,
+    6,
+    0
+   ],
+   "allplay": [
+    67,
+    54
+   ],
+   "apw": 0.554,
+   "pf": 1386.2,
+   "ppg": 126.0,
+   "form": 112.5,
+   "wins_vs_allplay": -0.099,
+   "final": null,
+   "nowRank": 9,
+   "c1": "#3c7add",
+   "c2": "#8b8a8b"
+  },
+  {
+   "id": 8,
+   "then": "BUILT FORD TOUGH",
+   "now": "CORGI'S UNDERDOG KENNEL",
+   "logo": "assets/logos/teams/8.png",
+   "rank": 7,
+   "score": 45.0,
+   "rec": [
+    7,
+    4,
+    0
+   ],
+   "allplay": [
+    44,
+    77
+   ],
+   "apw": 0.364,
+   "pf": 1214.32,
+   "ppg": 110.4,
+   "form": 136.7,
+   "wins_vs_allplay": 0.273,
+   "final": 6,
+   "nowRank": 12,
+   "c1": "#dac67a",
+   "c2": "#838786"
+  },
+  {
+   "id": 5,
+   "then": "TEAM BLISS",
+   "now": "TEAM BLISS",
+   "logo": "assets/logos/teams/5.png",
+   "rank": 8,
+   "score": 37.4,
+   "rec": [
+    4,
+    7,
+    0
+   ],
+   "allplay": [
+    55,
+    66
+   ],
+   "apw": 0.455,
+   "pf": 1270.06,
+   "ppg": 115.5,
+   "form": 99.6,
+   "wins_vs_allplay": -0.091,
+   "final": null,
+   "nowRank": 10,
+   "c1": "#b06b51",
+   "c2": "#98857f"
+  },
+  {
+   "id": 1,
+   "then": "CONDOG THE GRE",
+   "now": "CK COALITION",
+   "logo": "assets/logos/teams/1.png",
+   "rank": 9,
+   "score": 34.4,
+   "rec": [
+    4,
+    7,
+    0
+   ],
+   "allplay": [
+    52,
+    69
+   ],
+   "apw": 0.43,
+   "pf": 1237.84,
+   "ppg": 112.5,
+   "form": 98.4,
+   "wins_vs_allplay": -0.066,
+   "final": null,
+   "nowRank": 4,
+   "c1": "#ffffff",
+   "c2": "#ffffff"
+  },
+  {
+   "id": 7,
+   "then": "BIG BALLS BLUM",
+   "now": "BIG BALLS BLUM",
+   "logo": "assets/logos/teams/7.png",
+   "rank": 10,
+   "score": 28.5,
+   "rec": [
+    4,
+    7,
+    0
+   ],
+   "allplay": [
+    42,
+    79
+   ],
+   "apw": 0.347,
+   "pf": 1183.3,
+   "ppg": 107.6,
+   "form": 98.8,
+   "wins_vs_allplay": 0.017,
+   "final": null,
+   "nowRank": 6,
+   "c1": "#af811f",
+   "c2": "#519768"
+  },
+  {
+   "id": 9,
+   "then": "THE E-TEAM",
+   "now": "THE E-TEAM",
+   "logo": "assets/logos/teams/9.png",
+   "rank": 11,
+   "score": 25.6,
+   "rec": [
+    4,
+    7,
+    0
+   ],
+   "allplay": [
+    38,
+    83
+   ],
+   "apw": 0.314,
+   "pf": 1194.92,
+   "ppg": 108.6,
+   "form": 91.6,
+   "wins_vs_allplay": 0.05,
+   "final": null,
+   "nowRank": 11,
+   "c1": "#8e6fb9",
+   "c2": "#ffffff"
+  },
+  {
+   "id": 4,
+   "then": "MANGES MILITIA",
+   "now": "MANGES MILITIA",
+   "logo": "assets/logos/teams/4.png",
+   "rank": 12,
+   "score": 11.7,
+   "rec": [
+    2,
+    9,
+    0
+   ],
+   "allplay": [
+    30,
+    91
+   ],
+   "apw": 0.248,
+   "pf": 1042.74,
+   "ppg": 94.8,
+   "form": 86.0,
+   "wins_vs_allplay": -0.066,
+   "final": null,
+   "nowRank": 7,
+   "c1": "#d35a18",
+   "c2": "#9f8777"
+  }
+ ],
+ "lastChamp": {
+  "then": "TAYLOR GANG",
+  "now": "RONNIES REGIME",
+  "id": 11,
+  "rankThen": 3
+ }
+}

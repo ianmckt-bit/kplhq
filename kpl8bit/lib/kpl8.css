@@ -25,6 +25,7 @@ html,body{overflow:hidden;background:var(--bg)}
 body{font-family:PS2P,monospace;color:var(--text);position:relative;-webkit-font-smoothing:none;line-height:1.25}
 body.v{width:1080px;height:1920px}  /* vertical: Reels / TikTok / Shorts */
 body.h{width:1920px;height:1080px}  /* horizontal: YouTube / X */
+body.p{width:1080px;height:1350px}  /* portrait feed post: Instagram / X image */
 canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
 .abs{position:absolute}.c{text-align:center;left:0;width:100%}
 .scene{position:absolute;inset:0;display:none}

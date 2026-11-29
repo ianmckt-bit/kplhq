@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>KPL League Graphics</title>
+<link rel="stylesheet" href="../../lib/kpl8.css">
+<style>
+/* KPL league graphics (1080x1350 feed posts, base KPL blue). Pick the graphic with ?v=power | race | lastyear.
+   render(t) animates in and settles by t=3, so a still is render(4) and a short clip is t 0..6. */
+.hd{position:absolute;left:60px;right:60px;top:44px;height:170px}
+.hd canvas{position:absolute;left:0;top:0}
+.hd .k{position:absolute;left:170px;top:22px;font-size:20px;color:var(--accent2);text-shadow:3px 3px 0 #000}
+.hd .t{position:absolute;left:170px;top:62px;font-size:46px;color:var(--accent);text-shadow:6px 6px 0 var(--shade),9px 9px 0 #000;white-space:nowrap}
+.hd .s{position:absolute;left:170px;top:128px;font-size:15px;color:var(--muted);text-shadow:2px 2px 0 #000}
+.row{position:absolute;left:60px;width:960px;height:74px;display:flex;align-items:center;gap:14px;padding:0 16px 0 10px;background:linear-gradient(90deg,rgba(11,55,173,.85),rgba(3,28,105,.85));box-shadow:0 0 0 4px #000}
+.row.top{box-shadow:0 0 0 4px #000,0 0 0 8px var(--accent)}
+.rk{width:58px;text-align:center;font-size:30px;text-shadow:3px 3px 0 #000}
+.mv{width:52px;font-size:14px;text-align:center}.up{color:#35f377}.dn{color:#ff4d6d}.eq{color:var(--muted)}
+.tile{width:60px;height:60px;image-rendering:pixelated;flex:none;border-radius:50%;box-shadow:0 0 0 3px rgba(207,224,255,.55)}
+.nm{width:290px;flex:none;font-size:17px;line-height:1.5;text-shadow:2px 2px 0 #000}.nm i{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:26px;background:#000;padding:3px;position:relative}.bar b{display:block;height:100%}
+.sc{width:78px;text-align:right;font-size:24px;text-shadow:3px 3px 0 #000}
+.lv{width:142px;flex:none;white-space:nowrap;font-size:14px;line-height:1.7;text-align:right;color:var(--muted)}.lv b{font-weight:400;color:#fff}
+.foot{position:absolute;left:60px;right:60px;font-size:14px;line-height:1.7;color:var(--muted);text-shadow:2px 2px 0 #000}
+.call{position:absolute;font-size:15px;line-height:1.6;padding:12px 14px;background:rgba(0,0,0,.75);box-shadow:0 0 0 4px #000,0 0 0 8px var(--accent2)}
+.call b{font-weight:400;color:var(--accent)}
+.colh{position:absolute;font-size:18px;color:var(--accent2);text-shadow:3px 3px 0 #000}
+.ly{position:absolute;height:64px;display:flex;align-items:center;gap:12px;font-size:15px;text-shadow:2px 2px 0 #000}
+.ly .tile{width:52px;height:52px}
+.hd .t span{vertical-align:6px}
+.tagc{display:inline-block;font-size:14px;padding:5px 7px;background:var(--accent);color:#000;box-shadow:0 0 0 3px #000;margin-left:6px}
+.tagp{display:inline-block;font-size:14px;padding:5px 7px;background:var(--accent2);color:#000;box-shadow:0 0 0 3px #000;margin-left:6px}
+</style></head>
+<body class="p theme-kpl">
+<canvas id="bg" width="1080" height="1350"></canvas>
+<canvas id="cv" width="1080" height="1350"></canvas>
+<div id="stage"></div>
+<div class="vign"></div><div class="scan"></div>
+<script src="../../lib/kpl8.js"></script>
+<script>
+const {$, P, oq, sine, spr, fin} = K8;
+const V = (new URLSearchParams(location.search).get('v')) || 'power';
+let D, IMG = {};
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tile = (id, cls = 'tile') => `<canvas class="${cls}" data-t="${id}" width="68" height="68"></canvas>`;
+const head = (k, t, s) => `<div class="hd" id="hd"><canvas id="sh" width="150" height="170"></canvas><div class="k">${k}</div><div class="t">${t}</div><div class="s">${s}</div></div>`;
+const short = n => n.length > 18 ? n.replace("CORGI'S UNDERDOG KENNEL", "CORGI'S KENNEL").replace('BAYSHORE BARSLUGS', 'BARSLUGS') : n;
+function buildPower(){ const T = D.teams, mx = Math.max(...T.map(t => t.score));
+  let h = head(`WEEK ${D.current} · LIVE`, 'POWER RANKINGS', `KPL POWER SCORE · THROUGH WEEK ${D.through}`);
+  h += `<div class="abs" style="right:64px;top:192px;font-size:14px;color:var(--hot);text-shadow:2px 2px 0 #000">● LIVE W${D.current}</div>`;
+  T.forEach((t, j) => { const l = t.live, mv = t.move > 0 ? `<span class="up">▲${t.move}</span>` : t.move < 0 ? `<span class="dn">▼${-t.move}</span>` : '<span class="eq">–</span>';
+    h += `<div class="row ${j ? '' : 'top'}" id="r${j}" style="top:${232 + j * 84}px"><span class="rk" style="color:${j < 3 ? 'var(--accent)' : '#fff'}">${t.rank}</span><span class="mv">${mv}</span>${tile(t.id)}
+      <span class="nm" style="color:${t.c1}">${esc(short(t.name))}<i>${t.rec[0]}-${t.rec[1]} · ALL-PLAY ${t.allplay[0]}-${t.allplay[1]}</i></span>
+      <span class="bar"><b id="b${j}" style="width:0;background:${t.c1};box-shadow:0 0 12px ${t.c1}"></b></span><span class="sc" id="s${j}">0.0</span>
+      <span class="lv">${l ? `<b>${l.score.toFixed(1)}</b>-${l.oppScore.toFixed(1)}<br>WIN ${l.win}%` : ''}</span></div>` });
+  h += `<div class="foot" style="top:1246px">SCORE = 40% ALL-PLAY + 30% PPG + 20% LAST 3 WEEKS + 10% WIN %<br>▲▼ VS LAST WEEK · LIVE = WEEK ${D.current} SO FAR + ESPN WIN %<br>${esc(D.asof)}</div>`;
+  return h }
+function buildRace(){ let h = head('THE RACE', 'POWER RANK BY WEEK', `WEEKS ${D.race_weeks[0]}-${D.through} · KPL POWER SCORE`);
+  const T = D.teams, d = T.map(t => ({t, delta: t.race[0] - t.race[t.race.length - 1]})); const up = d.reduce((a, b) => b.delta > a.delta ? b : a), dn = d.reduce((a, b) => b.delta < a.delta ? b : a);
+  T.forEach((t, j) => { h += `<div class="abs" style="left:930px;top:${R.y(t.rank) - 26}px">${tile(t.id)}</div>` });
+  D.race_weeks.forEach((w, j) => { h += `<div class="abs t-muted" style="left:${R.x(j) - 30}px;width:60px;text-align:center;top:${R.y(12) + 44}px;font-size:14px">W${w}</div>` });
+  for (let r = 1; r <= 12; r++) h += `<div class="abs t-muted" style="left:40px;width:50px;text-align:right;top:${R.y(r) - 8}px;font-size:15px">${r}</div>`;
+  h += `<div class="call" id="c1" style="left:60px;top:1170px;width:470px"><span class="up">▲ BIGGEST CLIMB</span><br><b>${esc(short(up.t.name))}</b> #${up.t.race[0]} → #${up.t.rank}</div>
+        <div class="call" id="c2" style="left:550px;top:1170px;width:470px"><span class="dn">▼ BIGGEST SLIDE</span><br><b>${esc(short(dn.t.name))}</b> #${dn.t.race[0]} → #${dn.t.rank}</div>
+        <div class="foot" style="top:1290px">${esc(D.asof)}</div>`;
+  return h }
+const R = { x0: 120, x1: 890, y0: 250, y1: 1100, x(j){ return this.x0 + j * (this.x1 - this.x0) / (D.race_weeks.length - 1) }, y(r){ return this.y0 + (r - 1) * (this.y1 - this.y0) / 11 } };
+function buildLast(){ const L = D.last, ch = D.lastChamp; let h = head(`LAST YEAR · ${D.lastSeason} WEEK ${D.current}`, '<span style="font-size:38px">HOW THE LEAGUE LOOKED</span>', `${D.lastSeason} POWER RANKINGS THROUGH WEEK ${D.through} → RANK NOW`);
+  h += `<div class="colh" style="left:60px;top:232px">${D.lastSeason} WEEK ${D.current}</div><div class="colh" style="left:760px;top:232px">NOW (${D.season})</div>`;
+  L.forEach((t, j) => { const fin_ = t.final === 1 ? '<span class="tagc">CHAMPION</span>' : t.final === 2 ? '<span class="tagp">RUNNER-UP</span>' : t.final ? `<span class="tagp" style="background:#5b91ff">PLAYOFFS</span>` : '';
+    h += `<div class="ly" id="l${j}" style="left:60px;top:${LY.y(t.rank) - 32}px;width:560px"><span style="width:44px;font-size:24px;color:${j < 3 ? 'var(--accent)' : '#fff'}">${t.rank}</span>${tile(t.id)}<span style="line-height:1.5"><span style="color:${t.c1}">${esc(t.then)}</span>${fin_}<br><span class="t-muted" style="font-size:14px">${t.rec[0]}-${t.rec[1]} · ${t.ppg.toFixed(1)} PPG</span></span></div>` });
+  [...L].sort((a, b) => a.nowRank - b.nowRank).forEach(t => { h += `<div class="ly r2" style="left:760px;top:${LY.y(t.nowRank) - 32}px;width:270px"><span style="width:40px;font-size:22px">${t.nowRank}</span>${tile(t.id)}<span style="font-size:14px;color:${t.c1};line-height:1.5">${esc(short(t.now)).replace(' ', '<br>')}</span></div>` });
+  const one = L[0]; h += `<div class="call" id="c1" style="left:60px;top:1150px;width:960px"><b>${esc(one.then)}</b> (NOW ${esc(one.now)}) WAS #1 AT ${one.rec[0]}-${one.rec[1]}${one.final === 1 ? ' AND WON IT ALL.' : one.final ? ` AND FINISHED #${one.final}.` : '.'}${ch && ch.id !== one.id ? `<br>THE CHAMP, <b>${esc(ch.then)}</b> (NOW ${esc(ch.now)}), WAS ONLY #${ch.rankThen} HERE.` : ''}</div>
+    <div class="foot" style="top:1262px">SAME KPL POWER SCORE, ${D.lastSeason} WEEKS 1-${D.through} · FINISH TAGS: PLAYOFF TEAMS · LINES FOLLOW EACH FRANCHISE TO ITS RANK NOW</div>`;
+  return h }
+const LY = { y(r){ return 300 + (r - 1) * 72 } };
+function build(){ $('stage').innerHTML = V === 'race' ? buildRace() : V === 'lastyear' ? buildLast() : buildPower();
+  document.querySelectorAll('canvas[data-t]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const im = IMG[c.dataset.t]; if (im) g.drawImage(im, 0, 0) }) }
+function render(t){ K8.bgKPL($('bg').getContext('2d'), t, {turf: false}); const c = $('cv').getContext('2d'); c.clearRect(0, 0, 1080, 1350);
+  const s = $('sh').getContext('2d'); s.clearRect(0, 0, 150, 170); K8.kplShield(s, 15, 10, 3, P(t, 0, .6)); fin('hd', t, .1, .6, -30, 0);
+  if (V === 'power') D.teams.forEach((tm, j) => { const a = .3 + j * .07; fin('r' + j, t, a, .6, 0, -120); const e = sine(P(t, a + .2, a + 1.1)); $('b' + j).style.width = (100 * tm.score / D.teams[0].score * e) + '%'; $('s' + j).textContent = (tm.score * e).toFixed(1) });
+  if (V === 'race') { const p = P(t, .3, 2.4), n = D.race_weeks.length; c.lineCap = 'round';
+    for (let r = 1; r <= 12; r++) { c.fillStyle = 'rgba(207,224,255,.08)'; c.fillRect(R.x0, R.y(r) - 1, R.x1 - R.x0, 2) }
+    [...D.teams].reverse().forEach(tm => { const pts = tm.race.map((r, j) => [R.x(j), R.y(r)]), m = p * (n - 1); c.strokeStyle = tm.c1; c.lineWidth = tm.rank <= 3 ? 9 : 6; c.shadowColor = tm.c1; c.shadowBlur = tm.rank <= 3 ? 14 : 4; c.beginPath();
+      pts.forEach(([x, y], j) => { if (j > Math.ceil(m)) return; if (j > m) { const [px, py] = pts[j - 1], f = m - (j - 1); x = px + (x - px) * f; y = py + (y - py) * f } j ? c.lineTo(x, y) : c.moveTo(x, y) }); c.stroke(); c.shadowBlur = 0;
+      const k = Math.min(n - 1, Math.floor(m)); c.fillStyle = tm.c1; c.fillRect(pts[k][0] - 8, pts[k][1] - 8, 16, 16) });
+    document.querySelectorAll('canvas[data-t]').forEach((e, j) => { e.parentElement.style.opacity = P(t, 2.2 + j * .03, 2.5 + j * .03) }); fin('c1', t, 2.6, .5, 30); fin('c2', t, 2.75, .5, 30) }
+  if (V === 'lastyear') { D.last.forEach((tm, j) => fin('l' + j, t, .3 + j * .06, .5, 0, -100)); const p = P(t, 1.2, 2.4);
+    D.last.forEach(tm => { const y0 = LY.y(tm.rank), y1 = LY.y(tm.nowRank), x0 = 630, x1 = 750; c.strokeStyle = tm.c1; c.lineWidth = 6; c.shadowColor = tm.c1; c.shadowBlur = 10; c.globalAlpha = .9;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); c.stroke(); c.shadowBlur = 0; c.globalAlpha = 1; c.fillStyle = tm.c1; c.fillRect(x0 - 7, y0 - 7, 14, 14); if (p >= 1) c.fillRect(x1 - 7, y1 - 7, 14, 14) });
+    document.querySelectorAll('.r2').forEach((e, j) => { e.style.opacity = P(t, 2.2 + j * .04, 2.5 + j * .04) }); fin('c1', t, 2.6, .5, 30) } }
+window.setData = async d => { D = d; for (const tm of d.teams) IMG[tm.id] = await K8.loadImg('../../' + tm.logo); build() };
+window.render = render;
+</script></body></html>

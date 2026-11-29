@@ -15,6 +15,7 @@ kpl8bit/
   assets/players      8-bit player sprites (<espnId>.png small, <espnId>_hero.png large)
   templates/          data-driven starting points: copy one per new video
     player-card/      holo stat card: open -> card -> box score -> season chart -> matchup -> outro
+    league-graphics/  1080x1350 feed graphics (?v=power | race | lastyear): live power rankings, power rank by week, last year at this point -> rank now
     matchup-promo/    weekly KPL matchup promo, gritty: each matchup split into its two teams' colours, current team logos, win %, projections, live score, TO WATCH / SO FAR players, N64 beat
     nfl-report/       8-BIT GRIDIRON (NFL-only series, no KPL branding): stat-leader holo cards, 8 division tables, ESPN FPI power rankings; every slide in a team's colours; ships music.py (N64 gritty beat)
   examples/           every video made so far, as reference (index.html + data.json + sfx.py)
@@ -57,6 +58,20 @@ tools/make_video.sh examples/<name> 31.5 reels
 - **Wording:** put wording overrides (titles, kickers, footers) in a small `copy.*.json` and pass it with `--copy`. Numbers always come from ESPN.
 - **Breakdown check:** the builder verifies that the scoring breakdown adds up to ESPN's fantasy total and warns if not. Passing, fumbles and 2-point plays aren't modelled yet, so for QBs the breakdown needs extending in `build_player_card.py`.
 - **Paths:** pages load `../../lib` and `../../assets`, so a video folder must sit two levels under `kpl8bit/` (for example `examples/<name>`).
+
+## League graphics (power rankings, last year)
+
+```bash
+for y in 2025 2026; do curl -o /tmp/l$y.json "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/$y/segments/0/leagues/404068?view=mMatchupScore&view=mTeam&view=mSettings"; done
+curl -o /tmp/f.json https://kplhq.kplredzone.workers.dev/api/fantasy
+python3 -I tools/data/build_power.py /tmp/l2026.json /tmp/l2025.json /tmp/f.json templates/league-graphics/data.example.json
+for v in power race lastyear; do PAGE="index.html?v=$v" W=1080 H=1350 node tools/render.js templates/league-graphics /tmp/g_$v 30 4 4; done
+```
+
+- **KPL Power Score (0-100):** 40% all-play win % + 30% points per game + 20% last-3-week PPG (both scaled min..max across the league) + 10% win %, through the last completed week. Last year is scored the same way at the same week.
+- Cross-check against Flaim (`get_standings`, `get_matchups`): same ESPN source. The 2026 records and points matched exactly, as did 2025 week 12.
+- Last year's finish tags cover only the 6 playoff teams: Flaim and ESPN disagree on the consolation order for places 7–12.
+- Each page settles by t=3, so `render(4)` is the still. Render t 0..6 for a short animated clip.
 
 ## Weekly matchup promo (gritty)
 
