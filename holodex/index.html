@@ -347,6 +347,14 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
   .cp-scroll{overflow:visible}
 }
 
+.sync{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);white-space:nowrap;margin-right:4px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.sync[data-state="ok"] i{background:var(--ok)}
+.sync[data-state="busy"] i{background:var(--accent);animation:pulse 1s ease-in-out infinite}
+.sync[data-state="bad"]{color:var(--danger)}.sync[data-state="bad"] i{background:var(--danger)}
+@keyframes pulse{50%{opacity:.35}}
+@media (max-width:899px){.sync span{display:none}}
+body.readonly #addBtn,body.readonly .slot,body.readonly [data-act="edit"],body.readonly [data-act="del"],body.readonly #backBtn,body.readonly #qvEdit,body.readonly #menu [data-m="import"],body.readonly #menu [data-m="demo"],body.readonly #menu [data-m="clear"],body.readonly #menu [data-m="back"]{display:none}
 /* ---------- Placeholder slots ---------- */
 .slot{position:relative;aspect-ratio:63/88;border:1.5px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(255,255,255,.015);display:grid;place-items:center;color:rgba(255,255,255,.45);transition:border-color .2s,color .2s,background-color .2s;animation:thumbIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 28ms)}
 .slot::before,.slot::after{content:"";position:absolute;left:50%;top:50%;width:26%;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
@@ -502,6 +510,7 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
       <button type="button" data-view="detail" aria-pressed="false" aria-label="Card details view"><span data-ic="info"></span><span class="lbl">Details</span></button>
     </div>
     <div class="spacer"></div>
+    <span class="sync" id="syncState" role="status" data-state="local"><i aria-hidden="true"></i><span>Saved on this device</span></span>
     <button class="btn primary" id="addBtn" aria-label="Add card"><span id="addIco"></span><span class="lbl">Add card</span></button>
     <button class="icon-btn" id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="More options"></button>
     <div class="menu" id="menu" role="menu" hidden>
@@ -913,7 +922,7 @@ function openBackDialog(){
     <div><p style="margin:0 0 6px;font-size:16px;font-weight:600">One back for every card</p><p class="help" style="text-align:left;margin:0">Whatever you choose here is printed on the back of every card in your Pokédex, in the studio, the gallery and the quick view. A photo of a real card back works best.</p></div></div>`;
   modal.foot.hidden = false; modal.foot.innerHTML = `<button class="btn" id="backDefault">${ico('reset')}Use default back</button><div class="spacer"></div><button class="btn" id="backChoose">${ico('image')}Choose image…</button><button class="btn primary" id="backDone">Done</button>`;
   $('#backChoose').onclick = () => $('#backFile').click(); $('#backDone').onclick = closeModal;
-  $('#backDefault').onclick = async () => { await DB.setMeta('back', null); await applySavedBack(); toast('Default card back applied to every card.'); };
+  $('#backDefault').onclick = async () => { await saveBackSetting(null); await applySavedBack(); toast('Default card back applied to every card.'); };
   applySavedBack();
 }
 
@@ -982,6 +991,8 @@ async function fetchImageBlob(url){
 }
 const imgCache = new Map();
 async function cardImage(card){
+  if (!card.image && card.imageAsset){ try { const r = await fetch(assetURL(card.imageAsset)); if (r.ok){ card.image = await r.blob(); blobAsset.set(card.image, card.imageAsset); DB.put(card).catch(() => {}); } } catch {} }
+  if (!card.original && card.originalAsset && card._wantOriginal){ try { const r = await fetch(assetURL(card.originalAsset)); if (r.ok){ card.original = await r.blob(); blobAsset.set(card.original, card.originalAsset); } } catch {} }
   if (!card.image) return null;
   const hit = imgCache.get(card.id); if (hit && hit.rev === card.rev) return hit.img;
   try { const img = await blobToImage(card.image); imgCache.set(card.id, {rev: card.rev, img}); return img; } catch { return null; }
@@ -1678,7 +1689,114 @@ function toast(msg, kind = ''){
   const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; $('#toasts').append(t);
   setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'err' ? 5200 : 3200);
 }
-async function saveCard(c){ try { await DB.put(c); } catch (e) { toast('Could not save: ' + e.message, 'err'); } }
+/* ---------- Saving: every change goes to this browser at once and to your Claude account ----------
+   In the published page the collection lives in the artifact's database (card data) and asset store
+   (card images, original photos), so it survives closing the page, clearing the browser and switching
+   devices. IndexedDB stays as a fast local cache and as the only store when the page is opened directly. */
+const Cloud = { on:false, ready:false, canWrite:false, db:null, assets:null, pending:0, failed:new Set(), chains:new Map(), seen:new Set(), unsub:null, err:'' };
+const blobAsset = new WeakMap();                       // Blob -> asset id it was uploaded as
+const assetURL = id => '/_blob/' + id;
+function cardDoc(c){ const {image, original, ...rest} = c; return JSON.parse(JSON.stringify(rest)); }
+function setSync(){
+  const el = $('#syncState'); if (!el) return; let t, k;
+  if (!Cloud.on){ t = DB.mem ? 'Not saved — storage blocked' : 'Saved on this device'; k = DB.mem ? 'bad' : 'local'; }
+  else if (!Cloud.canWrite){ t = 'View only'; k = 'local'; }
+  else if (Cloud.pending){ t = 'Saving…'; k = 'busy'; }
+  else if (Cloud.failed.size){ t = 'Not synced — retrying'; k = 'bad'; }
+  else if (!Cloud.ready){ t = 'Connecting…'; k = 'busy'; }
+  else { t = 'Saved to your account'; k = 'ok'; }
+  el.dataset.state = k; el.querySelector('span').textContent = t;
+  el.title = Cloud.on ? (k === 'ok' ? 'Your collection is stored in your Claude account and on this device.' : Cloud.err || t) : 'Opened directly: cards are kept in this browser only. Export a backup from the ⋯ menu.';
+}
+async function uploadBlob(blob){
+  if (!blob) return null; const known = blobAsset.get(blob); if (known) return known;
+  const type = /png|jpe?g|webp|gif/.test(blob.type) ? blob.type : 'image/jpeg';
+  const r = await Cloud.assets.upload(blob, {type}); blobAsset.set(blob, r.id); return r.id;
+}
+// one write at a time per card; a burst of saves collapses into one push of the latest state
+function cloudPush(c){
+  if (!Cloud.on || !Cloud.canWrite) return Promise.resolve();
+  const id = c.id; const prev = Cloud.chains.get(id);
+  if (prev?.queued) return prev.p;
+  const entry = {queued:true}; Cloud.pending++; setSync();
+  entry.p = (prev?.p || Promise.resolve()).catch(() => {}).then(async () => {
+    entry.queued = false; const card = state.cards.find(x => x.id === id); if (!card) return;
+    try {
+      const oldImg = card.imageAsset, oldOrig = card.originalAsset;
+      if (card.image) card.imageAsset = await uploadBlob(card.image); else card.imageAsset = null;
+      if (card.original) card.originalAsset = await uploadBlob(card.original); else card.originalAsset = null;
+      await Cloud.db.doc('cards/' + id).set(cardDoc(card)); Cloud.seen.add(id); Cloud.failed.delete(id);
+      DB.put(card).catch(() => {});
+      for (const a of [oldImg, oldOrig]) if (a && a !== card.imageAsset && a !== card.originalAsset) Cloud.assets.delete(a).catch(() => {});
+    } catch (e) { Cloud.failed.add(id); Cloud.err = 'Couldn’t reach your account (' + (e?.code || e?.message || 'error') + '). Your change is kept on this device and will be retried.'; scheduleRetry(); }
+  }).finally(() => { Cloud.pending--; setSync(); if (Cloud.chains.get(id) === entry) Cloud.chains.delete(id); });
+  Cloud.chains.set(id, entry); return entry.p;
+}
+let retryT = 0;
+function scheduleRetry(){ clearTimeout(retryT); retryT = setTimeout(() => { [...Cloud.failed].forEach(id => { const c = state.cards.find(x => x.id === id); if (c) cloudPush(c); else Cloud.failed.delete(id); }); }, 8000); }
+window.addEventListener('online', () => Cloud.failed.size && scheduleRetry());
+async function cloudRemove(c){
+  if (!Cloud.on || !Cloud.canWrite) return; Cloud.pending++; setSync();
+  try { await Cloud.db.doc('cards/' + c.id).delete(); Cloud.seen.delete(c.id); for (const a of [c.imageAsset, c.originalAsset]) if (a) Cloud.assets.delete(a).catch(() => {}); }
+  catch (e) { toast('Couldn’t delete it from your account; it may come back on another device.', 'err'); }
+  finally { Cloud.pending--; setSync(); }
+}
+async function saveCard(c){
+  c.updatedAt = Date.now();
+  try { await DB.put(c); } catch (e) { if (!Cloud.on) toast('Could not save on this device: ' + e.message, 'err'); }
+  cloudPush(c);
+}
+async function cloudInit(){
+  if (!window.claude?.use) return setSync();
+  const [db, assets, user] = await Promise.all(['db', 'assets', 'user'].map(n => window.claude.use(n).catch(() => null)));
+  if (!db) return setSync();
+  Cloud.db = db; Cloud.assets = assets; Cloud.on = true;
+  const owner = user ? await user.isOwner().catch(() => false) : false;
+  Cloud.canWrite = !!assets && owner; document.body.classList.toggle('readonly', !Cloud.canWrite);
+  setSync();
+  let first = true; const timer = setTimeout(() => { if (!Cloud.ready){ Cloud.err = 'Your account can’t be reached yet — showing the copy on this device.'; setSync(); } }, 10000);
+  Cloud.unsub = db.collection('cards').onSnapshot(snap => {
+    let changed = false;
+    for (const ch of snap.docChanges()){
+      const d = ch.doc.data(), id = ch.doc.id, local = state.cards.find(x => x.id === id);
+      if (ch.type === 'removed'){ if (snap.metadata.fromCache) continue; if (local && !Cloud.chains.has(id)){ state.cards = state.cards.filter(x => x.id !== id); DB.del(id).catch(() => {}); changed = true; } Cloud.seen.delete(id); continue; }
+      Cloud.seen.add(id);
+      if (!local){ const nc = {...d, image:null, original:null}; state.cards.push(nc); DB.put(nc).catch(() => {}); changed = true; }
+      else if ((d.updatedAt || 0) > (local.updatedAt || 0) && !Cloud.chains.has(id)){
+        const keepImg = local.imageAsset === d.imageAsset ? local.image : null, keepOrig = local.originalAsset === d.originalAsset ? local.original : null;
+        Object.keys(local).forEach(k => delete local[k]); Object.assign(local, d, {image:keepImg, original:keepOrig}); if (!keepImg) imgCache.delete(id); DB.put(local).catch(() => {}); changed = true;
+      }
+    }
+    if (!snap.metadata.fromCache && first){
+      first = false; Cloud.ready = true; clearTimeout(timer); Cloud.err = '';
+      // cards that only exist on this device (saved before syncing, or while offline) go up now
+      if (Cloud.canWrite){ const ids = new Set(snap.docs.map(x => x.id)); const local = state.cards.filter(c => !ids.has(c.id));
+        if (local.length){ local.forEach(c => cloudPush(c)); toast(`Saving ${local.length} card${local.length === 1 ? '' : 's'} from this device to your account…`); } }
+    }
+    setSync(); if (changed) cloudRefresh();
+  }, e => { Cloud.err = 'Sync stopped (' + e.code + '). Changes are kept on this device; reload to reconnect.'; Cloud.ready = false; Cloud.failed.add('_'); setSync(); });
+  // shared card back
+  try { const st = await db.doc('meta/settings').get(); const id = st.exists ? st.data().backAsset : undefined;
+    if (id){ const b = await (await fetch(assetURL(id))).blob(); blobAsset.set(b, id); await DB.setMeta('back', b); await applySavedBack(); }
+    else if (id === null){ await DB.setMeta('back', null); await applySavedBack(); }
+    else if (Cloud.canWrite){ const local = await DB.getMeta('back').catch(() => null); if (local) saveBackSetting(local); } } catch {}
+}
+async function saveBackSetting(blob){
+  await DB.setMeta('back', blob);
+  if (!Cloud.on || !Cloud.canWrite) return;
+  Cloud.pending++; setSync();
+  try { await Cloud.db.doc('meta/settings').set({backAsset: blob ? await uploadBlob(blob) : null}); } catch { Cloud.failed.add('_back'); } finally { Cloud.pending--; setSync(); }
+}
+let cloudRefreshT = 0;
+function cloudRefresh(){ clearTimeout(cloudRefreshT); cloudRefreshT = setTimeout(async () => {
+  refreshSide(); const c = cur();
+  if (c){ renderDetail(); renderCaption(); if (document.body.dataset.view === 'detail') renderCardPage(); await refreshStageCard(); }
+  else if (state.cards.length){ await select(filtered()[0]?.id || state.cards[0].id, 0); } else { renderDetail(); renderCaption(); showEmptyStage(); }
+}, 120); }
+// before leaving: finish pending saves; warn if something hasn't reached storage yet
+window.addEventListener('beforeunload', e => { if (Cloud.pending || Cloud.failed.size || draftDirty()){ e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraftNow(); });
+window.addEventListener('pagehide', () => saveDraftNow());
 
 /* =========================================================================
    Collection panel
@@ -1796,7 +1914,13 @@ const modal = { el:$('#modal'), body:$('#modalBody'), foot:$('#modalFoot'), titl
 let camStream = null, camFacing = 'environment';
 function stopCam(){ camStream?.getTracks().forEach(t => t.stop()); camStream = null; }
 function openModal(){ modal.lastFocus = document.activeElement; modal.el.hidden = false; document.body.style.overflow = 'hidden'; }
-function closeModal(){ modal.onEscape = null; stopCam(); modal.el.hidden = true; document.body.style.overflow = ''; modal.body.innerHTML = ''; modal.foot.hidden = true; draft = null; modal.lastFocus?.focus?.(); }
+let draftT = 0, draftSaved = '';
+function draftDirty(){ return !!draft && !modal.el.hidden; }
+function saveDraftNow(){ if (!draftDirty()) return; clearTimeout(draftT); const {image, original, ...rest} = draft;
+  DB.setMeta('draft', {card: JSON.parse(JSON.stringify(rest)), image: image || null, original: draftOrig?.blob || original || null, isNew: draftIsNew, at: Date.now()}).catch(() => {}); }
+function scheduleDraftSave(){ clearTimeout(draftT); draftT = setTimeout(saveDraftNow, 600); }
+function clearDraft(){ clearTimeout(draftT); DB.setMeta('draft', null).catch(() => {}); }
+function closeModal(){ if (draft) clearDraft(); modal.onEscape = null; stopCam(); modal.el.hidden = true; document.body.style.overflow = ''; modal.body.innerHTML = ''; modal.foot.hidden = true; draft = null; modal.lastFocus?.focus?.(); }
 function blankCard(){
   return { id:uid(), name:'', category:'Pokemon', hp:'', types:['Colorless'], stage:'Basic', evolvesFrom:'', attacks:[{name:'', cost:['Colorless'], damage:'', text:'', ability:false}],
     weaknesses:[{type:'', value:'×2'}], resistances:[{type:'', value:'-30'}], retreat:1, set:{name:'', id:'', total:''}, number:'', rarity:'Common', artist:'', flavor:'', regulation:'',
@@ -1914,7 +2038,8 @@ function openEditor(card, img, isNew, opts = {}){
   if (modal.el.hidden) openModal();
   modal.title.textContent = isNew ? 'Format your card' : 'Edit card';
   const begin = (orig, auto) => { draftOrig = orig; if (orig){ cropStart(auto); draft.adjust = {...(draft.adjust || {}), zoom:1, x:0, y:0}; } renderEditor(); };
-  if (card.original) blobToImage(card.original).then(o => begin({img:o, blob:card.original}, false)).catch(() => begin(null));
+  if (!card.original && card.originalAsset){ fetch(assetURL(card.originalAsset)).then(r => r.ok ? r.blob() : null).then(b => { if (b){ blobAsset.set(b, card.originalAsset); card.original = b; draft.original = b; return blobToImage(b).then(o => begin({img:o, blob:b}, false)); } begin(img && draft.image ? {img, blob:draft.image} : null, true); }).catch(() => begin(null)); }
+  else if (card.original) blobToImage(card.original).then(o => begin({img:o, blob:card.original}, false)).catch(() => begin(null));
   else if (img && draft.image && card.mode !== 'template') begin({img, blob:draft.image}, true);
   else begin(null);
 }
@@ -2089,7 +2214,7 @@ function renderMoves(){
     (draft.attacks.length < 4 ? `<button type="button" class="btn" id="addMove" style="width:100%">${ico('plus')}Add move</button>` : '');
 }
 let pvRaf = 0;
-function preview(){ cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(() => { const cv = $('#edCanvas'); if (!cv) return; if (d0CropMode() && CROP.busy) return; renderFront(draft, draftImg, cv); }); }
+function preview(){ scheduleDraftSave(); cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(() => { const cv = $('#edCanvas'); if (!cv) return; if (d0CropMode() && CROP.busy) return; renderFront(draft, draftImg, cv); }); }
 const d0CropMode = () => draft?.mode === 'scan' && !!draftOrig && !!$('#cropSvg');
 function bindEditor(){
   const form = $('#edForm');
@@ -2259,7 +2384,7 @@ function wire(){
       case 'prev-card': step(-1); break;
       case 'next-card': step(1); break;
       case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); if (document.body.dataset.view === 'detail') renderCardPage(); } break;
-      case 'del': if (c) confirmDialog(`Delete “${c.name}” from your Pokédex?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
+      case 'del': if (c) confirmDialog(`Delete “${c.name}” from your Pokédex?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id); cloudRemove(c);
         const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); } toast('Card deleted.'); }); break;
     } });
 
@@ -2274,10 +2399,10 @@ function wire(){
     if (b.dataset.m === 'import') $('#importFile').click();
     if (b.dataset.m === 'back') openBackDialog();
     if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Sample cards added.'); }
-    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your Pokédex? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); toast('Pokédex cleared.'); } };
+    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your Pokédex? This can’t be undone. Export first if you want a backup.', 'Delete all')){ const all = state.cards.slice(); await DB.clear(); state.cards = []; state.sel = null; all.forEach(c => cloudRemove(c)); refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); toast('Pokédex cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (modal.el.hidden && document.body.dataset.view === 'studio') stage?.flip(); toast('Card back applied to every card.'); }
+    try { const {blob} = await normalizeBlob(f, 2048); await saveBackSetting(blob); await applySavedBack(); if (modal.el.hidden && document.body.dataset.view === 'studio') stage?.flip(); toast('Card back applied to every card.'); }
     catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); } };
 
   $('#modalClose').onclick = closeModal;
@@ -2422,6 +2547,7 @@ async function init(){
   try { await Promise.all(['700 64px "Space Grotesk"','600 20px "Space Grotesk"','400 27px Inter','italic 400 21px Inter','600 20px Inter','italic 600 22px Inter'].map(f => document.fonts.load(f))); } catch {}
   stage = createStage($('#stage'), currentBack());
   if (stage){ stage.onZoomOutLimit = () => setView('gallery'); stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); await applySavedBack(); }
+  try { await navigator.storage?.persist?.(); } catch {}
   state.cards = await DB.all().catch(() => []);
   // Demo cards are no longer seeded; empty slots stand in. Remove the ones earlier versions added, once.
   if (!(await DB.getMeta('demoSwap').catch(() => true))){ const demos = state.cards.filter(c => c.source === 'Demo'); for (const c of demos) await DB.del(c.id).catch(() => {}); state.cards = state.cards.filter(c => c.source !== 'Demo'); DB.setMeta('demoSwap', true).catch(() => {}); }
@@ -2432,7 +2558,16 @@ async function init(){
   if (location.hash) await route();
   $('#loader').classList.add('done');
   setTimeout(() => $('#hint')?.classList.add('gone'), 7000);
-  window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, crop:CROP}; }, qv:QV};
+  window.__holodex = {cloud:Cloud, state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, crop:CROP}; }, qv:QV};
+  setSync(); cloudInit();
+  offerDraftResume();
+}
+async function offerDraftResume(){
+  const saved = await DB.getMeta('draft').catch(() => null);
+  if (saved?.card && (await confirmDialog(`You were in the middle of ${saved.isNew ? 'adding' : 'editing'} “${saved.card.name || 'a card'}” when the page closed. Pick up where you left off?`, 'Resume'))){
+    const c = {...saved.card, image:saved.image, original:saved.original};
+    openModal(); openEditor(c, c.image ? await blobToImage(c.image).catch(() => null) : null, saved.isNew);
+  } else if (saved) clearDraft();
 }
 init();
 </script>
