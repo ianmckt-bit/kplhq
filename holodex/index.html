@@ -27,6 +27,7 @@
   --ease-out:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -255,6 +256,8 @@ body[data-view="gallery"]{overflow:hidden}
 .shutter:hover{background:rgba(255,255,255,.3)}
 .shutter:active{transform:scale(.94)}
 .help{color:var(--muted);font-size:13.5px;text-align:center;margin:8px 0 0}
+.cam-fallback{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 20px;border:1px dashed var(--line-2);border-radius:16px;text-align:center}
+.cam-fallback p{margin:0;color:var(--muted);max-width:46ch;line-height:1.6}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;border:2px dashed var(--line-2);border-radius:18px;text-align:center;color:var(--muted);padding:24px;transition:border-color .2s,background-color .2s;cursor:pointer}
 .drop.over{border-color:var(--accent);background:rgba(255,201,74,.06)}
 .drop .i{width:36px;height:36px;color:var(--text)}
@@ -356,14 +359,9 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
 .qv-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 40% 50%,rgba(2,2,3,.72),rgba(2,2,3,.94));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .35s}
 .quick.open .qv-backdrop{opacity:1}
 .qv-stage{position:relative;display:grid;place-items:center;perspective:1400px;min-height:0;height:100%}
-.qv-float{animation:qvFloat 5.5s ease-in-out infinite}
-@keyframes qvFloat{0%,100%{transform:translateY(-6px)}50%{transform:translateY(8px)}}
-.qv-card{position:relative;height:min(70svh,640px);aspect-ratio:63/88;max-width:100%;border-radius:4.6%/3.3%;transform-style:preserve-3d;transition:transform .25s var(--ease-out);box-shadow:0 50px 90px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);cursor:grab;touch-action:none;will-change:transform}
-.qv-card canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;display:block}
-.qv-sheen,.qv-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.qv-sheen{background:linear-gradient(115deg,transparent 20%,#ff7ad9 32%,#8c9bff 42%,#71f5c9 52%,#ffe57a 62%,transparent 78%);background-size:260% 260%;background-position:var(--sx,50%) var(--sy,50%);mix-blend-mode:color-dodge;opacity:0;transition:opacity .3s}
-.qv-card.foil .qv-sheen{opacity:.42}
-.qv-glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.38),transparent 45%);mix-blend-mode:overlay}
+.qv-3d{position:relative;width:min(100%,560px);height:min(76svh,700px);cursor:grab;touch-action:none;will-change:transform}
+.qv-3d canvas.gl{position:absolute;inset:0;width:100%!important;height:100%!important}
+.qv-hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:500 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);pointer-events:none;white-space:nowrap}
 .qv-info{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;transform:translateX(16px);transition:opacity .35s .12s,transform .35s .12s var(--ease-out);min-width:0}
 .quick.open .qv-info{opacity:1;transform:none}
 .qv-info h2{font:700 clamp(26px,3vw,38px)/1.05 var(--font-display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
@@ -372,7 +370,7 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
 .qv-actions .btn.primary{flex:1 0 auto}
 .qv-nav{display:flex;gap:8px;align-items:center;color:var(--muted);font:500 12px var(--font-mono);letter-spacing:.08em}
 .qv-close{position:absolute;top:84px;right:clamp(16px,3vw,40px);z-index:2}
-@media (max-width:899px){.quick{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:76px 16px 20px;gap:14px;align-items:stretch;overflow-y:auto}.qv-card{height:min(52svh,480px)}.qv-close{top:70px;right:12px}.qv-info h2{font-size:24px}}
+@media (max-width:899px){.quick{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:76px 16px 20px;gap:14px;align-items:stretch;overflow-y:auto}.qv-3d{height:min(56svh,520px)}.qv-close{top:70px;right:12px}.qv-info h2{font-size:24px}}
 
 /* ---------- Auto crop / enhance ---------- */
 .proc-status{font-size:13px;color:var(--muted);margin:0;min-height:20px}
@@ -401,6 +399,9 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
 .export-prev{display:grid;place-items:center;gap:14px;text-align:center}
 .export-prev img{max-height:56svh;width:auto;border-radius:4.6%/3.3%;box-shadow:0 24px 50px rgba(0,0,0,.6)}
 
+.back-dlg{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.back-dlg canvas{width:126px;height:176px;border-radius:7px;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+@media (max-width:520px){.back-dlg{grid-template-columns:1fr;justify-items:center;text-align:center}}
 /* ---------- Toasts ---------- */
 .toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:var(--z-toast);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{background:#1a1a21;border:1px solid var(--line-2);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:pop .3s var(--ease-out);max-width:min(480px,90vw)}
@@ -471,6 +472,7 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
           <label class="mini light"><span>Light</span><input type="range" id="lightAng" min="-1" max="1" step="0.01" value="0" aria-label="Key light angle"></label>
           <span class="divider" aria-hidden="true"></span>
           <button class="icon-btn" id="flipBtn" aria-label="Flip card (F)"></button>
+          <button class="icon-btn" id="backBtn" aria-label="Card back for all cards"></button>
           <button class="icon-btn" id="autoBtn" aria-pressed="false" aria-label="Auto-rotate"></button>
           <button class="icon-btn" id="resetBtn" aria-label="Reset view"></button>
         </div>
@@ -484,7 +486,7 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
 
   <div class="quick" id="quick" hidden role="dialog" aria-modal="true" aria-labelledby="qvName">
     <div class="qv-backdrop" id="qvBackdrop"></div>
-    <div class="qv-stage"><div class="qv-float"><div class="qv-card" id="qvCard"><canvas id="qvCanvas" width="1024" height="1430" role="img" aria-label="Card"></canvas><span class="qv-sheen"></span><span class="qv-glare"></span></div></div></div>
+    <div class="qv-stage"><div class="qv-3d" id="qvCard" role="img" aria-label="3D card — drag to spin, double-tap to flip, scroll to zoom"><span class="qv-hint">Drag to spin · double-tap to flip</span></div></div>
     <div class="qv-info" id="qvInfo"></div>
     <button class="icon-btn qv-close" id="qvClose" aria-label="Close quick view"></button>
   </div>
@@ -508,7 +510,6 @@ body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--
       <button role="menuitem" data-m="demo"></button>
       <hr>
       <button role="menuitem" data-m="back"></button>
-      <button role="menuitem" data-m="backreset"></button>
       <hr>
       <button role="menuitem" class="danger" data-m="clear"></button>
     </div>
@@ -897,11 +898,23 @@ function renderBackFromImage(img){
   g.save(); rr(g, 0, 0, W, H, W*.05); g.clip(); drawCover(g, img, 0, 0, W, H); g.restore();
   return c;
 }
+let backCanvas = null;
+const currentBack = () => backCanvas || (backCanvas = renderBack());
 async function applySavedBack(){
-  const blob = await DB.getMeta('back').catch(() => null);
-  if (!stage) return;
-  if (blob) { try { stage.setBack(renderBackFromImage(await blobToImage(blob))); return; } catch {} }
-  stage.setBack(renderBack());
+  const blob = await DB.getMeta('back').catch(() => null); backCanvas = null;
+  if (blob) { try { backCanvas = renderBackFromImage(await blobToImage(blob)); } catch {} }
+  const b = currentBack(); stage?.setBack(b); QV.stage?.setBack(b);
+  const pv = $('#backPreview'); if (pv){ pv.width = 252; pv.height = 352; pv.getContext('2d').drawImage(b, 0, 0, 252, 352); }
+  const reset = $('#backDefault'); if (reset) reset.disabled = !blob;
+}
+function openBackDialog(){
+  openModal(); modal.title.textContent = 'Card back';
+  modal.body.innerHTML = `<div class="back-dlg"><canvas id="backPreview" width="252" height="352" role="img" aria-label="Current card back"></canvas>
+    <div><p style="margin:0 0 6px;font-size:16px;font-weight:600">One back for every card</p><p class="help" style="text-align:left;margin:0">Whatever you choose here is printed on the back of every card in your Pokédex, in the studio, the gallery and the quick view. A photo of a real card back works best.</p></div></div>`;
+  modal.foot.hidden = false; modal.foot.innerHTML = `<button class="btn" id="backDefault">${ico('reset')}Use default back</button><div class="spacer"></div><button class="btn" id="backChoose">${ico('image')}Choose image…</button><button class="btn primary" id="backDone">Done</button>`;
+  $('#backChoose').onclick = () => $('#backFile').click(); $('#backDone').onclick = closeModal;
+  $('#backDefault').onclick = async () => { await DB.setMeta('back', null); await applySavedBack(); toast('Default card back applied to every card.'); };
+  applySavedBack();
 }
 
 // An empty slot: plain rectangle border with a + in the centre
@@ -1259,9 +1272,10 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-function createStage(host, backCanvas){
+function createStage(host, backCanvas, opts = {}){
+  const mini = !!opts.mini;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'}); }
+  try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:mini, powerPreference:'high-performance'}); }
   catch (e) { host.insertAdjacentHTML('beforeend', '<div class="gl-error"><div><strong>3D view unavailable</strong><p>Your browser could not start WebGL. Your collection still works — details and editing are in the panels.</p></div></div>'); return null; }
   const coarse = matchMedia('(pointer: coarse)').matches;
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
@@ -1270,7 +1284,7 @@ function createStage(host, backCanvas){
   renderer.domElement.className = 'gl'; renderer.domElement.setAttribute('aria-hidden', 'true');
   host.prepend(renderer.domElement);
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020203);
+  const scene = new THREE.Scene(); if (mini) renderer.setClearColor(0x000000, 0); else scene.background = new THREE.Color(0x020203);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -1316,7 +1330,7 @@ function createStage(host, backCanvas){
     }`;
   const VS_UV = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`;
   const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(80, 45), new THREE.ShaderMaterial({uniforms:{time:U.time}, vertexShader:VS_UV, fragmentShader:BG_FS, depthWrite:false}));
-  backdrop.position.set(0, 2, -10); scene.add(backdrop);
+  backdrop.position.set(0, 2, -10); if (!mini) scene.add(backdrop);
   const FLOOR_FS = `varying vec2 vUv; uniform float time;
     void main(){ vec2 p = (vUv - .5) * 40.; float d = length(p - vec2(0., .2));
       vec3 col = vec3(.003,.003,.004) + vec3(.11,.1,.09) * exp(-d*d*.13) + vec3(.012,.012,.014) * exp(-d*d*.012);
@@ -1326,25 +1340,25 @@ function createStage(host, backCanvas){
       #include <colorspace_fragment>
     }`;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShaderMaterial({uniforms:{time:U.time}, vertexShader:VS_UV, fragmentShader:FLOOR_FS}));
-  floor.rotation.x = -Math.PI/2; floor.position.y = FLOOR_Y; scene.add(floor);
+  floor.rotation.x = -Math.PI/2; floor.position.y = FLOOR_Y; if (!mini) scene.add(floor);
   const shCanvas = document.createElement('canvas'); shCanvas.width = shCanvas.height = 256;
   { const g = shCanvas.getContext('2d'); const gr = g.createRadialGradient(128,128,0,128,128,128); gr.addColorStop(0,'rgba(0,0,0,.9)'); gr.addColorStop(.45,'rgba(0,0,0,.45)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,256,256); }
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shCanvas), transparent:true, depthWrite:false}));
-  shadow.rotation.x = -Math.PI/2; shadow.position.y = FLOOR_Y + .003; scene.add(shadow);
+  shadow.rotation.x = -Math.PI/2; shadow.position.y = FLOOR_Y + .003; if (!mini) scene.add(shadow);
   const coneH = 9.5;
   const cone = new THREE.Mesh(new THREE.ConeGeometry(3.4, coneH, 64, 1, true), new THREE.ShaderMaterial({
     uniforms:{}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
     vertexShader:`varying vec3 vN; varying vec3 vW; varying float vH; void main(){ vH = (position.y + ${(coneH/2).toFixed(2)}) / ${coneH.toFixed(2)}; vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader:`varying vec3 vN; varying vec3 vW; varying float vH; void main(){ vec3 V = normalize(cameraPosition - vW); float f = pow(abs(dot(normalize(vN), V)), 2.0); float a = f * .035 * smoothstep(0., .3, vH) * (1. - vH * .35); gl_FragColor = vec4(vec3(1., .93, .82) * a, 1.); }`
   }));
-  cone.position.y = FLOOR_Y + coneH/2; scene.add(cone);
+  cone.position.y = FLOOR_Y + coneH/2; if (!mini) scene.add(cone);
   const DUST = reducedMotion ? 0 : 240; const dpos = new Float32Array(DUST*3), dseed = new Float32Array(DUST);
   for (let i = 0; i < DUST; i++){ const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*2.6; dpos[i*3] = Math.cos(a)*r; dpos[i*3 + 1] = CARD_Y; dpos[i*3 + 2] = Math.sin(a)*r*.8 - .2; dseed[i] = Math.random(); }
   const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dGeo.setAttribute('seed', new THREE.BufferAttribute(dseed, 1));
   const dust = new THREE.Points(dGeo, new THREE.ShaderMaterial({ uniforms:{time:U.time, pr:{value:renderer.getPixelRatio()}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
     vertexShader:`uniform float time; uniform float pr; attribute float seed; varying float vA; void main(){ vec3 p = position; p.x += sin(time*.21 + seed*10.)*.3; p.y += mod(time*.07*(.4+seed) + seed*9., 7.) - 3.5; p.z += cos(time*.17 + seed*7.)*.3; vec4 mv = modelViewMatrix * vec4(p,1.); gl_Position = projectionMatrix * mv; gl_PointSize = (1.5 + seed*2.5) * pr * (9. / -mv.z); vA = (.2 + .5*fract(seed*13.)) * smoothstep(3.5, 2.2, abs(p.y - ${CARD_Y.toFixed(2)})); }`,
     fragmentShader:`varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d) * vA; gl_FragColor = vec4(vec3(1., .95, .85) * a * .55, a); }` }));
-  scene.add(dust);
+  if (!mini) scene.add(dust);
 
   // Post: subtle bloom on foil glints
   const composer = new EffectComposer(renderer);
@@ -1356,7 +1370,7 @@ function createStage(host, backCanvas){
   const S = { rotY:0, rotX:0, velY:0, velX:0, snapping:true, snapTarget:null, dragging:false, auto:false, zoom:1, hover:{x:0, y:0}, hoverT:{x:0, y:0}, wiggle:0, swap:null, hasCard:false, insets:{l:0, r:0, t:0, b:0}, ins:{l:0, r:0, t:0, b:0} };
   let lastPointer = null, pointers = new Map(), pinch0 = 0, zoom0 = 1, lastTap = 0, velSample = 0, interacted = false;
   const el = renderer.domElement;
-  const onInteract = () => { if (!interacted){ interacted = true; $('#hint')?.classList.add('gone'); } };
+  const onInteract = () => { if (!interacted && !mini){ interacted = true; $('#hint')?.classList.add('gone'); } };
   el.addEventListener('pointerdown', e => {
     pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if (pointers.size === 2){ const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = S.zoom; return; }
@@ -1381,7 +1395,7 @@ function createStage(host, backCanvas){
     const stale = performance.now() - lastPointer.t > 90;
     S.velY = stale ? 0 : clamp(velSample, -28, 28);
     const moved = Math.hypot(e.clientX - lastPointer.x0, e.clientY - lastPointer.y0);
-    if (moved < 8){ if (!state.cards.length){ openAdd('upload'); return; } const now = performance.now(); if (now - lastTap < 320){ flip(); lastTap = 0; } else lastTap = now; }
+    if (moved < 8){ if (!mini && !state.cards.length){ openAdd('upload'); return; } const now = performance.now(); if (now - lastTap < 320){ flip(); lastTap = 0; } else lastTap = now; }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('pointerleave', () => { S.hoverT.x = 0; S.hoverT.y = 0; });
@@ -1390,7 +1404,7 @@ function createStage(host, backCanvas){
   el.addEventListener('wheel', e => { e.preventDefault(); const z = S.zoom*Math.exp(-e.deltaY*.0012); if (z < .65 && e.deltaY > 0) pushOut(e.deltaY); S.zoom = clamp(z, .65, 1.9); onInteract(); }, {passive:false});
 
   function flip(){ S.snapping = true; S.snapTarget = Math.round(S.rotY/Math.PI)*Math.PI + Math.PI; S.velY = 0; onInteract(); }
-  function setAuto(v){ S.auto = v; const b = $('#autoBtn'); b && b.setAttribute('aria-pressed', String(v)); if (!v) S.snapping = false; }
+  function setAuto(v){ S.auto = v; const b = mini ? null : $('#autoBtn'); b && b.setAttribute('aria-pressed', String(v)); if (!v) S.snapping = false; }
   function nudge(v){ S.snapping = false; S.snapTarget = null; S.velY += v; onInteract(); }
   function reset(){ S.zoom = 1; S.rotX = 0; S.velX = 0; S.snapping = true; S.snapTarget = Math.round(S.rotY/(Math.PI*2))*Math.PI*2; setAuto(false); }
 
@@ -1468,13 +1482,14 @@ function createStage(host, backCanvas){
     const d = (S.baseDist || 10)/S.zoom; camera.position.set(0, CARD_Y + .25 + d*.03, d); camera.lookAt(0, CARD_Y, 0);
     // focus state: the interface dims while the card is handled or examined up close
     const focus = S.dragging || Math.abs(S.velY) > 1.2 || S.zoom > 1.12 || S.auto;
-    if (focus !== S.focus){ S.focus = focus; clearTimeout(S.focusT); if (focus) document.body.classList.add('focus'); else S.focusT = setTimeout(() => document.body.classList.remove('focus'), 700); }
-    composer.render();
+    if (!mini && focus !== S.focus){ S.focus = focus; clearTimeout(S.focusT); if (focus) document.body.classList.add('focus'); else S.focusT = setTimeout(() => document.body.classList.remove('focus'), 700); }
+    if (mini) renderer.render(scene, camera); else composer.render();
   });
   layout();
   const api = { show, setFinish, setLight, flip, setAuto, nudge, reset, layout, get auto(){ return S.auto; },
     cardRect(){ const r = host.getBoundingClientRect(); const pr = (y) => { const v = new THREE.Vector3(0, y, 0).applyMatrix4(root.matrixWorld).project(camera); return {x:r.left + (v.x + 1)/2*r.width, y:r.top + (1 - v.y)/2*r.height}; };
       root.updateMatrixWorld(); const t = pr(CH/2), b = pr(-CH/2); return {x:(t.x + b.x)/2, y:(t.y + b.y)/2, h:Math.abs(b.y - t.y)}; },
+    get rotY(){ return S.rotY; },
     setFoil(v){ U.holoAmt.value = v; }, setBack(canvas){ const old = backMat.uniforms.map.value; backMat.uniforms.map.value = texFrom(canvas); old?.dispose?.(); }, setPaused(v){ paused = v; if (!v) layout(); }, setInsets(i, instant){ S.insets = i; if (instant || !S.hasCard) { S.ins = {...i}; frame(); } }, canvas: el };
   return api;
 }
@@ -1557,14 +1572,6 @@ function createGallery(host){
     const sx = rect.x/w*2 - 1, sy = -(rect.y/h*2 - 1), r = Math.hypot(sx, sy), k = 1 - .08*r*r;
     return {z, off:{x:c.x - sx*k*(w/h)*z, y:c.y - sy*k*z}};
   };
-  let leaving = false;
-  function pick(hit){
-    if (!hit || leaving || !G.onPick) return; const card = G.cards[hit.i];
-    if (card.placeholder){ G.onAdd?.(); return; }
-    leaving = true; U.uSel.value = hit.i; const rect = G.studioRect?.() || {x:host.clientWidth/2, y:host.clientHeight/2, h:host.clientHeight*.6};
-    const m = matchRect(hit.ix, hit.iy, rect); G.tOff = m.off; G.tZoom = m.z; G.lock = true;
-    setTimeout(() => { leaving = false; G.onPick(card); }, reducedMotion ? 0 : 430);
-  }
   const el = host;
   el.addEventListener('pointerdown', e => { if (!G.running) return; e.preventDefault(); el.setPointerCapture(e.pointerId); G.drag = true; G.prev = {x:e.clientX, y:e.clientY}; G.down = {x:e.clientX, y:e.clientY}; el.classList.add('dragging'); });
   el.addEventListener('pointermove', e => {
@@ -1576,19 +1583,20 @@ function createGallery(host){
   });
   const up = e => { if (!G.drag) return; G.drag = false; el.classList.remove('dragging'); if (G.lock) return; G.tZoom = G.base;
     if (Math.hypot(e.clientX - G.down.x, e.clientY - G.down.y) < 6){ const r = el.getBoundingClientRect(); const hit = cellAt(e.clientX - r.left, e.clientY - r.top); if (!hit) return;
-      const card = G.cards[hit.i]; if (card.placeholder) G.onAdd?.(); else if (G.onQuick) G.onQuick(hit, card); else pick(hit); } };
+      tap(hit); } };
+  function tap(hit){ if (!hit || G.lock) return; const card = G.cards[hit.i]; if (card.placeholder) G.onAdd?.(); else G.onQuick?.(hit, card); }
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('pointerleave', () => U.uMouse.value.set(-1, -1));
   let inAccum = 0, inT = 0;
   el.addEventListener('wheel', e => { e.preventDefault(); if (G.lock) return; const z = G.base*Math.exp(e.deltaY*.0012);
     if (z < .55 && e.deltaY < 0){ const now = performance.now(); if (now - inT > 900) inAccum = 0; inT = now; inAccum -= e.deltaY;
-      if (inAccum > 260){ inAccum = 0; const r = el.getBoundingClientRect(); pick(cellAt(e.clientX - r.left, e.clientY - r.top, false)); } }
+      if (inAccum > 260){ inAccum = 0; const r = el.getBoundingClientRect(); tap(cellAt(e.clientX - r.left, e.clientY - r.top, false)); } }
     G.base = clamp(z, .55, 2.2); G.tZoom = G.base; }, {passive:false});
   // pinch in on the wall to dive into a card
   const tp = new Map(); let p0 = 0, b0 = 1;
   el.addEventListener('pointerdown', e => { tp.set(e.pointerId, e); if (tp.size === 2){ const [a, b] = [...tp.values()]; p0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); b0 = G.base; G.drag = false; } }, true);
   el.addEventListener('pointermove', e => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, e); if (tp.size === 2 && p0 && !G.lock){ const [a, b] = [...tp.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); const z = b0*p0/d;
-    if (z < .45){ p0 = 0; const r = el.getBoundingClientRect(); pick(cellAt((a.clientX + b.clientX)/2 - r.left, (a.clientY + b.clientY)/2 - r.top, false)); } else { G.base = clamp(z, .55, 2.2); G.tZoom = G.base; } } }, true);
+    if (z < .45){ p0 = 0; const r = el.getBoundingClientRect(); tap(cellAt((a.clientX + b.clientX)/2 - r.left, (a.clientY + b.clientY)/2 - r.top, false)); } else { G.base = clamp(z, .55, 2.2); G.tZoom = G.base; } } }, true);
   const tpEnd = e => { tp.delete(e.pointerId); if (tp.size < 2) p0 = 0; };
   el.addEventListener('pointerup', tpEnd, true); el.addEventListener('pointercancel', tpEnd, true);
   const clock = new THREE.Clock();
@@ -1628,7 +1636,7 @@ function createGallery(host){
   return {
     // fromRect: the studio card's on-screen rect, so the wall opens exactly where the card is and zooms out from it
     async open(cards, selId, onPick, fromRect, studioRect){
-      G.cards = cards; G.onPick = onPick; G.studioRect = studioRect; G.lock = false; leaving = false; size();
+      G.cards = cards; G.lock = false; size();
       await build(cards);
       const sel = Math.max(0, cards.findIndex(c => c.id === selId)); U.uSel.value = cards.length ? sel : -1;
       G.tOff = tileCenter(sel, 0); G.base = clamp(G.base, .55, 2.2); G.tZoom = G.base;
@@ -1639,7 +1647,7 @@ function createGallery(host){
     },
     prepare(cards){ return build(cards).catch(() => {}); },
     set onQuick(f){ G.onQuick = f; }, set onAdd(f){ G.onAdd = f; },
-    dive(hit){ pick(hit); }, select(i){ U.uSel.value = i; },
+    select(i){ U.uSel.value = i; },
     get cards(){ return G.cards; },
     // on-screen rect of tile (ix,iy)'s card image, in page pixels
     rectOf(ix, iy){ const w = host.clientWidth, h = host.clientHeight, z = G.zoom, c = tileCenter(ix, iy), tileH = IMGS[1]*U.uCell.value*CHR;
@@ -1808,14 +1816,19 @@ function openAdd(tab = 'scan'){
 function scanPane(pane){
   pane.innerHTML = `<div class="scan-wrap"><video id="camv" playsinline muted autoplay></video><div class="guide" id="guide"></div><div class="flash" id="flash"></div><div class="scan-msg" id="scanMsg">Starting camera…</div></div>
     <div class="scan-actions"><button class="icon-btn" id="camSwitch" aria-label="Switch camera">${ico('switchcam')}</button><button class="shutter" id="shutter" aria-label="Capture card"></button><button class="icon-btn" id="camUpload" aria-label="Upload a photo instead">${ico('image')}</button></div>
-    <p class="help">Lay the card flat, fill the frame and avoid glare from overhead lights. You can fine-tune crop and color next.</p>`;
+    <div class="cam-fallback" id="camFallback" hidden><p id="camWhy"></p><label class="btn primary" for="camCapture">${ico('camera')}Take a photo</label></div>
+    <input type="file" id="camCapture" accept="image/*" capture="environment" hidden>
+    <p class="help">Lay the card flat on a plain surface, fill the frame and avoid glare. You can fine-tune the crop and rotation next.</p>`;
+  $('#camCapture').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importPhoto(f, 'Scan'); };
   const v = $('#camv');
   const start = async () => {
     stopCam(); $('#scanMsg').textContent = 'Starting camera…'; $('#scanMsg').hidden = false;
-    if (!navigator.mediaDevices?.getUserMedia){ $('#scanMsg').textContent = 'Camera access isn’t available in this browser. Use Upload instead.'; return; }
+    const fallback = why => { stopCam(); $('.scan-wrap').hidden = true; $('.scan-actions').hidden = true; $('#camFallback').hidden = false; $('#camWhy').textContent = why; };
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return fallback('Live camera preview isn’t available on this page. Take a photo with your device’s camera instead — it opens straight into the cropper.');
     try { camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing, width:{ideal:1920}, height:{ideal:1440}}, audio:false});
       v.srcObject = camStream; await v.play(); $('#scanMsg').hidden = true; v.classList.toggle('mirror', camFacing === 'user'); }
-    catch (e) { $('#scanMsg').textContent = e.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in your browser settings, or upload a photo instead.' : 'No camera found. You can upload a photo instead.'; }
+    catch (e) { fallback(e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'No camera was found on this device. Take or choose a photo instead.'
+      : 'This page isn’t allowed to open a live camera stream (the browser or the page that hosts it blocks it). Take a photo with your device’s camera instead — it opens straight into the cropper.'); }
   };
   start();
   $('#camSwitch').onclick = () => { camFacing = camFacing === 'environment' ? 'user' : 'environment'; start(); };
@@ -1839,14 +1852,17 @@ function uploadPane(pane){
   pane.innerHTML = `<label class="drop" id="drop" tabindex="0"><span>${ico('upload')}</span><strong>Drop a card photo or scan here</strong><span>or click to choose a file · JPG, PNG, WebP</span><input type="file" id="upFile" accept="image/*" hidden></label>
     <p class="help">Photograph the card on a plain, contrasting surface. Auto crop finds its edges, straightens it and maps it onto the 3D card; Enhance fixes levels and colour. Both can be switched off in the next step.</p>`;
   const drop = $('#drop'), inp = $('#upFile');
-  const handle = async file => {
+  _uploadPaneRest(drop, inp, f => importPhoto(f));
+}
+async function importPhoto(file, source = 'Upload'){
     if (!file || !file.type.startsWith('image')){ toast('That file isn’t an image.', 'err'); return; }
     try { const {blob, img} = await normalizeBlob(file, 3000); const ratio = img.width/img.height;
-      const d = blankCard(); d.image = blob; d.source = 'Upload'; d.imageInfo = imageInfo(blob, img); d.mode = 'scan';
+      const d = blankCard(); d.image = blob; d.source = source; d.imageInfo = imageInfo(blob, img); d.mode = 'scan';
       d.attacks = []; d.name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40);
       openEditor(d, img, true, {auto:true}); }
     catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); }
-  };
+}
+function _uploadPaneRest(drop, inp, handle){
   inp.onchange = () => handle(inp.files[0]);
   drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); inp.click(); } };
   ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -2146,13 +2162,18 @@ function confirmDialog(message, okLabel = 'Delete'){
     setTimeout(() => $('#confirmNo')?.focus(), 30);
   });
 }
+// In the published page, files go through the viewer's downloads capability; opened directly, a normal link works.
+let DL = null; try { window.claude?.use?.('downloads').then(n => { DL = n; }).catch(() => {}); } catch {}
+function wireDownload(a, blob, filename){
+  a.addEventListener('click', e => { if (!DL) return; e.preventDefault();
+    DL.save({filename, data:blob}).then(() => toast('Saved ' + filename + '.')).catch(err => { if (err?.code === 'declined') return; toast(err?.code === 'rate_limited' ? 'Another save is waiting for your answer.' : 'Couldn’t save the file here.', 'err'); }); });
+}
 function offerDownload(blob, filename, title, previewURL){
   const url = URL.createObjectURL(blob);
-  try { Object.assign(document.createElement('a'), {href:url, download:filename}).click(); } catch {}
   openModal(); modal.title.textContent = title;
-  modal.body.innerHTML = `<div class="export-prev">${previewURL ? `<img src="${previewURL}" alt="${esc(filename)}">` : ''}<p class="help" style="margin:0">If the download didn’t start, use the button below${previewURL ? ', or right-click / long-press the image and choose “Save image”' : ''}.</p></div>`;
+  modal.body.innerHTML = `<div class="export-prev">${previewURL ? `<img src="${previewURL}" alt="${esc(filename)}">` : ''}<p class="help" style="margin:0">Use the button below to save it${previewURL ? ', or right-click / long-press the image and choose “Save image”' : ''}.</p></div>`;
   modal.foot.hidden = false; modal.foot.innerHTML = `<div class="spacer"></div><button class="btn" id="dlClose">Close</button><a class="btn primary" id="dlAgain" href="${url}" download="${esc(filename)}">${ico('download')}Download ${esc(filename.split('.').pop().toUpperCase())}</a>`;
-  $('#dlClose').onclick = closeModal;
+  $('#dlClose').onclick = closeModal; wireDownload($('#dlAgain'), blob, filename);
 }
 async function exportAll(){
   const cards = await Promise.all(state.cards.map(async c => ({...c, original:null, image: c.image ? await blobToDataURL(c.image) : null})));
@@ -2175,7 +2196,7 @@ async function exportImage(c){
   openModal(); modal.title.textContent = 'Export ' + (c.name || 'card');
   modal.body.innerHTML = `<div class="export-prev"><img src="${pu}" alt="${esc(c.name || 'Card')}"><p class="help" style="margin:0">1024 × 1430 px. If a download doesn’t start, right-click or long-press the image and choose “Save image”.</p></div>`;
   modal.foot.hidden = false; modal.foot.innerHTML = `<button class="btn" id="dlClose">Close</button><div class="spacer"></div><a class="btn" id="dlJpg" href="${ju}" download="${base}.jpg">${ico('download')}JPG · ${kb(jpg)}</a><a class="btn primary" id="dlPng" href="${pu}" download="${base}.png">${ico('download')}PNG · ${kb(png)}</a>`;
-  $('#dlClose').onclick = closeModal;
+  $('#dlClose').onclick = closeModal; wireDownload($('#dlPng'), png, base + '.png'); wireDownload($('#dlJpg'), jpg, base + '.jpg');
 }
 
 /* =========================================================================
@@ -2203,7 +2224,7 @@ function wire(){
   $('#menuBtn').innerHTML = ico('more'); $('#modalClose').innerHTML = ico('x'); $('#qvClose').innerHTML = ico('x');
   $('#prevBtn').innerHTML = ico('left'); $('#nextBtn').innerHTML = ico('right');
   $('#flipBtn').innerHTML = ico('flip'); $('#autoBtn').innerHTML = ico('rotate'); $('#resetBtn').innerHTML = ico('reset');
-  const mi = {export:['download','Export collection (JSON)'], import:['upload','Import collection'], demo:['sparkles','Add sample cards'], back:['image','Choose card back image…'], backreset:['reset','Use default card back'], clear:['trash','Delete all cards']};
+  const mi = {export:['download','Export collection (JSON)'], import:['upload','Import collection'], demo:['sparkles','Add sample cards'], back:['image','Card back…'], clear:['trash','Delete all cards']};
   $$('#menu [data-m]').forEach(b => b.innerHTML = ico(mi[b.dataset.m][0]) + mi[b.dataset.m][1]);
   $('#favOnly').insertAdjacentHTML('afterbegin', ico('star'));
   $('#sort').value = state.sort;
@@ -2215,7 +2236,7 @@ function wire(){
   foil.value = ls.get('foil', 1); light.value = ls.get('light', 0);
   foil.oninput = () => { stage?.setFoil(+foil.value); ls.set('foil', +foil.value); };
   light.oninput = () => { stage?.setLight(+light.value); ls.set('light', +light.value); };
-  $('#flipBtn').onclick = () => stage?.flip();
+  $('#flipBtn').onclick = () => stage?.flip(); $('#backBtn').innerHTML = ico('layers'); $('#backBtn').title = 'Card back for all cards'; $('#backBtn').onclick = openBackDialog;
   $('#autoBtn').onclick = () => stage?.setAuto(!stage.auto);
   $('#resetBtn').onclick = () => stage?.reset();
   $('#prevBtn').onclick = () => step(-1); $('#nextBtn').onclick = () => step(1);
@@ -2251,19 +2272,18 @@ function wire(){
   menu.onclick = async e => { const b = e.target.closest('[data-m]'); if (!b) return; setMenu(false);
     if (b.dataset.m === 'export') exportAll();
     if (b.dataset.m === 'import') $('#importFile').click();
-    if (b.dataset.m === 'back') $('#backFile').click();
-    if (b.dataset.m === 'backreset'){ await DB.setMeta('back', null); await applySavedBack(); stage?.flip(); toast('Default card back restored.'); }
+    if (b.dataset.m === 'back') openBackDialog();
     if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Sample cards added.'); }
     if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your Pokédex? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); toast('Pokédex cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (document.body.dataset.view === 'studio') stage?.flip(); toast('Card back updated for every card.'); }
+    try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (modal.el.hidden && document.body.dataset.view === 'studio') stage?.flip(); toast('Card back applied to every card.'); }
     catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); } };
 
   $('#modalClose').onclick = closeModal;
   modal.el.addEventListener('mousedown', e => { if (e.target === modal.el) closeModal(); });
   document.addEventListener('keydown', e => {
-    if (!QV.el.hidden && modal.el.hidden){ if (e.key === 'Escape'){ closeQuick(); return; } if (e.key === 'ArrowRight'){ quickStep(1); return; } if (e.key === 'ArrowLeft'){ quickStep(-1); return; } if (e.key === 'Enter' && !e.target.closest('button')){ quickToFull(); return; } if (e.key === 'Tab'){ const f = $$('button', QV.el).filter(x => x.offsetParent); if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
+    if (!QV.el.hidden && modal.el.hidden){ if (e.key === 'Escape'){ closeQuick(); return; } if (e.key === 'ArrowRight'){ quickStep(1); return; } if (e.key === 'ArrowLeft'){ quickStep(-1); return; } if (e.key === 'Tab'){ const f = $$('button', QV.el).filter(x => x.offsetParent); if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
     if (e.key === 'Escape' && modal.el.hidden && document.body.dataset.view === 'detail' && $('#menu').hidden){ setView('studio'); return; }
     if (e.key === 'Escape'){ if (!modal.el.hidden){ if (modal.onEscape){ const f = modal.onEscape; modal.onEscape = null; f(); } else closeModal(); } else if (!menu.hidden) setMenu(false); else if (document.body.dataset.view === 'gallery') setView('studio'); return; }
     if (!modal.el.hidden){ if (e.key === 'Tab'){ const f = $$('button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex="0"],summary', modal.el.querySelector('.modal-card')).filter(x => x.offsetParent); if (!f.length) return;
@@ -2311,7 +2331,7 @@ async function setView(v, fromRoute){
     gallery ||= createGallery(ge);
     if (!gallery){ ge.insertAdjacentHTML('beforeend', '<div class="gal-empty">The gallery wall needs WebGL.</div>'); }
     viewBusy = true;
-    $('#galHint').textContent = `${list.length} card${list.length === 1 ? '' : 's'}${state.q || state.type !== 'all' || state.fav ? ' (filtered)' : ''} · drag to explore · click or pinch a card to open it`;
+    $('#galHint').textContent = `${list.length} card${list.length === 1 ? '' : 's'}${state.q || state.type !== 'all' || state.fav ? ' (filtered)' : ''} · drag to explore · click a card to inspect it`;
     const from = stage?.cardRect();
     if (gallery){ gallery.onQuick = openQuick; gallery.onAdd = () => openAdd('upload'); await gallery.open(wallCards(list), state.sel, c => toStudio(c), from, () => stage?.cardRect()); }
     document.body.dataset.view = 'gallery'; syncViewButtons(); relayout(); if (!fromRoute) setRoute();
@@ -2334,38 +2354,39 @@ const PH = Array.from({length:12}, (_, i) => ({id:'slot-' + i, placeholder:true,
 function wallCards(list){ return [...list, ...PH.slice(0, Math.max(3, 12 - list.length))]; }
 
 /* ---------- Quick view: a larger floating card over the wall, before the full 3D view ---------- */
-const QV = { el:$('#quick'), hit:null, card:null };
+const QV = { el:$('#quick'), hit:null, card:null, stage:null };
+function qvStage(){ if (!QV.stage){ QV.stage = createStage($('#qvCard'), currentBack(), {mini:true}); QV.stage?.setInsets({l:0, r:0, t:6, b:34}, true); QV.stage?.setFoil(+$('#foilAmt').value); QV.stage?.setLight(+$('#lightAng').value); } return QV.stage; }
 function qvRealIndices(){ return gallery.cards.map((c, i) => c.placeholder ? -1 : i).filter(i => i >= 0); }
-async function fillQuick(card){
-  const img = await cardImage(card); renderFront(card, img, $('#qvCanvas'));
-  $('#qvCard').classList.toggle('foil', !!card.finish && card.finish !== 'none');
+async function fillQuick(card, dir = 0){
+  const img = await cardImage(card); qvStage()?.show(renderFront(card, img), renderMask(card), (FIN[card.finish] || FIN.none).code, dir);
   const f = FIN[card.finish] || FIN.none, reals = qvRealIndices(), pos = reals.indexOf(QV.hit.i) + 1;
   $('#qvInfo').innerHTML = `<div class="eyebrow">${[dexNo(card), esc(card.set?.name || 'Unknown set')].filter(Boolean).join(' · ')}${card.number ? ' · ' + esc([card.number, card.set?.total].filter(Boolean).join('/')) : ''}</div>
     <h2 id="qvName">${esc(card.name || 'Untitled')}</h2>
     <div class="badges">${(card.types || []).map(t => `<span class="badge"><img src="${glyphURL(t)}" alt="">${t}</span>`).join('')}${card.hp ? `<span class="badge mono">HP ${esc(card.hp)}</span>` : ''}${card.rarity ? `<span class="badge">${esc(card.rarity)}</span>` : ''}${f.id !== 'none' ? `<span class="badge holo">${f.label}</span>` : ''}</div>
     <dl class="d-stats"><div><dt>Value</dt><dd class="mono">${money(card.value)}</dd></div><div><dt>Owned</dt><dd class="mono">×${+card.qty || 1}</dd></div><div><dt>Condition</dt><dd>${esc(card.grade || card.condition || '—')}</dd></div></dl>
-    <div class="qv-actions"><button class="btn primary" id="qvFull">${ico('sparkles')}Full view</button><button class="btn" id="qvDetails">${ico('info')}Details</button><button class="icon-btn" id="qvEdit" aria-label="Edit card">${ico('pen')}</button></div>
+    <div class="qv-actions"><button class="btn primary" id="qvDetails">${ico('info')}Details</button><button class="icon-btn" id="qvEdit" aria-label="Edit card">${ico('pen')}</button></div>
     <div class="qv-nav"><button class="icon-btn" id="qvPrev" aria-label="Previous card">${ico('left')}</button><span>${pos} / ${reals.length}</span><button class="icon-btn" id="qvNext" aria-label="Next card">${ico('right')}</button></div>`;
-  $('#qvFull').onclick = () => quickToFull(); $('#qvEdit').onclick = async () => { const c = QV.card; await closeQuick(true); state.sel !== c.id && await select(c.id, 0); openModal(); openEditor(c, await cardImage(c), false); };
+  $('#qvEdit').onclick = async () => { const c = QV.card; await closeQuick(true); state.sel !== c.id && await select(c.id, 0); openModal(); openEditor(c, await cardImage(c), false); };
   $('#qvDetails').onclick = async () => { const c = QV.card; await closeQuick(true); if (c.id !== state.sel) await select(c.id, 0); await toStudio(null); setView('detail'); };
   $('#qvPrev').onclick = () => quickStep(-1); $('#qvNext').onclick = () => quickStep(1);
 }
 function flipFrom(rect, reverse = false){
   const el = $('#qvCard'), r = el.getBoundingClientRect(); if (!rect || reducedMotion || !r.height) return Promise.resolve();
-  const s = rect.h/r.height, dx = rect.x - (r.left + r.width/2), dy = rect.y - (r.top + r.height/2);
+  const s = rect.h/(r.height*.82), dx = rect.x - (r.left + r.width/2), dy = rect.y - (r.top + r.height/2);
   const from = `translate(${dx}px, ${dy}px) scale(${s})`, to = 'translate(0,0) scale(1)';
-  return el.animate([{transform: reverse ? to : from}, {transform: reverse ? from : to}], {duration: reverse ? 320 : 460, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'}).finished;
+  return el.animate([{transform: reverse ? to : from}, {transform: reverse ? from : to}], {duration: reverse ? 320 : 460, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'}).finished.catch(() => {});
 }
 async function openQuick(hit, card){
   QV.hit = hit; QV.card = card; gallery.paused = true; gallery.select(hit.i);
-  QV.el.hidden = false; await fillQuick(card); requestAnimationFrame(() => QV.el.classList.add('open'));
-  await flipFrom(gallery.rectOf(hit.ix, hit.iy)); $('#qvCard').getAnimations().forEach(a => a.cancel());
-  $('#qvFull').focus();
+  QV.el.hidden = false; qvStage()?.setPaused(false); qvStage()?.reset(); await fillQuick(card); requestAnimationFrame(() => QV.el.classList.add('open'));
+  await flipFrom(gallery.rectOf(hit.ix, hit.iy)); if (!QV.closing && !QV.el.hidden) $('#qvCard').getAnimations().forEach(a => a.cancel());
+  $('#qvDetails').focus();
 }
 async function closeQuick(instant = false){
-  if (QV.el.hidden) return; QV.el.classList.remove('open');
-  if (!instant) await flipFrom(gallery.rectOf(QV.hit.ix, QV.hit.iy), true);
-  QV.el.hidden = true; $('#qvCard').getAnimations().forEach(a => a.cancel()); $('#qvCard').style.transform = ''; gallery.paused = false;
+  if (QV.el.hidden || QV.closing) return; QV.closing = true; QV.el.classList.remove('open');
+  $('#qvCard').getAnimations().forEach(a => a.cancel());
+  try { if (!instant) await flipFrom(gallery.rectOf(QV.hit.ix, QV.hit.iy), true); } catch {} finally { QV.closing = false; }
+  QV.el.hidden = true; $('#qvCard').getAnimations().forEach(a => a.cancel()); $('#qvCard').style.transform = ''; gallery.paused = false; QV.stage?.setPaused(true);
 }
 function quickStep(d){
   const reals = qvRealIndices(); if (reals.length < 2) return; const n = gallery.cards.length;
@@ -2373,22 +2394,9 @@ function quickStep(d){
   let delta = ((i - QV.hit.i) % n + n) % n; if (delta > n/2) delta -= n;            // nearest tile in the same row
   QV.hit = {i, ix:QV.hit.ix + delta, iy:QV.hit.iy}; QV.card = gallery.cards[i];
   gallery.select(i); gallery.centerOn(QV.hit.ix, QV.hit.iy);
-  const cv = $('#qvCard'); cv.animate([{opacity:.3, transform:`translateX(${d*24}px)`}, {opacity:1, transform:'none'}], {duration:260, easing:'ease-out'});
-  fillQuick(QV.card);
+  fillQuick(QV.card, d);
 }
-async function quickToFull(){
-  const hit = QV.hit; await closeQuick(true); gallery.paused = false; gallery.dive(hit);
-}
-(function wireQuick(){
-  const card = $('#qvCard');
-  const tilt = e => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left)/r.width, y = (e.clientY - r.top)/r.height;
-    card.style.transform = `rotateY(${(x - .5)*22}deg) rotateX(${(.5 - y)*18}deg)`; card.style.setProperty('--gx', x*100 + '%'); card.style.setProperty('--gy', y*100 + '%');
-    card.style.setProperty('--sx', (20 + x*60) + '%'); card.style.setProperty('--sy', (20 + y*60) + '%'); };
-  card.addEventListener('pointermove', tilt); card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); tilt(e); });
-  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  card.addEventListener('dblclick', quickToFull);
-  $('#qvBackdrop').onclick = () => closeQuick(); $('#qvClose').onclick = () => closeQuick();
-})();
+$('#qvBackdrop').onclick = () => closeQuick(); $('#qvClose').onclick = () => closeQuick();
 
 function enhanceButtons(root = document){
   root.querySelectorAll('.btn:not([data-b4])').forEach(b => {
@@ -2412,7 +2420,7 @@ async function init(){
   $$('.viewseg [data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
   await DB.open();
   try { await Promise.all(['700 64px "Space Grotesk"','600 20px "Space Grotesk"','400 27px Inter','italic 400 21px Inter','600 20px Inter','italic 600 22px Inter'].map(f => document.fonts.load(f))); } catch {}
-  stage = createStage($('#stage'), renderBack());
+  stage = createStage($('#stage'), currentBack());
   if (stage){ stage.onZoomOutLimit = () => setView('gallery'); stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); await applySavedBack(); }
   state.cards = await DB.all().catch(() => []);
   // Demo cards are no longer seeded; empty slots stand in. Remove the ones earlier versions added, once.
@@ -2424,7 +2432,7 @@ async function init(){
   if (location.hash) await route();
   $('#loader').classList.add('done');
   setTimeout(() => $('#hint')?.classList.add('gone'), 7000);
-  window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, crop:CROP}; }};
+  window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, crop:CROP}; }, qv:QV};
 }
 init();
 </script>

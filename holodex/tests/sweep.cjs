@@ -139,7 +139,11 @@ const settle = page => page.waitForTimeout(1300);
   // add flows — tabs come from the dialog itself
   await page.click('#addBtn'); await page.waitForTimeout(600);
   const addTabs = await page.$$eval('[data-addtab]', b => b.map(x => x.dataset.addtab));
-  for (const t of addTabs) { await page.click(`[data-addtab="${t}"]`); await page.waitForTimeout(700); await shot(page, `d10-add-${t}`); if (t === 'manual') break; }
+  for (const t of addTabs) { await page.click(`[data-addtab="${t}"]`); await page.waitForTimeout(700); await shot(page, `d10-add-${t}`); if (t === 'manual') break;
+    if (t === 'scan'){ check(await page.isVisible('#camFallback') && await page.isVisible('label[for="camCapture"]'), 'without a live camera, Scan offers Take a photo instead');
+      await page.setInputFiles('#camCapture', { name: 'camera.jpg', mimeType: 'image/png', buffer: fixture }); await page.waitForTimeout(1800);
+      check(await page.isVisible('#cropSvg') && await page.evaluate(() => window.__holodex.draft.draft.source === 'Scan'), 'a photo from the device camera opens in the cropper');
+      await page.click('#edBack'); await page.waitForTimeout(600); } }
   // editor: trainer category re-layouts
   await page.selectOption('#ed-cat', 'Trainer'); await page.waitForTimeout(400); await shot(page, 'd11-editor-trainer');
   await page.selectOption('#ed-cat', 'Pokemon'); await page.waitForTimeout(400);
@@ -250,16 +254,19 @@ const settle = page => page.waitForTimeout(1300);
   check(pngBuf.readUInt32BE(16) === 1024 && pngBuf.readUInt32BE(20) === 1430, `PNG export is 1024x1430 (${png.suggestedFilename()})`); await page.click('#dlClose');
   // output: JSON export -> import round trip
   await page.click('#menuBtn');
-  const [js] = await Promise.all([page.waitForEvent('download'), page.click('#menu [data-m="export"]')]);
+  await page.click('#menu [data-m="export"]'); await page.waitForSelector('#dlAgain');
+  const [js] = await Promise.all([page.waitForEvent('download'), page.click('#dlAgain')]);
   const exp = JSON.parse(fs.readFileSync(await js.path(), 'utf8')); await page.click('#dlClose');
   const n = await page.evaluate(() => window.__holodex.state.cards.length);
   check(exp.cards.length === n && exp.cards.filter(c => c.image).every(c => c.image.startsWith('data:image/')), `JSON export has all ${n} cards with embedded images`);
 
   // custom card back: upload -> applied -> survives reload -> reset
-  await page.click('#menuBtn'); await page.click('#menu [data-m="back"]').catch(() => {});
+  await page.click('#backBtn'); await page.waitForTimeout(500);
+  check(await page.isVisible('#backPreview') && await page.isDisabled('#backDefault'), 'the dock’s card-back button opens the card-back dialog');
   await page.setInputFiles('#backFile', { name: 'back.png', mimeType: 'image/png', buffer: fixture }); await page.waitForTimeout(2500); await shot(page, 'd18b-custom-back');
   check(await page.evaluate(() => new Promise(r => { const q = indexedDB.open('holodex'); q.onsuccess = () => { const g = q.result.transaction('meta').objectStore('meta').get('back'); g.onsuccess = () => r(g.result instanceof Blob); }; })), 'custom card back is saved');
-  await page.click('#menuBtn'); await page.click('#menu [data-m="backreset"]'); await page.waitForTimeout(1500);
+  check(!(await page.isDisabled('#backDefault')), 'Use default back becomes available once a custom back is set');
+  await page.click('#backDefault'); await page.waitForTimeout(1500); await page.click('#backDone');
   check(await page.evaluate(() => new Promise(r => { const q = indexedDB.open('holodex'); q.onsuccess = () => { const g = q.result.transaction('meta').objectStore('meta').get('back'); g.onsuccess = () => r(!g.result); }; })), 'default card back restores');
 
   // gallery
@@ -273,7 +280,13 @@ const settle = page => page.waitForTimeout(1300);
   const before2 = await page.evaluate(() => window.__holodex.state.sel);
   await page.waitForTimeout(1500); await page.mouse.click(720 + 260, 450); await page.waitForTimeout(250); await shot(page, 'd19b-quick-opening'); await page.waitForTimeout(900);
   check(await page.isVisible('#quick') && await page.evaluate(() => document.body.dataset.view) === 'gallery', 'clicking a wall tile opens the floating quick view');
-  await page.mouse.move(560, 360); await page.waitForTimeout(400); await shot(page, 'd19c-quick-view');
+  await page.waitForTimeout(600); await shot(page, 'd19c-quick-view');
+  check(await page.evaluate(() => !!document.querySelector('#qvCard canvas.gl')), 'quick view shows the card as a live 3D render');
+  const qb = await page.locator('#qvCard').boundingBox();
+  await page.mouse.move(qb.x + qb.width/2, qb.y + qb.height/2); await page.mouse.down(); await page.mouse.move(qb.x + qb.width/2 + 140, qb.y + qb.height/2, {steps:8});
+  const spun = await page.evaluate(() => window.__holodex.qv.stage.rotY); await shot(page, 'd19c2-quick-spin'); await page.mouse.up();
+  check(Math.abs(spun) > .3, `dragging spins the quick-view card in 3D (${spun.toFixed(2)} rad)`);
+  check(!(await page.$('#qvFull')), 'the Full view button is gone');
   const qn1 = await page.textContent('#qvName'); await page.click('#qvNext'); await page.waitForTimeout(600);
   check(qn1 !== await page.textContent('#qvName'), 'quick view steps to the next card');
   await page.click('#qvDetails'); await page.waitForTimeout(1500);
@@ -281,10 +294,12 @@ const settle = page => page.waitForTimeout(1300);
   await page.click('[data-view="gallery"]'); await page.waitForTimeout(2500); await page.mouse.click(720 + 260, 450); await page.waitForTimeout(1200);
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
   check(await page.isHidden('#quick') && await page.evaluate(() => document.body.dataset.view) === 'gallery', 'Escape returns from quick view to the wall');
-  await page.mouse.click(720 + 260, 450); await page.waitForTimeout(1200);
-  const qn = await page.textContent('#qvName');
-  await page.click('#qvFull'); await page.waitForTimeout(250); await shot(page, 'd19d-diving-in'); await page.waitForTimeout(1500);
-  check(await page.evaluate(n => document.body.dataset.view === 'studio' && window.__holodex.state.cards.find(c => c.id === window.__holodex.state.sel)?.name === n, qn), `Full view dives into that card in the studio (${qn})`);
+  await page.mouse.move(720 + 260, 450); for (let i = 0; i < 22; i++){ await page.mouse.wheel(0, -120); await page.waitForTimeout(30); } await page.waitForTimeout(1200);
+  const zi = await page.evaluate(() => ({view:document.body.dataset.view, quick:!document.getElementById('quick').hidden, add:!document.getElementById('modal').hidden}));
+  check(zi.view === 'gallery' && (zi.quick || zi.add), `zooming into a tile opens its quick view, or Add card on an empty slot, never the studio (${JSON.stringify(zi)})`);
+  if (zi.add) await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+  await page.click('[data-view="studio"]'); await page.waitForTimeout(800);
   await page.keyboard.press('g'); await page.waitForTimeout(1500); check(await page.evaluate(() => document.body.dataset.view) === 'gallery', 'G toggles the grid');
   await page.keyboard.press('Escape'); await page.waitForTimeout(800);
 
