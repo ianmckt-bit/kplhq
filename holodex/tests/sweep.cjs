@@ -98,12 +98,24 @@ const settle = page => page.waitForTimeout(1300);
   await page.click('#flipBtn'); await settle(page); await shot(page, 'd03-back');
   await page.click('#flipBtn'); await settle(page);
   await page.click('#nextBtn'); await settle(page); await shot(page, 'd04-next');
-  const detailTabs = await page.$$eval('#detailPanel [data-dtab]', b => b.map(x => x.dataset.dtab));
-  for (const t of detailTabs) { await page.click(`#detailPanel [data-dtab="${t}"]`); await shot(page, `d05-detail-${t}`); }
-  // My copy: edit value, check it persists into stats
-  await page.fill('#cf-val', '99.99'); await page.waitForTimeout(700);
-  check(await page.evaluate(() => window.__holodex.state.cards.find(c => c.id === window.__holodex.state.sel).value === '99.99'), 'My copy value saves to the card');
-  await page.click('#detailPanel [data-dtab="card"]');
+  await shot(page, 'd05-detail');
+  check(await page.$$eval('#detailPanel .d-stats dt', d => d.map(x => x.textContent).join()) === 'Value,Owned,Condition', 'details panel shows the three viewer stats');
+  // full-page card detail view, with links per card and Back
+  await page.click('#detailPanel [data-act="details"]'); await page.waitForTimeout(1600); await shot(page, 'd05b-card-page');
+  const h1 = await page.evaluate(() => location.hash);
+  check(await page.evaluate(() => document.body.dataset.view) === 'detail' && /^#card-/.test(h1), `Details opens the card page with its own link (${h1})`);
+  check(await page.$$eval('#cardPage .cp-sec h3', h => h.map(x => x.textContent).join()).then(t => /Moves/.test(t) && /Battle/.test(t) && /Your copy/.test(t)), 'card page shows moves, battle stats and your copy');
+  const n1 = await page.textContent('#cpName'); await page.click('#cardPage [data-act="next-card"]'); await page.waitForTimeout(1400);
+  check(n1 !== await page.textContent('#cpName') && h1 !== await page.evaluate(() => location.hash), 'next card updates the page and its link');
+  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(1200);
+  check(n1 === await page.textContent('#cpName'), 'arrow keys step through cards on the card page');
+  await page.goBack(); await page.waitForTimeout(1200);
+  check(await page.evaluate(() => document.body.dataset.view) === 'studio', 'browser Back returns from the card page to the studio');
+  const deep = await page.evaluate(() => location.href.split('#')[0] + '#card-' + window.__holodex.state.cards[2].id);
+  await page.goto(deep); await page.waitForFunction(() => window.__holodex, null, { timeout: 60000 }); await page.waitForTimeout(1500);
+  check(await page.evaluate(() => document.body.dataset.view === 'detail' && window.__holodex.state.sel === window.__holodex.state.cards[2].id), 'a card link opens straight into that card page');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(900);
+  check(await page.evaluate(() => document.body.dataset.view) === 'studio', 'Esc leaves the card page');
 
   // collection filters
   const types = await page.$$eval('#typeChips [data-type]', b => b.map(x => x.dataset.type));
@@ -187,21 +199,22 @@ const settle = page => page.waitForTimeout(1300);
   const ch = await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.name === 'Charizard'); return c && { finish: c.finish, moves: c.attacks.length, set: c.set.name, img: !!c.image }; });
   check(ch && ch.finish === 'holo' && ch.moves === 2 && ch.set === 'Base Set' && ch.img, 'online card stored with finish, moves, set and image');
   check(await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.name === 'Charizard'); return c.image.type === 'image/jpeg' && c.imageInfo?.type === 'JPG'; }), 'JPG option stores the card image as JPEG');
-  check(/^JPG · \d+×\d+/.test(await page.evaluate(() => [...document.querySelectorAll('.specs dt')].find(d => d.textContent === 'Card image')?.nextElementSibling.textContent || '')), 'details show the image format and size');
-  check((await page.getAttribute('.official a', 'href') || '').endsWith('cardName=Charizard'), 'card details link to pokemon.com');
-  for (const t of detailTabs) { await page.click(`#detailPanel [data-dtab="${t}"]`); await shot(page, `d17-online-detail-${t}`); }
-  await page.click('#detailPanel [data-dtab="card"]');
+  await shot(page, 'd17-online-detail');
 
   // edit existing card
   await page.click('[data-act="edit"]'); await page.waitForTimeout(700); await shot(page, 'd18-edit-existing');
-  await page.click('#edCancel');
+  check(/^JPG · \d+×\d+/.test(await page.textContent('#imgInfo') || ''), 'the editor shows the image format and size');
+  await page.fill('#ed-val', '99.99'); await page.fill('#ed-notes', 'Pulled from a booster in 1999'); await page.click('#edSave'); await page.waitForTimeout(1200);
+  check(await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.id === window.__holodex.state.sel); return c.value === '99.99' && /booster/.test(c.notes); }), 'value and notes are edited in the editor (moved out of the details panel)');
+  check((await page.textContent('#detailPanel .d-stats dd')).includes('99.99'), 'details panel shows the edited value');
 
   // output: PNG export
-  const [jpg] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="jpg"]')]);
+  await page.click('[data-act="export"]'); await page.waitForTimeout(800);
+  const [jpg] = await Promise.all([page.waitForEvent('download'), page.click('#dlJpg')]);
   const jpgBuf = fs.readFileSync(await jpg.path());
   check(jpgBuf[0] === 0xFF && jpgBuf[1] === 0xD8 && jpg.suggestedFilename().endsWith('.jpg'), `JPG export is a JPEG (${jpg.suggestedFilename()})`);
-  await shot(page, 'd18c-export-dialog'); check(await page.isVisible('#dlAgain'), 'export dialog offers a download button (for the published page)'); await page.click('#dlClose');
-  const [png] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="png"]')]);
+  await shot(page, 'd18c-export-dialog');
+  const [png] = await Promise.all([page.waitForEvent('download'), page.click('#dlPng')]);
   const pngBuf = fs.readFileSync(await png.path());
   check(pngBuf.readUInt32BE(16) === 1024 && pngBuf.readUInt32BE(20) === 1430, `PNG export is 1024x1430 (${png.suggestedFilename()})`); await page.click('#dlClose');
   // output: JSON export -> import round trip
@@ -232,6 +245,9 @@ const settle = page => page.waitForTimeout(1300);
   await page.mouse.move(560, 360); await page.waitForTimeout(400); await shot(page, 'd19c-quick-view');
   const qn1 = await page.textContent('#qvName'); await page.click('#qvNext'); await page.waitForTimeout(600);
   check(qn1 !== await page.textContent('#qvName'), 'quick view steps to the next card');
+  await page.click('#qvDetails'); await page.waitForTimeout(1500);
+  check(await page.evaluate(() => document.body.dataset.view) === 'detail', 'quick view Details opens the card page');
+  await page.click('[data-view="gallery"]'); await page.waitForTimeout(2500); await page.mouse.click(720 + 260, 450); await page.waitForTimeout(1200);
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
   check(await page.isHidden('#quick') && await page.evaluate(() => document.body.dataset.view) === 'gallery', 'Escape returns from quick view to the wall');
   await page.mouse.click(720 + 260, 450); await page.waitForTimeout(1200);
@@ -271,6 +287,11 @@ const settle = page => page.waitForTimeout(1300);
   await m.page.click('#addBtn'); await m.page.waitForTimeout(600); await shot(m.page, 'm04-add');
   await m.page.click('[data-addtab="manual"]'); await m.page.waitForTimeout(600); await shot(m.page, 'm05-editor');
   await m.page.click('#edCancel');
+  await m.page.click('#menuBtn'); await m.page.click('#menu [data-m="demo"]'); await m.page.waitForTimeout(2500);
+  await m.page.click('.mobile-tabs [data-mtab="details"]'); await m.page.click('#detailPanel [data-act="details"]'); await m.page.waitForTimeout(1500);
+  await m.page.screenshot({ path: path.join(OUT, 'm07-card-page.png'), fullPage: true });
+  check(await m.page.evaluate(() => document.body.dataset.view) === 'detail', 'mobile: Details opens the card page');
+  await m.page.click('#cardPage [data-act="back"]'); await m.page.waitForTimeout(800);
   await m.page.click('[data-view="gallery"]'); await m.page.waitForTimeout(3000); await shot(m.page, 'm06-gallery');
   await m.page.click('[data-view="studio"]');
   const small = await m.page.evaluate(() => [...document.querySelectorAll('button:not([hidden]), .chip, select, input:not([type=hidden]):not([type=range]):not([type=file])')]

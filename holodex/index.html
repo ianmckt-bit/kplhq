@@ -19,7 +19,7 @@
   --accent:#ffc94a; --accent-ink:#1b1404; --danger:#ff6b78; --ok:#53d6a6;
   --holo:linear-gradient(115deg,#ff7ad9 0%,#c27cff 18%,#8c9bff 34%,#79d3ff 50%,#71f5c9 66%,#ffe57a 82%,#ff9e6e 100%);
   --r-sm:10px; --r:16px; --r-lg:22px;
-  --side-w:330px; --detail-w:368px; --gap:16px; --top:84px;
+  --side-w:330px; --detail-w:300px; --gap:16px; --top:84px;
   --z-stage:0; --z-panel:10; --z-dock:15; --z-header:20; --z-menu:30; --z-modal:50; --z-toast:60;
   --font-display:'Space Grotesk',system-ui,sans-serif;
   --font-ui:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
@@ -50,7 +50,26 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .spacer{flex:1}
 .panel{position:absolute;top:var(--top);bottom:var(--gap);z-index:var(--z-panel);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);display:flex;flex-direction:column;min-height:0}
 .side{left:var(--gap);width:var(--side-w)}
-.detail{right:var(--gap);width:var(--detail-w)}
+.detail{right:var(--gap);width:var(--detail-w);bottom:auto;max-height:calc(100% - var(--top) - var(--gap))}
+/* Lean showcase panel: who the card is, three viewer stats, and the few actions */
+.d-scroll{display:flex;flex-direction:column;gap:10px}
+.d-empty{align-items:center;text-align:center;color:var(--muted);padding:28px 22px}
+.d-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -8px -4px 0}
+.d-name{font:700 30px/1.05 var(--font-display);margin:0;text-wrap:balance;overflow-wrap:anywhere;letter-spacing:-.01em}
+.d-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-size:13.5px;color:var(--muted)}
+.d-type{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
+.d-type img{width:16px;height:16px}
+.d-dot{color:var(--dim)}
+.d-foil{align-self:flex-start}
+.d-stats{display:grid;grid-template-columns:1.25fr .8fr 1fr;margin:8px 0 2px;border-top:1px solid var(--line)}
+.d-stats div{padding:14px 0 4px;min-width:0}
+.d-stats div + div{padding-left:14px;border-left:1px solid var(--line)}
+.d-stats dt{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.09em}
+.d-stats dd{margin:4px 0 0;font:600 19px/1.15 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-stats dd.mono{font-family:var(--font-mono);font-size:17px}
+.d-stats dd:not(.mono){white-space:normal;overflow-wrap:anywhere;font-size:17px}
+.d-del:hover{color:var(--danger)}
+.img-info{font-size:12px;color:var(--muted);margin:0 0 10px}
 .mobile-tabs{display:none}
 
 /* ---------- Buttons ---------- */
@@ -118,48 +137,16 @@ select.sel{height:40px;border-radius:10px;border:1px solid var(--line-2);backgro
 
 /* ---------- Detail ---------- */
 .detail{overflow:hidden}
-.d-scroll{flex:1;overflow-y:auto;padding:18px 18px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;animation:fadeUp .35s var(--ease-out) both}
+.d-scroll{flex:1;overflow-y:auto;padding:20px 20px 12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;animation:fadeUp .35s var(--ease-out) both}
 .eyebrow{font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.d-title{display:flex;align-items:flex-start;gap:8px;margin:4px 0 10px}
-.d-title h2{font:700 28px/1.1 var(--font-display);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
 .fav.on{color:var(--accent)}
 .fav.on .i{fill:currentColor}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--text)}
 .badge img{width:16px;height:16px}
 .badge.holo{background:var(--holo);color:#140f1e;border:0;font-weight:700}
-.kpis{display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:8px;margin:16px 0}
-.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.kpi span{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
-.kpi strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tabs{display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
-.tabs button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--muted);font-weight:600;font-size:13px;transition:background-color .2s,color .2s}
-.tabs button[aria-selected="true"]{background:rgba(255,255,255,.1);color:var(--text)}
-.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px}
-.specs div{background:var(--panel-solid);padding:9px 12px;min-width:0}
-.specs dt{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
-.specs dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
-.h3{font:600 12px/1 var(--font-ui);color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 10px}
-.move{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);margin-bottom:8px}
-.move-top{display:flex;align-items:center;gap:8px}
-.move-cost{display:flex;gap:3px}
-.move-cost img{width:20px;height:20px}
-.move-name{font-weight:600;flex:1;min-width:0}
-.move-dmg{font:700 18px/1 var(--font-display)}
-.move p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
-.tag-ability{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffb4b4;background:rgba(255,90,90,.15);padding:3px 7px;border-radius:6px}
-.battle{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.battle div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:4px}
-.battle span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
-.battle b{display:flex;align-items:center;gap:4px;font-weight:600}
-.battle img{width:18px;height:18px}
-.flavor{font-style:italic;color:var(--muted);border-left:2px solid var(--line-2);padding:2px 0 2px 12px;margin:14px 0;font-size:14px;line-height:1.6}
-.d-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
-.d-actions .btn{flex:1 0 auto;padding:10px 14px}
-.d-actions .btn .span-wrapper{min-width:max-content}
-.d-actions .btn.danger{flex:none}
-.saved{font-size:12px;color:var(--ok);opacity:0;transition:opacity .3s}
-.saved.on{opacity:1}
+.d-actions{display:flex;gap:6px;align-items:center;padding:10px 14px 14px 20px}
+.d-actions .btn{flex:1 0 auto}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ---------- Forms ---------- */
@@ -228,6 +215,7 @@ body.focus .panel:hover,body.focus .topbar:hover,body.focus .dock:hover,body.foc
 .stage-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 50% 46%,transparent 40%,rgba(0,0,0,.55) 100%);z-index:1;transition:opacity .5s}
 body.focus[data-view="studio"] .stage-veil{opacity:1!important}
 body[data-view="gallery"]{overflow:hidden}
+@media (max-width:520px){.brand > div{display:none}.viewseg{margin-left:0}}
 @media (max-width:899px){.viewseg .lbl{display:none}.viewseg button{padding:0 10px}.brand-name{font-size:15px;letter-spacing:.1em}}
 
 /* ---------- Menu ---------- */
@@ -281,8 +269,7 @@ body[data-view="gallery"]{overflow:hidden}
 .s-hit:hover .im{transform:translateY(-4px);box-shadow:0 14px 26px rgba(0,0,0,.6)}
 .s-hit .t{font-size:13px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-official{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
-.s-official a,.official a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.official{margin:14px 0 4px;font-size:14px}
+.s-official a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .s-hit .u{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .editor{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:start}
 .ed-preview{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -307,6 +294,54 @@ body[data-view="gallery"]{overflow:hidden}
 .autofill .s-results{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:360px;overflow-y:auto}
 
 body.empty .dock,body.empty .navbtn{visibility:hidden}
+/* ---------- Card detail page ---------- */
+:root{--page-w:min(560px,44vw)}
+.cardpage{position:absolute;top:var(--top);right:var(--gap);bottom:var(--gap);width:var(--page-w);z-index:var(--z-panel);display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);opacity:0;visibility:hidden;transform:translateX(28px);transition:opacity .3s ease,transform .3s var(--ease-out),visibility 0s linear .3s;outline:none}
+body[data-view="detail"] .cardpage{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease .05s,transform .5s var(--ease-out) .05s,visibility 0s}
+body[data-view="detail"] #sidePanel,body[data-view="detail"] #detailPanel,body[data-view="detail"] .navbtn,body[data-view="detail"] .caption{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+body[data-view="detail"] .dock{left:var(--gap);right:calc(var(--page-w) + var(--gap) * 2)}
+.cp-bar{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 10px;border-bottom:1px solid var(--line)}
+.cp-bar .btn{padding:10px 16px}
+.cp-pos{font:500 12px var(--font-mono);color:var(--muted);letter-spacing:.06em;min-width:56px;text-align:center}
+.cp-scroll{flex:1;overflow-y:auto;padding:22px 24px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;animation:fadeUp .35s var(--ease-out) both}
+.cp-name{font:700 clamp(30px,3.2vw,44px)/1.02 var(--font-display);margin:6px 0 10px;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere}
+.cp-sec{margin-top:26px}
+.cp-sec h3{font:600 11.5px/1 var(--font-ui);color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px}
+.cp-move{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cp-move:first-of-type{border-top:0;padding-top:0}
+.cp-cost{display:flex;gap:3px}
+.cp-cost img{width:20px;height:20px}
+.cp-move b{font-weight:600;font-size:15px}
+.cp-dmg{font:700 20px/1 var(--font-display)}
+.cp-move p{grid-column:1/-1;margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:60ch}
+.cp-ability{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffb4b4;background:rgba(255,90,90,.14);padding:3px 7px;border-radius:6px}
+.cp-battle{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.cp-battle div{padding:12px 0 0;min-width:0}
+.cp-battle div + div{padding-left:14px;border-left:1px solid var(--line)}
+.cp-battle span{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.09em}
+.cp-battle b{display:flex;align-items:center;gap:4px;margin-top:6px;font-weight:600}
+.cp-battle img{width:18px;height:18px}
+.cp-dl{display:grid;grid-template-columns:max-content 1fr;gap:9px 18px;margin:0;font-size:14px}
+.cp-dl dt{color:var(--dim)}
+.cp-dl dd{margin:0;overflow-wrap:anywhere}
+.cp-quote{margin:0;font-style:italic;color:var(--muted);line-height:1.65;max-width:60ch}
+.cp-notes{margin:0;white-space:pre-wrap;line-height:1.6;max-width:60ch}
+.cp-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.cp-link .i{width:15px;height:15px}
+.cp-gain{font-size:12.5px;margin-top:4px}
+.cp-gain.up{color:var(--ok)}.cp-gain.down{color:var(--danger)}
+.cp-actions{display:flex;gap:6px;align-items:center;padding:10px 14px 14px 24px;border-top:1px solid var(--line)}
+.cp-actions .btn{flex:1 0 auto}
+.d-open{align-self:flex-start}
+@media (max-width:1100px){:root{--page-w:min(460px,48vw)}}
+@media (max-width:899px){
+  .cardpage{position:static;width:auto;margin:12px;display:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel-solid)}
+  body[data-view="detail"] .cardpage{display:flex}
+  body[data-view="detail"] #sidePanel,body[data-view="detail"] #detailPanel,body[data-view="detail"] .mobile-tabs{display:none}
+  body[data-view="detail"] .dock{left:8px;right:8px}
+  .cp-scroll{overflow:visible}
+}
+
 /* ---------- Placeholder slots ---------- */
 .slot{position:relative;aspect-ratio:63/88;border:1.5px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(255,255,255,.015);display:grid;place-items:center;color:rgba(255,255,255,.45);transition:border-color .2s,color .2s,background-color .2s;animation:thumbIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 28ms)}
 .slot::before,.slot::after{content:"";position:absolute;left:50%;top:50%;width:26%;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
@@ -330,7 +365,7 @@ body.empty .dock,body.empty .navbtn{visibility:hidden}
 .qv-info{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;transform:translateX(16px);transition:opacity .35s .12s,transform .35s .12s var(--ease-out);min-width:0}
 .quick.open .qv-info{opacity:1;transform:none}
 .qv-info h2{font:700 clamp(26px,3vw,38px)/1.05 var(--font-display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
-.qv-info .kpis{margin:0}
+.qv-info .d-stats{margin:0}
 .qv-actions{display:flex;flex-wrap:wrap;gap:8px}
 .qv-actions .btn.primary{flex:1 0 auto}
 .qv-nav{display:flex;gap:8px;align-items:center;color:var(--muted);font:500 12px var(--font-mono);letter-spacing:.08em}
@@ -361,7 +396,7 @@ body.empty .dock,body.empty .navbtn{visibility:hidden}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
 
 /* ---------- Responsive ---------- */
-@media (max-width:1240px){:root{--side-w:290px;--detail-w:330px}.grid{grid-template-columns:repeat(2,1fr)}.mini input{width:72px}}
+@media (max-width:1240px){:root{--side-w:290px;--detail-w:272px}.grid{grid-template-columns:repeat(2,1fr)}.mini input{width:72px}}
 @media (max-width:899px){
   :root{--gap:12px}
   body{overflow:auto}
@@ -448,6 +483,7 @@ body.empty .dock,body.empty .navbtn{visibility:hidden}
     <div class="seg viewseg" role="group" aria-label="View">
       <button type="button" data-view="studio" aria-pressed="true" aria-label="Studio view"><span data-ic="sparkles"></span><span class="lbl">Studio</span></button>
       <button type="button" data-view="gallery" aria-pressed="false" aria-label="Gallery wall view"><span data-ic="grid"></span><span class="lbl">Gallery</span></button>
+      <button type="button" data-view="detail" aria-pressed="false" aria-label="Card details view"><span data-ic="info"></span><span class="lbl">Details</span></button>
     </div>
     <div class="spacer"></div>
     <button class="btn primary" id="addBtn" aria-label="Add card"><span id="addIco"></span><span class="lbl">Add card</span></button>
@@ -466,7 +502,7 @@ body.empty .dock,body.empty .navbtn{visibility:hidden}
 
   <nav class="mobile-tabs" role="tablist" aria-label="Panels">
     <button role="tab" data-mtab="collection" aria-selected="false">Collection</button>
-    <button role="tab" data-mtab="details" aria-selected="true">Card details</button>
+    <button role="tab" data-mtab="details" aria-selected="true">Card</button>
   </nav>
 
   <aside class="panel side" id="sidePanel" aria-label="Collection">
@@ -488,7 +524,8 @@ body.empty .dock,body.empty .navbtn{visibility:hidden}
     <div class="grid" id="grid" role="listbox" aria-label="Your cards"></div>
   </aside>
 
-  <aside class="panel detail" id="detailPanel" aria-label="Card details"></aside>
+  <aside class="panel detail" id="detailPanel" aria-label="Selected card"></aside>
+  <section class="cardpage" id="cardPage" aria-label="Card details" tabindex="-1"></section>
 </div>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -580,6 +617,8 @@ const P = {
   image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
   wand:'<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
   grid:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  link:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>'
 };
 const ico = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -1294,7 +1333,7 @@ function createStage(host, backCanvas){
   composer.addPass(new OutputPass());
 
   // ---- State & physics ----
-  const S = { rotY:0, rotX:0, velY:0, velX:0, snapping:true, snapTarget:null, dragging:false, auto:false, zoom:1, hover:{x:0, y:0}, hoverT:{x:0, y:0}, wiggle:0, swap:null, hasCard:false, insets:{l:0, r:0, t:0, b:0} };
+  const S = { rotY:0, rotX:0, velY:0, velX:0, snapping:true, snapTarget:null, dragging:false, auto:false, zoom:1, hover:{x:0, y:0}, hoverT:{x:0, y:0}, wiggle:0, swap:null, hasCard:false, insets:{l:0, r:0, t:0, b:0}, ins:{l:0, r:0, t:0, b:0} };
   let lastPointer = null, pointers = new Map(), pinch0 = 0, zoom0 = 1, lastTap = 0, velSample = 0, interacted = false;
   const el = renderer.domElement;
   const onInteract = () => { if (!interacted){ interacted = true; $('#hint')?.classList.add('gone'); } };
@@ -1351,8 +1390,13 @@ function createStage(host, backCanvas){
   function layout(){
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w/2, h/2);
+    frame();
+  }
+  // frame the card inside the free area between panels (S.ins eases toward S.insets)
+  function frame(){
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     camera.aspect = w/h;
-    const {l, r, t, b} = S.insets; const vw = Math.max(120, w - l - r), vh = Math.max(120, h - t - b);
+    const {l, r, t, b} = S.ins; const vw = Math.max(120, w - l - r), vh = Math.max(120, h - t - b);
     const dx = l + vw/2 - w/2, dy = t + vh/2 - h/2;
     camera.setViewOffset(w, h, -dx, -dy, w, h);
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
@@ -1398,6 +1442,9 @@ function createStage(host, backCanvas){
     shadow.scale.set(proj*1.25*swapper.scale.x, 1.1 + lift*.15, 1); shadow.position.x = swapper.position.x*.8; shadow.position.z = .1 + swapper.position.z;
     shadow.material.opacity = clamp(.95 - lift*.12, .3, .9);
     // camera
+    const it = S.insets, ic = S.ins; let moving = false;
+    for (const k of ['l', 'r', 't', 'b']){ const nv = reducedMotion ? it[k] : lerp(ic[k], it[k], 1 - Math.pow(.0009, dt)); if (Math.abs(nv - it[k]) > .5) moving = true; else if (ic[k] !== it[k]) moving = true; ic[k] = Math.abs(nv - it[k]) > .5 ? nv : it[k]; }
+    if (moving) frame();
     const d = (S.baseDist || 10)/S.zoom; camera.position.set(0, CARD_Y + .25 + d*.03, d); camera.lookAt(0, CARD_Y, 0);
     // focus state: the interface dims while the card is handled or examined up close
     const focus = S.dragging || Math.abs(S.velY) > 1.2 || S.zoom > 1.12 || S.auto;
@@ -1408,7 +1455,7 @@ function createStage(host, backCanvas){
   const api = { show, setFinish, setLight, flip, setAuto, nudge, reset, layout, get auto(){ return S.auto; },
     cardRect(){ const r = host.getBoundingClientRect(); const pr = (y) => { const v = new THREE.Vector3(0, y, 0).applyMatrix4(root.matrixWorld).project(camera); return {x:r.left + (v.x + 1)/2*r.width, y:r.top + (1 - v.y)/2*r.height}; };
       root.updateMatrixWorld(); const t = pr(CH/2), b = pr(-CH/2); return {x:(t.x + b.x)/2, y:(t.y + b.y)/2, h:Math.abs(b.y - t.y)}; },
-    setFoil(v){ U.holoAmt.value = v; }, setBack(canvas){ const old = backMat.uniforms.map.value; backMat.uniforms.map.value = texFrom(canvas); old?.dispose?.(); }, setPaused(v){ paused = v; if (!v) layout(); }, setInsets(i){ S.insets = i; layout(); }, canvas: el };
+    setFoil(v){ U.holoAmt.value = v; }, setBack(canvas){ const old = backMat.uniforms.map.value; backMat.uniforms.map.value = texFrom(canvas); old?.dispose?.(); }, setPaused(v){ paused = v; if (!v) layout(); }, setInsets(i, instant){ S.insets = i; if (instant || !S.hasCard) { S.ins = {...i}; frame(); } }, canvas: el };
   return api;
 }
 
@@ -1588,7 +1635,7 @@ function createGallery(host){
 /* =========================================================================
    App state
    ========================================================================= */
-const state = { cards:[], sel:null, q:'', type:'all', sort:ls.get('sort', 'recent'), fav:false, dtab:'card', mtab:'details' };
+const state = { cards:[], sel:null, q:'', type:'all', sort:ls.get('sort', 'recent'), fav:false, mtab:'details' };
 let stage = null;
 const cur = () => state.cards.find(c => c.id === state.sel) || null;
 function filtered(){
@@ -1638,47 +1685,60 @@ function refreshSide(){ document.body.classList.toggle('empty', !state.cards.len
 /* =========================================================================
    Detail panel
    ========================================================================= */
-function cardTab(c){
-  const isPoke = (c.category || 'Pokemon') === 'Pokemon';
-  const spec = [['Category', c.category === 'Pokemon' ? 'Pokémon' : c.category], ['Stage', isPoke ? c.stage : c.trainerType], ['HP', c.hp], ['Type', (c.types || []).join(' / ')],
-    ['Evolves from', c.evolvesFrom], ['Rarity', c.rarity], ['Set', c.set?.name], ['Number', [c.number, c.set?.total].filter(Boolean).join(' / ')],
-    ['Illustrator', c.artist], ['Regulation', c.regulation], ['Finish', FIN[c.finish]?.label], ['Source', c.source],
-    ['Card image', c.image && c.imageInfo ? `${c.imageInfo.type} · ${c.imageInfo.w}×${c.imageInfo.h} · ${c.imageInfo.kb} KB` : (c.image ? 'Saved' : 'Generated artwork')]].filter(([, v]) => v);
-  const moves = (c.attacks || []).filter(a => a.name || a.text);
-  const wk = (c.weaknesses || []).filter(w => w?.type), rs = (c.resistances || []).filter(w => w?.type);
-  return `<dl class="specs">${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    ${!isPoke && c.effect ? `<div class="h3">Effect</div><p class="flavor" style="font-style:normal">${esc(c.effect)}</p>` : ''}
-    ${moves.length ? `<div class="h3">Moves</div>` + moves.map(a => `<div class="move"><div class="move-top">${a.ability ? '<span class="tag-ability">Ability</span>' : `<span class="move-cost">${(a.cost || []).map(t => `<img src="${glyphURL(t)}" alt="${t}">`).join('')}</span>`}<span class="move-name">${esc(a.name)}</span>${a.damage ? `<span class="move-dmg">${esc(a.damage)}</span>` : ''}</div>${a.text ? `<p>${esc(a.text)}</p>` : ''}</div>`).join('') : ''}
-    ${isPoke ? `<div class="h3">Battle</div><div class="battle">
-      <div><span>Weakness</span><b>${wk.length ? `<img src="${glyphURL(wk[0].type)}" alt="${wk[0].type}">${esc(wk[0].value)}` : '—'}</b></div>
-      <div><span>Resistance</span><b>${rs.length ? `<img src="${glyphURL(rs[0].type)}" alt="${rs[0].type}">${esc(rs[0].value)}` : '—'}</b></div>
-      <div><span>Retreat</span><b>${+c.retreat ? Array.from({length:Math.min(+c.retreat, 5)}, () => `<img src="${glyphURL('Colorless')}" alt="Colorless">`).join('') : '—'}</b></div></div>` : ''}
-    ${c.flavor ? `<p class="flavor">${esc(c.flavor)}</p>` : ''}
-    ${c.source !== 'Demo' && c.name ? `<p class="official"><a target="_blank" rel="noopener" href="${officialSearchURL(c.name)}">View “${esc(c.name)}” on pokemon.com <span aria-hidden="true">↗</span></a></p>` : ''}`;
-}
-function collTab(c){
-  return `<form id="collForm" autocomplete="off">
-    <div class="row2"><div class="field"><label for="cf-cond">Condition</label><select id="cf-cond" data-cf="condition">${CONDITIONS.map(o => `<option ${o === c.condition ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
-    <div class="field"><label for="cf-grade">Grade</label><input id="cf-grade" data-cf="grade" value="${esc(c.grade)}" placeholder="e.g. PSA 9"></div></div>
-    <div class="row3"><div class="field"><label for="cf-qty">Quantity</label><input id="cf-qty" data-cf="qty" type="number" min="1" inputmode="numeric" value="${esc(c.qty || 1)}"></div>
-    <div class="field"><label for="cf-paid">Paid ($)</label><input id="cf-paid" data-cf="paid" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(c.paid)}"></div>
-    <div class="field"><label for="cf-val">Value ($)</label><input id="cf-val" data-cf="value" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(c.value)}"></div></div>
-    <div class="field"><label for="cf-loc">Storage location</label><input id="cf-loc" data-cf="location" value="${esc(c.location)}" placeholder="Binder 2, page 14"></div>
-    <div class="field"><label for="cf-notes">Notes</label><textarea id="cf-notes" data-cf="notes" placeholder="Where you got it, trades, memories…">${esc(c.notes)}</textarea></div>
-    <div class="saved" id="savedMark" role="status">Saved</div></form>`;
-}
 function renderDetail(){
   const c = cur(), el = $('#detailPanel');
-  if (!c){ el.innerHTML = `<div class="d-scroll"><div class="empty"><p>Select a card to see its details, or add a new one.</p><button class="btn primary" data-act="add">${ico('plus')}Add card</button></div></div>`; return; }
-  const f = FIN[c.finish] || FIN.none;
+  if (!c){ el.innerHTML = `<div class="d-scroll d-empty"><p>Add a card to start your collection.</p><button class="btn primary" data-act="add">${ico('plus')}Add card</button></div>`; return; }
+  const f = FIN[c.finish] || FIN.none, types = c.types || [];
+  const line = [...types.map(t => `<span class="d-type"><img src="${glyphURL(t)}" alt="">${t}</span>`), c.hp ? `HP ${esc(c.hp)}` : '', esc(c.rarity || '')].filter(Boolean).join('<span class="d-dot" aria-hidden="true">·</span>');
   el.innerHTML = `<div class="d-scroll">
-    <div class="eyebrow">${esc(c.set?.name || 'Unknown set')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
-    <div class="d-title"><h2>${esc(c.name || 'Untitled')}</h2><button class="icon-btn fav ${c.favorite ? 'on' : ''}" data-act="fav" aria-pressed="${!!c.favorite}" aria-label="Favorite">${ico('star')}</button></div>
-    <div class="badges">${(c.types || []).map(t => `<span class="badge"><img src="${glyphURL(t)}" alt="">${t}</span>`).join('')}${c.hp ? `<span class="badge mono">HP ${esc(c.hp)}</span>` : ''}${c.rarity ? `<span class="badge">${esc(c.rarity)}</span>` : ''}${f.id !== 'none' ? `<span class="badge holo">${f.label}</span>` : ''}</div>
-    <div class="kpis"><div class="kpi"><span>Value</span><strong class="mono" id="kpiVal">${money(c.value)}</strong></div><div class="kpi"><span>Qty</span><strong class="mono" id="kpiQty">${+c.qty || 1}</strong></div><div class="kpi"><span>Condition</span><strong id="kpiCond">${esc(c.grade || c.condition || '—')}</strong></div></div>
-    <div class="tabs" role="tablist"><button role="tab" data-dtab="card" aria-selected="${state.dtab === 'card'}">Card data</button><button role="tab" data-dtab="collection" aria-selected="${state.dtab === 'collection'}">My copy</button></div>
-    <div>${state.dtab === 'card' ? cardTab(c) : collTab(c)}</div></div>
-    <div class="d-actions"><button class="btn" data-act="edit">${ico('pen')}Edit</button><button class="btn" data-act="png" aria-label="Export card as PNG">${ico('download')}PNG</button><button class="btn" data-act="jpg" aria-label="Export card as JPG">${ico('download')}JPG</button><button class="btn danger" data-act="del" aria-label="Delete card">${ico('trash')}</button></div>`;
+    <div class="d-top"><div class="eyebrow">${esc(c.set?.name || 'Unknown set')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
+      <button class="icon-btn fav ${c.favorite ? 'on' : ''}" data-act="fav" aria-pressed="${!!c.favorite}" aria-label="Favorite">${ico('star')}</button></div>
+    <h2 class="d-name">${esc(c.name || 'Untitled')}</h2>
+    <p class="d-line">${line}</p>
+    ${f.id !== 'none' ? `<span class="badge holo d-foil">${f.label} foil</span>` : ''}
+    <dl class="d-stats">
+      <div><dt>Value</dt><dd class="mono">${money(c.value)}</dd></div>
+      <div><dt>Owned</dt><dd class="mono">×${+c.qty || 1}</dd></div>
+      <div><dt>Condition</dt><dd>${esc(c.grade || c.condition || '—')}</dd></div>
+    </dl></div>
+    <div class="d-actions"><button class="btn primary" data-act="details">${ico('info')}Details</button><button class="icon-btn" data-act="edit" aria-label="Edit card">${ico('pen')}</button><button class="icon-btn" data-act="export" aria-label="Export card image">${ico('download')}</button><button class="icon-btn d-del" data-act="del" aria-label="Delete card">${ico('trash')}</button></div>`;
+}
+function renderCardPage(){
+  const c = cur(), el = $('#cardPage'); if (!c){ el.innerHTML = ''; return; }
+  const list = filtered(), pos = list.findIndex(x => x.id === c.id), f = FIN[c.finish] || FIN.none, isPoke = (c.category || 'Pokemon') === 'Pokemon';
+  const line = [...(c.types || []).map(t => `<span class="d-type"><img src="${glyphURL(t)}" alt="">${t}</span>`), c.hp ? `HP ${esc(c.hp)}` : '', esc(c.rarity || '')].filter(Boolean).join('<span class="d-dot" aria-hidden="true">·</span>');
+  const moves = (c.attacks || []).filter(a => a.name || a.text);
+  const wk = (c.weaknesses || []).filter(w => w?.type), rs = (c.resistances || []).filter(w => w?.type);
+  const paid = parseFloat(c.paid), val = parseFloat(c.value), gain = !isNaN(paid) && !isNaN(val) && paid > 0 ? val - paid : null;
+  const dl = rows => rows.filter(([, v]) => v !== '' && v != null).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  el.innerHTML = `<div class="cp-bar">
+      <button class="btn" data-act="back">${ico('back')}Studio</button><div class="spacer"></div>
+      <button class="icon-btn" data-act="prev-card" aria-label="Previous card" ${list.length < 2 ? 'disabled' : ''}>${ico('left')}</button>
+      <span class="cp-pos" aria-live="polite">${pos + 1} / ${list.length}</span>
+      <button class="icon-btn" data-act="next-card" aria-label="Next card" ${list.length < 2 ? 'disabled' : ''}>${ico('right')}</button></div>
+    <div class="cp-scroll">
+      <div class="d-top"><div class="eyebrow">${esc(c.set?.name || 'Unknown set')}${c.number ? ' · ' + esc([c.number, c.set?.total].filter(Boolean).join('/')) : ''}</div>
+        <button class="icon-btn fav ${c.favorite ? 'on' : ''}" data-act="fav" aria-pressed="${!!c.favorite}" aria-label="Favorite">${ico('star')}</button></div>
+      <h2 class="cp-name" id="cpName">${esc(c.name || 'Untitled')}</h2>
+      <p class="d-line">${line}</p>
+      ${f.id !== 'none' ? `<span class="badge holo d-foil" style="margin-top:10px">${f.label} foil</span>` : ''}
+      <dl class="d-stats"><div><dt>Value</dt><dd class="mono">${money(c.value)}</dd>${gain != null ? `<div class="cp-gain mono ${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : '−'}${money(Math.abs(gain))} vs paid</div>` : ''}</div>
+        <div><dt>Owned</dt><dd class="mono">×${+c.qty || 1}</dd></div><div><dt>Condition</dt><dd>${esc(c.grade || c.condition || '—')}</dd></div></dl>
+      ${!isPoke && c.effect ? `<section class="cp-sec"><h3>Effect</h3><p class="cp-notes">${esc(c.effect)}</p></section>` : ''}
+      ${moves.length ? `<section class="cp-sec"><h3>Moves</h3>${moves.map(a => `<div class="cp-move">${a.ability ? '<span class="cp-ability">Ability</span>' : `<span class="cp-cost">${(a.cost || []).map(t => `<img src="${glyphURL(t)}" alt="${t}">`).join('')}</span>`}<b>${esc(a.name)}</b><span class="cp-dmg">${esc(a.damage || '')}</span>${a.text ? `<p>${esc(a.text)}</p>` : ''}</div>`).join('')}</section>` : ''}
+      ${isPoke ? `<section class="cp-sec"><h3>Battle</h3><div class="cp-battle">
+        <div><span>Weakness</span><b>${wk.length ? `<img src="${glyphURL(wk[0].type)}" alt="${wk[0].type}">${esc(wk[0].value)}` : '—'}</b></div>
+        <div><span>Resistance</span><b>${rs.length ? `<img src="${glyphURL(rs[0].type)}" alt="${rs[0].type}">${esc(rs[0].value)}` : '—'}</b></div>
+        <div><span>Retreat</span><b>${+c.retreat ? Array.from({length:Math.min(+c.retreat, 5)}, () => `<img src="${glyphURL('Colorless')}" alt="Colorless">`).join('') : '—'}</b></div></div></section>` : ''}
+      <section class="cp-sec"><h3>Card</h3><dl class="cp-dl">${dl([['Category', c.category === 'Pokemon' ? 'Pokémon' : esc(c.category)], ['Stage', esc(isPoke ? c.stage : c.trainerType)], ['Evolves from', esc(c.evolvesFrom)],
+        ['Set', esc(c.set?.name)], ['Number', esc([c.number, c.set?.total].filter(Boolean).join(' / '))], ['Rarity', esc(c.rarity)], ['Illustrator', esc(c.artist)], ['Regulation', esc(c.regulation)],
+        ['Finish', esc(f.label)], ['Source', esc(c.source)], ['Image', c.image && c.imageInfo ? `${c.imageInfo.type} · ${c.imageInfo.w}×${c.imageInfo.h} · ${c.imageInfo.kb} KB` : (c.image ? 'Saved photo' : 'Generated artwork')]])}</dl></section>
+      <section class="cp-sec"><h3>Your copy</h3><dl class="cp-dl">${dl([['Condition', esc(c.condition)], ['Grade', esc(c.grade)], ['Quantity', esc(c.qty || 1)], ['Paid', c.paid !== '' && c.paid != null ? money(c.paid) : ''], ['Value', c.value ? money(c.value) : ''], ['Location', esc(c.location)], ['Added', c.addedAt ? new Date(c.addedAt).toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'}) : '']])}</dl></section>
+      ${c.notes ? `<section class="cp-sec"><h3>Notes</h3><p class="cp-notes">${esc(c.notes)}</p></section>` : ''}
+      ${c.flavor ? `<section class="cp-sec"><h3>Flavor</h3><p class="cp-quote">${esc(c.flavor)}</p></section>` : ''}
+      ${c.source !== 'Demo' && c.name ? `<section class="cp-sec"><a class="cp-link" target="_blank" rel="noopener" href="${officialSearchURL(c.name)}">View “${esc(c.name)}” on pokemon.com ${ico('link')}</a></section>` : ''}
+      <div style="height:12px"></div></div>
+    <div class="cp-actions"><button class="btn" data-act="edit">${ico('pen')}Edit card</button><button class="icon-btn" data-act="export" aria-label="Export card image">${ico('download')}</button><button class="icon-btn d-del" data-act="del" aria-label="Delete card">${ico('trash')}</button></div>`;
 }
 function renderCaption(){
   const c = cur(); $('#capName').textContent = c ? c.name || 'Untitled' : '';
@@ -1693,7 +1753,7 @@ async function select(id, dir = 1){
   const c = state.cards.find(x => x.id === id); if (!c) return;
   state.sel = id; DB.setMeta('sel', id).catch(() => {});
   $$('#grid .thumb').forEach(t => t.setAttribute('aria-selected', String(t.dataset.id === id)));
-  renderDetail(); renderCaption();
+  renderDetail(); renderCaption(); if (document.body.dataset.view === 'detail'){ renderCardPage(); setRoute(true); }
   if (stage){ const img = await cardImage(c); if (state.sel !== id) return; stage.show(renderFront(c, img), renderMask(c), (FIN[c.finish] || FIN.none).code, dir); }
 }
 async function refreshStageCard(){ const c = cur(); if (!c || !stage) return; const img = await cardImage(c); stage.show(renderFront(c, img), renderMask(c), (FIN[c.finish] || FIN.none).code, 1); }
@@ -1865,6 +1925,7 @@ function renderEditor(){
         ${procInfo?.det ? `<div class="detect"><canvas id="detCanvas" aria-label="Your original photo with the detected card outline"></canvas><p>${procInfo.det.quad ? 'Detected outline on your original photo. The corners are mapped onto the 3D card’s face.' : 'Your original photo — no card outline was found.'}</p></div>` : ''}` : ''}
         <div class="side-row" style="margin:0 0 12px"><label class="btn" style="flex:1">${ico('image')}${draftImg ? 'Replace image' : 'Add image'}<input type="file" id="edFile" accept="image/*" hidden></label>
         ${draftImg ? `<button type="button" class="btn" id="edRemoveImg">Remove</button>` : ''}</div>
+        ${draftImg && draft.imageInfo ? `<p class="img-info mono" id="imgInfo">${draft.imageInfo.type} · ${draft.imageInfo.w}×${draft.imageInfo.h} · ${draft.imageInfo.kb} KB</p>` : ''}
         ${draftImg ? rng('zoom', 'Zoom', .5, 3, .01) + rng('x', 'Offset X', -.5, .5, .005) + rng('y', 'Offset Y', -.5, .5, .005) + rng('bright', 'Brightness', .5, 1.6, .01) + rng('contrast', 'Contrast', .5, 1.6, .01) + rng('sat', 'Saturation', 0, 2, .01) : '<p class="help" style="text-align:left;margin:0 0 8px">No image yet — the template generates artwork from the card’s type.</p>'}
       </div></details>
       <details open><summary>Identity</summary><div class="dbody">
@@ -1891,10 +1952,12 @@ function renderEditor(){
         <div class="field"><label for="ed-art">Illustrator</label><input id="ed-art" data-f="artist" value="${esc(d.artist)}"></div></div>
         <div class="field"><label for="ed-flv">Flavor text</label><textarea id="ed-flv" data-f="flavor">${esc(d.flavor)}</textarea></div>
       </div></details>
-      <details open><summary>Finish &amp; my copy</summary><div class="dbody">
+      <details open><summary>Finish &amp; your copy</summary><div class="dbody">
         <div class="field"><label for="ed-fin">Holographic finish</label><select id="ed-fin" data-f="finish">${FINISHES.map(f => `<option value="${f.id}" ${f.id === d.finish ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
         <div class="row2"><div class="field"><label for="ed-cond">Condition</label><select id="ed-cond" data-f="condition">${CONDITIONS.map(o => `<option ${o === d.condition ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div class="field"><label for="ed-grade">Grade</label><input id="ed-grade" data-f="grade" value="${esc(d.grade)}" placeholder="e.g. PSA 9"></div></div>
         <div class="row3"><div class="field"><label for="ed-qty">Quantity</label><input id="ed-qty" type="number" min="1" data-f="qty" data-num value="${esc(d.qty || 1)}"></div><div class="field"><label for="ed-paid">Paid ($)</label><input id="ed-paid" type="number" min="0" step="0.01" data-f="paid" value="${esc(d.paid)}"></div><div class="field"><label for="ed-val">Value ($)</label><input id="ed-val" type="number" min="0" step="0.01" data-f="value" value="${esc(d.value)}"></div></div>
+        <div class="field"><label for="ed-loc">Storage location</label><input id="ed-loc" data-f="location" value="${esc(d.location)}" placeholder="Binder 2, page 14"></div>
+        <div class="field"><label for="ed-notes">Notes</label><textarea id="ed-notes" data-f="notes" placeholder="Where you got it, trades, memories…">${esc(d.notes)}</textarea></div>
       </div></details>
     </form></div>`;
   modal.foot.hidden = false;
@@ -1966,7 +2029,7 @@ async function saveDraft(){
   delete d.proc; d.rev = (d.rev || 0) + 1; d.updatedAt = Date.now();
   const i = state.cards.findIndex(c => c.id === d.id); if (i >= 0) state.cards[i] = d; else state.cards.unshift(d);
   await saveCard(d); const wasNew = draftIsNew; closeModal(); refreshSide();
-  if (state.sel === d.id) { await refreshStageCard(); renderDetail(); renderCaption(); } else select(d.id, 1);
+  if (state.sel === d.id) { await refreshStageCard(); renderDetail(); renderCaption(); if (document.body.dataset.view === 'detail') renderCardPage(); } else select(d.id, 1);
   toast(wasNew ? `${d.name} added to your vault.` : 'Changes saved.');
 }
 
@@ -2004,12 +2067,17 @@ async function importFile(file){
     refreshSide(); if (!state.sel && state.cards[0]) select(state.cards[0].id); toast(`Imported ${n} cards.`); }
   catch (e) { toast('Import failed: ' + e.message, 'err'); }
 }
-async function exportImage(c, fmt = 'png'){
-  const cv = renderFront(c, await cardImage(c)); const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
-  if (fmt === 'jpg'){ g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }      // JPG has no transparency: white outside the rounded corners
-  rr(g, 0, 0, W, H, W*3/63); g.clip(); g.drawImage(cv, 0, 0);
-  out.toBlob(b => { const name = `${(c.name || 'card').replace(/[^\w-]+/g, '_')}.${fmt}`; offerDownload(b, name, 'Export ' + fmt.toUpperCase(), URL.createObjectURL(b)); },
-    fmt === 'jpg' ? 'image/jpeg' : 'image/png', .93);
+async function exportImage(c){
+  const cv = renderFront(c, await cardImage(c));
+  const make = fmt => new Promise(res => { const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
+    if (fmt === 'jpg'){ g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }       // JPG has no transparency: white outside the rounded corners
+    rr(g, 0, 0, W, H, W*3/63); g.clip(); g.drawImage(cv, 0, 0); out.toBlob(res, fmt === 'jpg' ? 'image/jpeg' : 'image/png', .93); });
+  const [png, jpg] = await Promise.all([make('png'), make('jpg')]); const base = (c.name || 'card').replace(/[^\w-]+/g, '_');
+  const pu = URL.createObjectURL(png), ju = URL.createObjectURL(jpg), kb = b => Math.round(b.size/1024) + ' KB';
+  openModal(); modal.title.textContent = 'Export ' + (c.name || 'card');
+  modal.body.innerHTML = `<div class="export-prev"><img src="${pu}" alt="${esc(c.name || 'Card')}"><p class="help" style="margin:0">1024 × 1430 px. If a download doesn’t start, right-click or long-press the image and choose “Save image”.</p></div>`;
+  modal.foot.hidden = false; modal.foot.innerHTML = `<button class="btn" id="dlClose">Close</button><div class="spacer"></div><a class="btn" id="dlJpg" href="${ju}" download="${base}.jpg">${ico('download')}JPG · ${kb(jpg)}</a><a class="btn primary" id="dlPng" href="${pu}" download="${base}.png">${ico('download')}PNG · ${kb(png)}</a>`;
+  $('#dlClose').onclick = closeModal;
 }
 
 /* =========================================================================
@@ -2066,18 +2134,16 @@ function wire(){
     switch (t.dataset.act){
       case 'add': openAdd(t.classList.contains('slot') || t.closest('.stage') ? 'upload' : 'scan'); break;
       case 'edit': if (c) cardImage(c).then(img => { openModal(); openEditor(c, img, false); }); break;
-      case 'png': if (c) exportImage(c, 'png'); break;
-      case 'jpg': if (c) exportImage(c, 'jpg'); break;
-      case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); } break;
+      case 'export': if (c) exportImage(c); break;
+      case 'details': setView('detail'); break;
+      case 'back': setView('studio'); break;
+      case 'prev-card': step(-1); break;
+      case 'next-card': step(1); break;
+      case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); if (document.body.dataset.view === 'detail') renderCardPage(); } break;
       case 'del': if (c) confirmDialog(`Delete “${c.name}” from your vault?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
-        const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); showEmptyStage(); } toast('Card deleted.'); }); break;
+        const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); } toast('Card deleted.'); }); break;
     } });
-  $('#detailPanel').addEventListener('click', e => { const b = e.target.closest('[data-dtab]'); if (b){ state.dtab = b.dataset.dtab; renderDetail(); } });
-  let saveT = 0;
-  $('#detailPanel').addEventListener('input', e => { const t = e.target; if (!t.dataset.cf) return; const c = cur(); if (!c) return;
-    c[t.dataset.cf] = t.dataset.cf === 'qty' ? Math.max(1, parseInt(t.value) || 1) : t.value;
-    $('#kpiVal').textContent = money(c.value); $('#kpiQty').textContent = +c.qty || 1; $('#kpiCond').textContent = c.grade || c.condition || '—';
-    clearTimeout(saveT); saveT = setTimeout(async () => { await saveCard(c); renderStats(); if (t.dataset.cf === 'qty') renderGrid(); const m = $('#savedMark'); if (m){ m.classList.add('on'); setTimeout(() => m.classList.remove('on'), 1200); } }, 350); });
+
 
   $('#addBtn').onclick = () => openAdd('scan');
   const menu = $('#menu'), mb = $('#menuBtn');
@@ -2090,7 +2156,7 @@ function wire(){
     if (b.dataset.m === 'back') $('#backFile').click();
     if (b.dataset.m === 'backreset'){ await DB.setMeta('back', null); await applySavedBack(); stage?.flip(); toast('Default card back restored.'); }
     if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Sample cards added.'); }
-    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your vault? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); toast('Vault cleared.'); } };
+    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your vault? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); showEmptyStage(); if (document.body.dataset.view === 'detail') setView('studio'); toast('Vault cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (document.body.dataset.view === 'studio') stage?.flip(); toast('Card back updated for every card.'); }
@@ -2100,6 +2166,7 @@ function wire(){
   modal.el.addEventListener('mousedown', e => { if (e.target === modal.el) closeModal(); });
   document.addEventListener('keydown', e => {
     if (!QV.el.hidden && modal.el.hidden){ if (e.key === 'Escape'){ closeQuick(); return; } if (e.key === 'ArrowRight'){ quickStep(1); return; } if (e.key === 'ArrowLeft'){ quickStep(-1); return; } if (e.key === 'Enter' && !e.target.closest('button')){ quickToFull(); return; } if (e.key === 'Tab'){ const f = $$('button', QV.el).filter(x => x.offsetParent); if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
+    if (e.key === 'Escape' && modal.el.hidden && document.body.dataset.view === 'detail' && $('#menu').hidden){ setView('studio'); return; }
     if (e.key === 'Escape'){ if (!modal.el.hidden){ if (modal.onEscape){ const f = modal.onEscape; modal.onEscape = null; f(); } else closeModal(); } else if (!menu.hidden) setMenu(false); else if (document.body.dataset.view === 'gallery') setView('studio'); return; }
     if (!modal.el.hidden){ if (e.key === 'Tab'){ const f = $$('button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex="0"],summary', modal.el.querySelector('.modal-card')).filter(x => x.offsetParent); if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
@@ -2108,20 +2175,38 @@ function wire(){
     if (document.body.dataset.view === 'gallery'){ const m = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,1], ArrowDown:[0,-1]}[e.key]; if (m && gallery){ e.preventDefault(); gallery.pan(...m); } return; }
     if (e.key === 'f' || e.key === 'F') stage?.flip();
     else if (e.key === ']' ) step(1); else if (e.key === '[') step(-1);
+    else if (document.body.dataset.view === 'detail' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) step(e.key === 'ArrowRight' ? 1 : -1);
     else if (e.key === 'ArrowRight' && !e.target.closest('.grid')) stage?.nudge(6); else if (e.key === 'ArrowLeft' && !e.target.closest('.grid')) stage?.nudge(-6);
   });
   $$('.mobile-tabs [data-mtab]').forEach(b => b.onclick = () => { document.body.dataset.tab = b.dataset.mtab; $$('.mobile-tabs [data-mtab]').forEach(x => x.setAttribute('aria-selected', String(x === b))); });
 
-  const updateInsets = () => { if (!stage) return; const sr = $('#stage').getBoundingClientRect();
-    if (isNarrow()) stage.setInsets({l:0, r:0, t:64, b:$('.dock-inner').offsetHeight + 12});
-    else { const s = $('#sidePanel').getBoundingClientRect(), d = $('#detailPanel').getBoundingClientRect(); stage.setInsets({l:s.right - sr.left + 8, r:sr.right - d.left + 8, t:110, b:$('.dock-inner').offsetHeight + 40}); } };
-  new ResizeObserver(updateInsets).observe(document.body); updateInsets();
+  const updateInsets = () => { if (!stage) return; const sr = $('#stage').getBoundingClientRect(), gap = 16, dockH = $('.dock-inner').offsetHeight;
+    if (isNarrow()) stage.setInsets({l:0, r:0, t:64, b:dockH + 12});
+    else if (document.body.dataset.view === 'detail'){ const pw = $('#cardPage').offsetWidth; stage.setInsets({l:gap, r:pw + gap*2, t:96, b:dockH + 36}); }
+    else { const s = $('#sidePanel'), d = $('#detailPanel'); stage.setInsets({l:s.offsetLeft + s.offsetWidth - sr.left + 8, r:sr.width - d.offsetLeft + 8, t:110, b:dockH + 40}); } };
+  new ResizeObserver(updateInsets).observe(document.body); updateInsets(); relayout = updateInsets;
   return updateInsets;
 }
 
-let gallery = null, viewBusy = false;
-async function setView(v){
-  if (viewBusy || document.body.dataset.view === v) return;
+let gallery = null, viewBusy = false, relayout = () => {};
+// Routes: #studio, #gallery, #card-<id>. The browser's Back button walks them.
+function routeHash(){ const v = document.body.dataset.view; return '#' + (v === 'detail' && state.sel ? 'card-' + state.sel : v); }
+function setRoute(replace){ const h = routeHash(); if (location.hash === h) return; try { if (replace) location.replace(h); else location.hash = h; } catch {} }
+async function route(){
+  const h = location.hash.slice(1);
+  if (h.startsWith('card-')){ const id = h.slice(5); if (state.cards.some(c => c.id === id)){ if (id !== state.sel) await select(id, 0); return setView('detail', true); } return setView('studio', true); }
+  if (h === 'gallery' || h === 'studio') return setView(h, true);
+}
+async function setView(v, fromRoute){
+  if (viewBusy || document.body.dataset.view === v){ if (v === 'detail') renderCardPage(); return; }
+  if (v === 'detail'){
+    if (!cur()){ toast('Select or add a card first.', 'warn'); return; }
+    if (document.body.dataset.view === 'gallery') await toStudio(null);
+    renderCardPage(); document.body.dataset.view = 'detail'; syncViewButtons(); relayout(); if (!fromRoute) setRoute();
+    setTimeout(() => $('#cardPage')?.focus({preventScroll:true}), 60); if (isNarrow()) window.scrollTo({top:0, behavior:reducedMotion ? 'auto' : 'smooth'});
+    return;
+  }
+  if (document.body.dataset.view === 'detail' && v === 'studio'){ document.body.dataset.view = 'studio'; syncViewButtons(); relayout(); if (!fromRoute) setRoute(); return; }
   const list = filtered(); const ge = $('#gallery');
   if (v === 'gallery'){
     if (state.cards.length && !list.length){ toast('No cards match your current filters.', 'warn'); return; }
@@ -2131,15 +2216,16 @@ async function setView(v){
     $('#galHint').textContent = `${list.length} card${list.length === 1 ? '' : 's'}${state.q || state.type !== 'all' || state.fav ? ' (filtered)' : ''} · drag to explore · click or pinch a card to open it`;
     const from = stage?.cardRect();
     if (gallery){ gallery.onQuick = openQuick; gallery.onAdd = () => openAdd('upload'); await gallery.open(wallCards(list), state.sel, c => toStudio(c), from, () => stage?.cardRect()); }
-    document.body.dataset.view = 'gallery'; syncViewButtons();
+    document.body.dataset.view = 'gallery'; syncViewButtons(); relayout(); if (!fromRoute) setRoute();
     setTimeout(() => { if (document.body.dataset.view === 'gallery') stage?.setPaused(true); viewBusy = false; }, 400);
   } else toStudio(null);
 }
+window.addEventListener('hashchange', () => { if (modal.el.hidden) route(); });
 async function toStudio(card){
   stage?.setPaused(false);
   if (!QV.el.hidden) await closeQuick(true);
   if (card && card.id !== state.sel) await select(card.id, 0);
-  document.body.dataset.view = 'studio'; syncViewButtons();
+  document.body.dataset.view = 'studio'; syncViewButtons(); relayout(); setRoute();
   setTimeout(() => { if (document.body.dataset.view === 'studio') gallery?.close(); viewBusy = false; }, 420);
 }
 function syncViewButtons(){ $$('.viewseg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === document.body.dataset.view))); }
@@ -2159,10 +2245,11 @@ async function fillQuick(card){
   $('#qvInfo').innerHTML = `<div class="eyebrow">${esc(card.set?.name || 'Unknown set')}${card.number ? ' · ' + esc([card.number, card.set?.total].filter(Boolean).join('/')) : ''}</div>
     <h2 id="qvName">${esc(card.name || 'Untitled')}</h2>
     <div class="badges">${(card.types || []).map(t => `<span class="badge"><img src="${glyphURL(t)}" alt="">${t}</span>`).join('')}${card.hp ? `<span class="badge mono">HP ${esc(card.hp)}</span>` : ''}${card.rarity ? `<span class="badge">${esc(card.rarity)}</span>` : ''}${f.id !== 'none' ? `<span class="badge holo">${f.label}</span>` : ''}</div>
-    <div class="kpis"><div class="kpi"><span>Value</span><strong class="mono">${money(card.value)}</strong></div><div class="kpi"><span>Qty</span><strong class="mono">${+card.qty || 1}</strong></div><div class="kpi"><span>Condition</span><strong>${esc(card.grade || card.condition || '—')}</strong></div></div>
-    <div class="qv-actions"><button class="btn primary" id="qvFull">${ico('sparkles')}Full view</button><button class="btn" id="qvEdit">${ico('pen')}Edit</button></div>
+    <dl class="d-stats"><div><dt>Value</dt><dd class="mono">${money(card.value)}</dd></div><div><dt>Owned</dt><dd class="mono">×${+card.qty || 1}</dd></div><div><dt>Condition</dt><dd>${esc(card.grade || card.condition || '—')}</dd></div></dl>
+    <div class="qv-actions"><button class="btn primary" id="qvFull">${ico('sparkles')}Full view</button><button class="btn" id="qvDetails">${ico('info')}Details</button><button class="icon-btn" id="qvEdit" aria-label="Edit card">${ico('pen')}</button></div>
     <div class="qv-nav"><button class="icon-btn" id="qvPrev" aria-label="Previous card">${ico('left')}</button><span>${pos} / ${reals.length}</span><button class="icon-btn" id="qvNext" aria-label="Next card">${ico('right')}</button></div>`;
   $('#qvFull').onclick = () => quickToFull(); $('#qvEdit').onclick = async () => { const c = QV.card; await closeQuick(true); state.sel !== c.id && await select(c.id, 0); openModal(); openEditor(c, await cardImage(c), false); };
+  $('#qvDetails').onclick = async () => { const c = QV.card; await closeQuick(true); if (c.id !== state.sel) await select(c.id, 0); await toStudio(null); setView('detail'); };
   $('#qvPrev').onclick = () => quickStep(-1); $('#qvNext').onclick = () => quickStep(1);
 }
 function flipFrom(rect, reverse = false){
@@ -2236,6 +2323,7 @@ async function init(){
   const last = await DB.getMeta('sel').catch(() => null);
   const first = state.cards.find(c => c.id === last) || filtered()[0];
   if (first) await select(first.id); else { renderDetail(); renderCaption(); showEmptyStage(); }
+  if (location.hash) await route();
   $('#loader').classList.add('done');
   setTimeout(() => $('#hint')?.classList.add('gone'), 7000);
   window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, procInfo}; }};
