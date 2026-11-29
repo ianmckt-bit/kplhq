@@ -213,14 +213,20 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .viewseg{margin-left:8px}
 .viewseg button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .viewseg .i{width:16px;height:16px}
-.gallery{position:fixed;inset:0;z-index:12;background:#040405;display:none;cursor:grab;touch-action:none}
+.gallery{position:fixed;inset:0;z-index:12;background:#040405;cursor:grab;touch-action:none;opacity:0;visibility:hidden;transition:opacity .38s ease,visibility 0s linear .38s}
 .gallery.dragging{cursor:grabbing}
-.gallery canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity .5s}
-.gallery.ready canvas{opacity:1}
+.gallery canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 .gal-hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font:500 11px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);background:rgba(4,4,5,.78);border:1px solid var(--line);padding:10px 16px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 .gal-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:24px}
-body[data-view="gallery"] .gallery{display:block}
-body[data-view="gallery"] .panel,body[data-view="gallery"] .dock,body[data-view="gallery"] .caption,body[data-view="gallery"] .navbtn,body[data-view="gallery"] .hint,body[data-view="gallery"] .mobile-tabs{visibility:hidden}
+body[data-view="gallery"] .gallery{opacity:1;visibility:visible;transition:opacity .38s ease,visibility 0s}
+.panel,.dock,.caption,.navbtn,.mobile-tabs,.topbar{transition:opacity .38s ease,visibility 0s}
+body[data-view="gallery"] .panel,body[data-view="gallery"] .dock,body[data-view="gallery"] .caption,body[data-view="gallery"] .navbtn,body[data-view="gallery"] .hint,body[data-view="gallery"] .mobile-tabs{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+/* Focus: while the card is being spun or examined up close, the interface steps back */
+body.focus[data-view="studio"] .panel,body.focus[data-view="studio"] .caption,body.focus[data-view="studio"] .navbtn,body.focus[data-view="studio"] .topbar{opacity:.18}
+body.focus[data-view="studio"] .dock{opacity:.45}
+body.focus .panel:hover,body.focus .topbar:hover,body.focus .dock:hover,body.focus .panel:focus-within,body.focus .dock:focus-within{opacity:1}
+.stage-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 50% 46%,transparent 40%,rgba(0,0,0,.55) 100%);z-index:1;transition:opacity .5s}
+body.focus[data-view="studio"] .stage-veil{opacity:1!important}
 body[data-view="gallery"]{overflow:hidden}
 @media (max-width:899px){.viewseg .lbl{display:none}.viewseg button{padding:0 10px}.brand-name{font-size:15px;letter-spacing:.1em}}
 
@@ -232,7 +238,7 @@ body[data-view="gallery"]{overflow:hidden}
 .menu .danger{color:var(--danger)}
 
 /* ---------- Modal ---------- */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .2s}
+.modal{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .2s}
 .modal[hidden]{display:none}
 .modal-card{width:min(980px,100%);max-height:min(860px,calc(100svh - 32px));display:flex;flex-direction:column;background:#0e0e13;border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:0 40px 100px rgba(0,0,0,.7);animation:pop .3s var(--ease-out);overflow:hidden}
 .modal-head{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 20px;border-bottom:1px solid var(--line)}
@@ -300,6 +306,21 @@ body[data-view="gallery"]{overflow:hidden}
 .autofill{border:1px solid rgba(255,201,74,.3);background:rgba(255,201,74,.05);border-radius:14px;padding:14px;margin-bottom:12px}
 .autofill .s-results{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:360px;overflow-y:auto}
 
+/* ---------- Auto crop / enhance ---------- */
+.proc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.proc .chip{min-height:40px}
+.proc-status{font-size:13px;color:var(--muted);margin:0 0 12px;min-height:20px}
+.proc-status.ok{color:var(--ok)}
+.proc-status.warn{color:var(--accent)}
+.detect{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.detect canvas{width:132px;height:auto;border-radius:8px;background:#000;border:1px solid var(--line-2)}
+.detect p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.ed-canvas-wrap .cmp{position:absolute;left:10px;top:10px;font:600 11px var(--font-mono);letter-spacing:.08em;background:rgba(0,0,0,.7);padding:4px 8px;border-radius:6px;opacity:0;transition:opacity .15s}
+.ed-canvas-wrap.comparing .cmp{opacity:1}
+.ed-canvas-wrap{position:relative}
+.export-prev{display:grid;place-items:center;gap:14px;text-align:center}
+.export-prev img{max-height:56svh;width:auto;border-radius:4.6%/3.3%;box-shadow:0 24px 50px rgba(0,0,0,.6)}
+
 /* ---------- Toasts ---------- */
 .toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:var(--z-toast);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{background:#1a1a21;border:1px solid var(--line-2);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:pop .3s var(--ease-out);max-width:min(480px,90vw)}
@@ -357,10 +378,11 @@ body[data-view="gallery"]{overflow:hidden}
 <div class="app" id="app">
   <section class="stage" id="stage" aria-label="3D card viewer. Drag or swipe to spin the card, double-tap to flip.">
     <div class="loader" id="loader"><span></span></div>
+    <div class="stage-veil" aria-hidden="true" style="opacity:0"></div>
     <div class="caption" aria-hidden="true"><div class="n" id="capName"></div><div class="s" id="capSub"></div></div>
     <button class="navbtn prev" id="prevBtn" aria-label="Previous card"></button>
     <button class="navbtn next" id="nextBtn" aria-label="Next card"></button>
-    <div class="hint" id="hint">Drag to spin · double-tap to flip · scroll to zoom</div>
+    <div class="hint" id="hint">Drag to spin · double-tap to flip · scroll out for the grid</div>
     <div class="dock">
       <div class="dock-inner">
         <div class="finish-row" id="finishRow" role="radiogroup" aria-label="Holographic finish"></div>
@@ -855,6 +877,113 @@ async function thumbURL(card){
 }
 
 /* =========================================================================
+   Auto crop (find the card in a photo, straighten its perspective) and enhance
+   ========================================================================= */
+function toCanvas(img, max){ const s = Math.min(1, max/Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width*s)); c.height = Math.max(1, Math.round(img.height*s)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return {c, s}; }
+// Returns {quad:[tl,tr,br,bl] in source pixels, score} or {quad:null, reason}
+function detectCard(img){
+  const {c, s} = toCanvas(img, 360), w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, N = w*h;
+  const gray = new Float32Array(N); for (let i = 0; i < N; i++) gray[i] = d[i*4]*.299 + d[i*4 + 1]*.587 + d[i*4 + 2]*.114;
+  // background colour = median of a thin frame around the photo
+  const band = Math.max(2, Math.round(Math.min(w, h)*.025)), R = [], G = [], B = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < band || y < band || x >= w - band || y >= h - band){ const i = (y*w + x)*4; R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
+  const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; }; const br = med(R), bg = med(G), bb = med(B);
+  // gradient magnitude (Sobel) for the edge check
+  const grad = new Float32Array(N); let gsum = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++){ const i = y*w + x;
+    const gx = gray[i - w + 1] + 2*gray[i + 1] + gray[i + w + 1] - gray[i - w - 1] - 2*gray[i - 1] - gray[i + w - 1];
+    const gy = gray[i + w - 1] + 2*gray[i + w] + gray[i + w + 1] - gray[i - w - 1] - 2*gray[i - w] - gray[i - w + 1];
+    grad[i] = Math.hypot(gx, gy); gsum += grad[i]; }
+  const gmean = gsum/N || 1;
+  // background = everything connected to the photo's border that looks like the border (handles textured tables)
+  const diff = new Float32Array(N); for (let i = 0; i < N; i++) diff[i] = (Math.abs(d[i*4] - br) + Math.abs(d[i*4 + 1] - bg) + Math.abs(d[i*4 + 2] - bb))/3;
+  const bdiff = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < band || y < band || x >= w - band || y >= h - band) bdiff.push(diff[y*w + x]);
+  bdiff.sort((p, q) => p - q); const th = Math.max(14, bdiff[Math.floor(bdiff.length*.97)]*1.25 + 6);
+  const isBg = new Uint8Array(N), stack = new Int32Array(N); let sp = 0;
+  const seed = i => { if (!isBg[i] && diff[i] < th){ isBg[i] = 1; stack[sp++] = i; } };
+  for (let x = 0; x < w; x++){ seed(x); seed((h - 1)*w + x); } for (let y = 0; y < h; y++){ seed(y*w); seed(y*w + w - 1); }
+  while (sp){ const i = stack[--sp], x = i % w, y = (i - x)/w; if (x > 0) seed(i - 1); if (x < w - 1) seed(i + 1); if (y > 0) seed(i - w); if (y < h - 1) seed(i + w); }
+  // foreground = not background; open (erode then dilate) to drop specks and thin bridges
+  const fg0 = new Uint8Array(N); for (let i = 0; i < N; i++) fg0[i] = isBg[i] ? 0 : 1;
+  const morph = (src, dil) => { const out = new Uint8Array(N); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ let v = dil ? 0 : 1;
+    outer: for (let k = -2; k <= 2; k++) for (let j = -2; j <= 2; j++){ const yy = y + k, xx = x + j; const m = yy < 0 || xx < 0 || yy >= h || xx >= w ? 0 : src[yy*w + xx]; if (dil ? m : !m){ v = dil ? 1 : 0; break outer; } }
+    out[y*w + x] = v; } return out; };
+  const mask = morph(morph(fg0, false), true);
+  // largest connected component
+  const lab = new Int32Array(N); let bestN = 0, bestL = 0, L = 0;
+  for (let i0 = 0; i0 < N; i0++){ if (!mask[i0] || lab[i0]) continue; L++; let n = 0; sp = 0; stack[sp++] = i0; lab[i0] = L;
+    while (sp){ const i = stack[--sp]; n++; const x = i % w, y = (i - x)/w;
+      if (x > 0 && mask[i - 1] && !lab[i - 1]){ lab[i - 1] = L; stack[sp++] = i - 1; } if (x < w - 1 && mask[i + 1] && !lab[i + 1]){ lab[i + 1] = L; stack[sp++] = i + 1; }
+      if (y > 0 && mask[i - w] && !lab[i - w]){ lab[i - w] = L; stack[sp++] = i - w; } if (y < h - 1 && mask[i + w] && !lab[i + w]){ lab[i + w] = L; stack[sp++] = i + w; } }
+    if (n > bestN){ bestN = n; bestL = L; } }
+  const cardShaped = Math.abs(w/h - 63/88) < .07;
+  if (bestN < N*.06) return cardShaped ? {quad:null, full:true, reason:'The card already fills the photo.'} : {quad:null, reason:'No card-sized object stands out from the background.'};
+  // extreme points give the four corners (works for tilts up to ~30°)
+  let tl = [0, 0, Infinity], tr = [0, 0, -Infinity], brc = [0, 0, -Infinity], bl = [0, 0, Infinity];
+  for (let i = 0; i < N; i++){ if (lab[i] !== bestL) continue; const x = i % w, y = (i - x)/w, a = x + y, b = x - y;
+    if (a < tl[2]) tl = [x, y, a]; if (a > brc[2]) brc = [x, y, a]; if (b > tr[2]) tr = [x, y, b]; if (b < bl[2]) bl = [x, y, b]; }
+  let q = [tl, tr, brc, bl].map(p => [p[0], p[1]]);
+  const dist = (p, r) => Math.hypot(p[0] - r[0], p[1] - r[1]);
+  const area = Math.abs((q[0][0]*q[1][1] - q[1][0]*q[0][1]) + (q[1][0]*q[2][1] - q[2][0]*q[1][1]) + (q[2][0]*q[3][1] - q[3][0]*q[2][1]) + (q[3][0]*q[0][1] - q[0][0]*q[3][1]))/2;
+  if (area > N*.96) return {quad:null, reason:'The card already fills the photo.', full:true};
+  let qw = (dist(q[0], q[1]) + dist(q[3], q[2]))/2, qh = (dist(q[0], q[3]) + dist(q[1], q[2]))/2;
+  if (qw > qh*1.08){ q = [q[3], q[0], q[1], q[2]]; [qw, qh] = [qh, qw]; }          // card lying sideways: turn it upright
+  const ratio = qw/qh; if (ratio < .55 || ratio > .9) return {quad:null, reason:`The outline found isn’t card-shaped (${ratio.toFixed(2)}).`};
+  // every edge must sit on a real boundary in the photo
+  let strong = 0; for (let e = 0; e < 4; e++){ const a = q[e], b = q[(e + 1) % 4]; let gs = 0, n = 0;
+    for (let t = .1; t <= .9; t += .02){ const x = Math.round(a[0] + (b[0] - a[0])*t), y = Math.round(a[1] + (b[1] - a[1])*t); let m = 0;
+      for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++){ const xx = x + ox, yy = y + oy; if (xx > 0 && yy > 0 && xx < w - 1 && yy < h - 1) m = Math.max(m, grad[yy*w + xx]); }
+      gs += m; n++; }
+    if (gs/n > gmean*1.8) strong++; }
+  if (strong < 3) return {quad:null, reason:'The card’s edges are too faint against the background.'};
+  // pull corners in very slightly so no background shows, and scale to the source image
+  const cx = q.reduce((a, p) => a + p[0], 0)/4, cy = q.reduce((a, p) => a + p[1], 0)/4;
+  const quad = q.map(p => [(p[0] + (cx - p[0])*.006 + .5)/s, (p[1] + (cy - p[1])*.006 + .5)/s]);
+  return {quad, score:strong, small:c, smallQuad:q};
+}
+// solve the homography mapping output rect corners -> source quad
+function homography(src, dst){
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++){ const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u*x, -u*y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v*x, -v*y]); b.push(v); }
+  for (let c = 0; c < 8; c++){ let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++){ if (r === c) continue; const f = A[r][c]/A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f*A[c][k]; b[r] -= f*b[c]; } }
+  return b.map((v, i) => v/A[i][i]);
+}
+function warpCard(img, quad){
+  const {c: sc} = toCanvas(img, 2400), sx = sc.width/img.width; const sd = sc.getContext('2d').getImageData(0, 0, sc.width, sc.height), S = sd.data, sw = sc.width, sh = sc.height;
+  const hm = homography([[0, 0], [W, 0], [W, H], [0, H]], quad.map(p => [p[0]*sx, p[1]*sx]));
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d'); const od = og.createImageData(W, H), O = od.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const z = hm[6]*x + hm[7]*y + 1, u = (hm[0]*x + hm[1]*y + hm[2])/z, v = (hm[3]*x + hm[4]*y + hm[5])/z;
+    const x0 = Math.max(0, Math.min(sw - 2, u | 0)), y0 = Math.max(0, Math.min(sh - 2, v | 0)), fx = Math.min(1, Math.max(0, u - x0)), fy = Math.min(1, Math.max(0, v - y0));
+    const i00 = (y0*sw + x0)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4, o = (y*W + x)*4;
+    for (let k = 0; k < 3; k++) O[o + k] = (S[i00 + k]*(1 - fx) + S[i10 + k]*fx)*(1 - fy) + (S[i01 + k]*(1 - fx) + S[i11 + k]*fx)*fy;
+    O[o + 3] = 255; }
+  og.putImageData(od, 0, 0); return out;
+}
+// auto levels + gentle white balance + vibrance + unsharp mask
+function enhanceCanvas(src){
+  const w = src.width, h = src.height, out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'); g.drawImage(src, 0, 0);
+  const id = g.getImageData(0, 0, w, h), D = id.data, N = w*h; const hist = new Uint32Array(256); let ar = 0, ag = 0, ab = 0, n = 0;
+  for (let i = 0; i < N; i++){ const r = D[i*4], gg = D[i*4 + 1], b = D[i*4 + 2], l = (r*.299 + gg*.587 + b*.114) | 0; hist[l]++; if (l > 40 && l < 220){ ar += r; ag += gg; ab += b; n++; } }
+  const pct = q => { let acc = 0; for (let t = 0; t < 256; t++){ acc += hist[t]; if (acc >= N*q) return t; } return 255; };
+  const lo = pct(.006), hi = Math.max(lo + 40, pct(.994)); n = n || 1; ar /= n; ag /= n; ab /= n; const gm = (ar + ag + ab)/3;
+  const gain = [ar, ag, ab].map(v => clamp(1 + (gm/(v || 1) - 1)*.5, .85, 1.18));
+  const sc = 255/(hi - lo); const tmp = new Float32Array(N*3);
+  for (let i = 0; i < N; i++){ let r = (D[i*4]*gain[0] - lo)*sc, gg = (D[i*4 + 1]*gain[1] - lo)*sc, b = (D[i*4 + 2]*gain[2] - lo)*sc;
+    const l = r*.299 + gg*.587 + b*.114, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx > 0 ? (mx - mn)/mx : 0, k = .14*(1 - sat);
+    tmp[i*3] = l + (r - l)*(1 + k); tmp[i*3 + 1] = l + (gg - l)*(1 + k); tmp[i*3 + 2] = l + (b - l)*(1 + k); }
+  // unsharp mask: separable 3-tap box blur
+  const bl = new Float32Array(N*3), t2 = new Float32Array(N*3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const i = (y*w + x)*3, a = (y*w + Math.max(0, x - 1))*3, c = (y*w + Math.min(w - 1, x + 1))*3; for (let k = 0; k < 3; k++) t2[i + k] = (tmp[a + k] + tmp[i + k] + tmp[c + k])/3; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const i = (y*w + x)*3, a = (Math.max(0, y - 1)*w + x)*3, c = (Math.min(h - 1, y + 1)*w + x)*3; for (let k = 0; k < 3; k++) bl[i + k] = (t2[a + k] + t2[i + k] + t2[c + k])/3; }
+  for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) D[i*4 + k] = clamp(tmp[i*3 + k] + (tmp[i*3 + k] - bl[i*3 + k])*.55, 0, 255);
+  g.putImageData(id, 0, 0); return out;
+}
+function rotateImage(img){ const c = document.createElement('canvas'); c.width = img.height; c.height = img.width; const g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI/2); g.drawImage(img, 0, 0); return c; }
+const canvasBlob = (c, type = 'image/jpeg') => new Promise(r => c.toBlob(r, type, .93));
+
+/* =========================================================================
    Online card databases
    ========================================================================= */
 function finishFromRarity(r = ''){
@@ -1032,7 +1161,7 @@ function createStage(host, backCanvas){
   renderer.domElement.className = 'gl'; renderer.domElement.setAttribute('aria-hidden', 'true');
   host.prepend(renderer.domElement);
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x040405);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020203);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -1070,7 +1199,7 @@ function createStage(host, backCanvas){
   // Studio backdrop + floor + light cone + dust
   const BG_FS = `varying vec2 vUv; uniform float time;
     void main(){ vec2 p = (vUv - vec2(.5,.47)) * vec2(1.75, 1.0); float d = length(p);
-      vec3 col = vec3(.006,.006,.008) + vec3(.075,.074,.09) * exp(-d*d*9.0);
+      vec3 col = vec3(.003,.003,.004) + vec3(.038,.037,.046) * exp(-d*d*10.0);
       col += (fract(sin(dot(gl_FragCoord.xy + time, vec2(12.9898,78.233))) * 43758.5453) - .5) * .008;
       gl_FragColor = vec4(col,1.);
       #include <tonemapping_fragment>
@@ -1081,7 +1210,7 @@ function createStage(host, backCanvas){
   backdrop.position.set(0, 2, -10); scene.add(backdrop);
   const FLOOR_FS = `varying vec2 vUv; uniform float time;
     void main(){ vec2 p = (vUv - .5) * 40.; float d = length(p - vec2(0., .2));
-      vec3 col = vec3(.006,.006,.008) + vec3(.17,.155,.14) * exp(-d*d*.11) + vec3(.03,.03,.035) * exp(-d*d*.012);
+      vec3 col = vec3(.003,.003,.004) + vec3(.11,.1,.09) * exp(-d*d*.13) + vec3(.012,.012,.014) * exp(-d*d*.012);
       col += (fract(sin(dot(gl_FragCoord.xy - time, vec2(12.9898,78.233))) * 43758.5453) - .5) * .008;
       gl_FragColor = vec4(col,1.);
       #include <tonemapping_fragment>
@@ -1097,7 +1226,7 @@ function createStage(host, backCanvas){
   const cone = new THREE.Mesh(new THREE.ConeGeometry(3.4, coneH, 64, 1, true), new THREE.ShaderMaterial({
     uniforms:{}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
     vertexShader:`varying vec3 vN; varying vec3 vW; varying float vH; void main(){ vH = (position.y + ${(coneH/2).toFixed(2)}) / ${coneH.toFixed(2)}; vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader:`varying vec3 vN; varying vec3 vW; varying float vH; void main(){ vec3 V = normalize(cameraPosition - vW); float f = pow(abs(dot(normalize(vN), V)), 2.0); float a = f * .05 * smoothstep(0., .3, vH) * (1. - vH * .35); gl_FragColor = vec4(vec3(1., .93, .82) * a, 1.); }`
+    fragmentShader:`varying vec3 vN; varying vec3 vW; varying float vH; void main(){ vec3 V = normalize(cameraPosition - vW); float f = pow(abs(dot(normalize(vN), V)), 2.0); float a = f * .035 * smoothstep(0., .3, vH) * (1. - vH * .35); gl_FragColor = vec4(vec3(1., .93, .82) * a, 1.); }`
   }));
   cone.position.y = FLOOR_Y + coneH/2; scene.add(cone);
   const DUST = reducedMotion ? 0 : 240; const dpos = new Float32Array(DUST*3), dseed = new Float32Array(DUST);
@@ -1127,7 +1256,7 @@ function createStage(host, backCanvas){
   });
   el.addEventListener('pointermove', e => {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
-    if (pointers.size === 2){ const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) S.zoom = clamp(zoom0*d/pinch0, .65, 1.9); return; }
+    if (pointers.size === 2){ const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0){ const z = zoom0*d/pinch0; if (z < .55){ pinch0 = 0; api.onZoomOutLimit?.(); } S.zoom = clamp(z, .65, 1.9); } return; }
     const r = el.getBoundingClientRect();
     if (!S.dragging){ if (e.pointerType === 'mouse'){ S.hoverT.x = clamp(((e.clientX - r.left)/r.width - .5)*2, -1, 1); S.hoverT.y = clamp(((e.clientY - r.top)/r.height - .5)*2, -1, 1); } return; }
     const now = performance.now(), dt = Math.max(1, now - lastPointer.t)/1000;
@@ -1147,7 +1276,9 @@ function createStage(host, backCanvas){
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('pointerleave', () => { S.hoverT.x = 0; S.hoverT.y = 0; });
-  el.addEventListener('wheel', e => { e.preventDefault(); S.zoom = clamp(S.zoom*Math.exp(-e.deltaY*.0012), .65, 1.9); onInteract(); }, {passive:false});
+  let outAccum = 0, outT = 0;
+  const pushOut = amount => { const now = performance.now(); if (now - outT > 900) outAccum = 0; outT = now; outAccum += amount; if (outAccum > 260){ outAccum = 0; api.onZoomOutLimit?.(); } };
+  el.addEventListener('wheel', e => { e.preventDefault(); const z = S.zoom*Math.exp(-e.deltaY*.0012); if (z < .65 && e.deltaY > 0) pushOut(e.deltaY); S.zoom = clamp(z, .65, 1.9); onInteract(); }, {passive:false});
 
   function flip(){ S.snapping = true; S.snapTarget = Math.round(S.rotY/Math.PI)*Math.PI + Math.PI; S.velY = 0; onInteract(); }
   function setAuto(v){ S.auto = v; const b = $('#autoBtn'); b && b.setAttribute('aria-pressed', String(v)); if (!v) S.snapping = false; }
@@ -1161,7 +1292,7 @@ function createStage(host, backCanvas){
     frontMat.uniforms.map.value = ft; frontMat.uniforms.maskMap.value = mt; frontMat.uniforms.finish.value = fin;
   }
   function show(front, mask, fin, dir = 1){
-    if (!S.hasCard || reducedMotion){ apply(front, mask, fin); S.hasCard = true; return; }
+    if (!S.hasCard || reducedMotion || dir === 0){ apply(front, mask, fin); S.hasCard = true; if (dir === 0){ S.swap = null; swapper.position.set(0, 0, 0); swapper.rotation.set(0, 0, 0); swapper.scale.setScalar(1); S.rotY = Math.round(S.rotY/(Math.PI*2))*Math.PI*2; S.velY = 0; S.snapping = true; } return; }
     S.swap = {t:0, phase:'out', dir, run:() => { apply(front, mask, fin); S.rotY = 0; S.velY = 0; S.rotX = 0; S.snapping = true; S.snapTarget = null; }};
   }
   function setFinish(code){ frontMat.uniforms.finish.value = code; if (!reducedMotion) S.wiggle = 1; }
@@ -1218,11 +1349,17 @@ function createStage(host, backCanvas){
     shadow.material.opacity = clamp(.95 - lift*.12, .3, .9);
     // camera
     const d = (S.baseDist || 10)/S.zoom; camera.position.set(0, CARD_Y + .25 + d*.03, d); camera.lookAt(0, CARD_Y, 0);
+    // focus state: the interface dims while the card is handled or examined up close
+    const focus = S.dragging || Math.abs(S.velY) > 1.2 || S.zoom > 1.12 || S.auto;
+    if (focus !== S.focus){ S.focus = focus; clearTimeout(S.focusT); if (focus) document.body.classList.add('focus'); else S.focusT = setTimeout(() => document.body.classList.remove('focus'), 700); }
     composer.render();
   });
   layout();
-  return { show, setFinish, setLight, flip, setAuto, nudge, reset, layout, get auto(){ return S.auto; },
+  const api = { show, setFinish, setLight, flip, setAuto, nudge, reset, layout, get auto(){ return S.auto; },
+    cardRect(){ const r = host.getBoundingClientRect(); const pr = (y) => { const v = new THREE.Vector3(0, y, 0).applyMatrix4(root.matrixWorld).project(camera); return {x:r.left + (v.x + 1)/2*r.width, y:r.top + (1 - v.y)/2*r.height}; };
+      root.updateMatrixWorld(); const t = pr(CH/2), b = pr(-CH/2); return {x:(t.x + b.x)/2, y:(t.y + b.y)/2, h:Math.abs(b.y - t.y)}; },
     setFoil(v){ U.holoAmt.value = v; }, setBack(canvas){ const old = backMat.uniforms.map.value; backMat.uniforms.map.value = texFrom(canvas); old?.dispose?.(); }, setPaused(v){ paused = v; if (!v) layout(); }, setInsets(i){ S.insets = i; layout(); }, canvas: el };
+  return api;
 }
 
 /* =========================================================================
@@ -1287,33 +1424,67 @@ function createGallery(host){
   const CHR = 1.25, IMG0 = [.19, .2], IMGS = [.62, .693];
   const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); U.uRes.value.set(w, h); };
   new ResizeObserver(size).observe(host);
-  const cellAt = (px, py) => {
+  // screen point -> {i, ix, iy}; strict requires the point to be on the card image
+  const cellAt = (px, py, strict = true) => {
     const w = host.clientWidth, h = host.clientHeight; const sx = px/w*2 - 1, sy = -(py/h*2 - 1); const r = Math.hypot(sx, sy), k = 1 - .08*r*r;
     const wx = sx*k*(w/h)*G.zoom + G.off.x, wy = sy*k*G.zoom + G.off.y; const cw = U.uCell.value, ch = cw*CHR;
     const ix = Math.floor(wx/cw), iy = Math.floor(wy/ch), ux = wx/cw - ix, uy = wy/ch - iy;
-    if (ux < IMG0[0] || ux > IMG0[0] + IMGS[0] || uy < IMG0[1] || uy > IMG0[1] + IMGS[1]) return -1;
-    const n = G.cards.length; return ((ix + iy*5) % n + n) % n;
+    if (strict && (ux < IMG0[0] || ux > IMG0[0] + IMGS[0] || uy < IMG0[1] || uy > IMG0[1] + IMGS[1])) return null;
+    const n = G.cards.length; return {i:((ix + iy*5) % n + n) % n, ix, iy};
   };
+  const tileCenter = (ix, iy) => ({x:(ix + .5)*U.uCell.value, y:(iy + IMG0[1] + IMGS[1]/2)*U.uCell.value*CHR});
+  // the gallery zoom/offset at which tile (ix,iy) covers the given screen rect {x,y,h}
+  const matchRect = (ix, iy, rect) => {
+    const w = host.clientWidth, h = host.clientHeight, tileH = IMGS[1]*U.uCell.value*CHR;
+    const z = clamp(tileH*h/(2*rect.h), .12, 3); const c = tileCenter(ix, iy);
+    const sx = rect.x/w*2 - 1, sy = -(rect.y/h*2 - 1), r = Math.hypot(sx, sy), k = 1 - .08*r*r;
+    return {z, off:{x:c.x - sx*k*(w/h)*z, y:c.y - sy*k*z}};
+  };
+  let leaving = false;
+  function pick(hit){
+    if (!hit || leaving || !G.onPick) return; leaving = true; U.uSel.value = hit.i;
+    const card = G.cards[hit.i]; const rect = G.studioRect?.() || {x:host.clientWidth/2, y:host.clientHeight/2, h:host.clientHeight*.6};
+    const m = matchRect(hit.ix, hit.iy, rect); G.tOff = m.off; G.tZoom = m.z; G.lock = true;
+    setTimeout(() => { leaving = false; G.onPick(card); }, reducedMotion ? 0 : 430);
+  }
   const el = host;
   el.addEventListener('pointerdown', e => { if (!G.running) return; e.preventDefault(); el.setPointerCapture(e.pointerId); G.drag = true; G.prev = {x:e.clientX, y:e.clientY}; G.down = {x:e.clientX, y:e.clientY}; el.classList.add('dragging'); });
   el.addEventListener('pointermove', e => {
     const r = el.getBoundingClientRect(); if (e.pointerType === 'mouse') U.uMouse.value.set(e.clientX - r.left, e.clientY - r.top);
     if (!G.drag) return; const dx = e.clientX - G.prev.x, dy = e.clientY - G.prev.y;
+    if (G.lock) return;
     if ((Math.abs(dx) > 2 || Math.abs(dy) > 2) && G.tZoom === G.base && !reducedMotion) G.tZoom = G.base*1.25;
     const k = 2*G.zoom/r.height; G.tOff.x -= dx*k; G.tOff.y += dy*k; G.prev = {x:e.clientX, y:e.clientY};
   });
-  const up = e => { if (!G.drag) return; G.drag = false; G.tZoom = G.base; el.classList.remove('dragging');
-    if (Math.hypot(e.clientX - G.down.x, e.clientY - G.down.y) < 6){ const r = el.getBoundingClientRect(); const i = cellAt(e.clientX - r.left, e.clientY - r.top); if (i >= 0 && G.onPick) G.onPick(G.cards[i]); } };
+  const up = e => { if (!G.drag) return; G.drag = false; el.classList.remove('dragging'); if (G.lock) return; G.tZoom = G.base;
+    if (Math.hypot(e.clientX - G.down.x, e.clientY - G.down.y) < 6){ const r = el.getBoundingClientRect(); pick(cellAt(e.clientX - r.left, e.clientY - r.top)); } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('pointerleave', () => U.uMouse.value.set(-1, -1));
-  el.addEventListener('wheel', e => { e.preventDefault(); G.base = clamp(G.base*Math.exp(e.deltaY*.0012), .55, 2.2); G.tZoom = G.base; }, {passive:false});
+  let inAccum = 0, inT = 0;
+  el.addEventListener('wheel', e => { e.preventDefault(); if (G.lock) return; const z = G.base*Math.exp(e.deltaY*.0012);
+    if (z < .55 && e.deltaY < 0){ const now = performance.now(); if (now - inT > 900) inAccum = 0; inT = now; inAccum -= e.deltaY;
+      if (inAccum > 260){ inAccum = 0; const r = el.getBoundingClientRect(); pick(cellAt(e.clientX - r.left, e.clientY - r.top, false)); } }
+    G.base = clamp(z, .55, 2.2); G.tZoom = G.base; }, {passive:false});
+  // pinch in on the wall to dive into a card
+  const tp = new Map(); let p0 = 0, b0 = 1;
+  el.addEventListener('pointerdown', e => { tp.set(e.pointerId, e); if (tp.size === 2){ const [a, b] = [...tp.values()]; p0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); b0 = G.base; G.drag = false; } }, true);
+  el.addEventListener('pointermove', e => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, e); if (tp.size === 2 && p0 && !G.lock){ const [a, b] = [...tp.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); const z = b0*p0/d;
+    if (z < .45){ p0 = 0; const r = el.getBoundingClientRect(); pick(cellAt((a.clientX + b.clientX)/2 - r.left, (a.clientY + b.clientY)/2 - r.top, false)); } else { G.base = clamp(z, .55, 2.2); G.tZoom = G.base; } } }, true);
+  const tpEnd = e => { tp.delete(e.pointerId); if (tp.size < 2) p0 = 0; };
+  el.addEventListener('pointerup', tpEnd, true); el.addEventListener('pointercancel', tpEnd, true);
   const clock = new THREE.Clock();
   const loop = () => { if (!G.running) return; requestAnimationFrame(loop);
     const lerpK = reducedMotion ? 1 : 1 - Math.pow(1 - .085, Math.min(clock.getDelta(), .25)*60);
     G.off.x += (G.tOff.x - G.off.x)*lerpK; G.off.y += (G.tOff.y - G.off.y)*lerpK; G.zoom += (G.tZoom - G.zoom)*lerpK;
     U.uOffset.value.set(G.off.x, G.off.y); U.uZoom.value = G.zoom; U.uTime.value = clock.elapsedTime; renderer.render(scene, camera); };
+  let builtSig = '', building = null;
+  const sigOf = cards => cards.map(c => c.id + ':' + c.rev + ':' + (c.value || '') + ':' + (c.finish || '')).join('|');
   async function build(cards){
-    G.tex.forEach(t => t.dispose());
+    const sig = sigOf(cards); if (sig === builtSig) return; if (building?.sig === sig) return building.p;
+    const p = buildNow(cards).then(() => { builtSig = sig; }); building = {sig, p}; return p;
+  }
+  async function buildNow(cards){
+    const old = G.tex;
     const n = cards.length, cols = Math.ceil(Math.sqrt(n)), tw = Math.min(256, Math.floor(4096/cols)), th = Math.round(tw*88/63), txh = Math.round(tw/8);
     const ic = document.createElement('canvas'); ic.width = cols*tw; ic.height = cols*th; const ig = ic.getContext('2d'); ig.imageSmoothingQuality = 'high';
     const tc = document.createElement('canvas'); tc.width = cols*tw*2; tc.height = cols*txh*2; const tg = tc.getContext('2d');
@@ -1332,19 +1503,23 @@ function createGallery(host){
     }
     const mk = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const ft = new THREE.DataTexture(foil, n, 1); ft.needsUpdate = true;
-    G.tex = [mk(ic, false), mk(tc, false), ft];
+    G.tex = [mk(ic, false), mk(tc, false), ft]; old.forEach(t => t.dispose());
     U.uImg.value = G.tex[0]; U.uTxt.value = G.tex[1]; U.uFoil.value = ft; U.uCount.value = n; U.uCols.value = cols;
   }
   return {
-    async open(cards, selId, onPick){
-      G.cards = cards; G.onPick = onPick; size();
+    // fromRect: the studio card's on-screen rect, so the wall opens exactly where the card is and zooms out from it
+    async open(cards, selId, onPick, fromRect, studioRect){
+      G.cards = cards; G.onPick = onPick; G.studioRect = studioRect; G.lock = false; leaving = false; size();
+      await build(cards);
       const sel = Math.max(0, cards.findIndex(c => c.id === selId)); U.uSel.value = cards.length ? sel : -1;
-      const cw = U.uCell.value; G.tOff = {x:(sel + .5)*cw, y:.5465*cw*CHR}; G.base = clamp(G.base, .55, 2.2); G.tZoom = G.base;
-      if (!reducedMotion){ G.off = {x:G.tOff.x, y:G.tOff.y - 1.6}; G.zoom = G.base*1.8; } else { G.off = {...G.tOff}; G.zoom = G.base; }
-      host.classList.remove('ready'); await build(cards); host.classList.add('ready');
-      if (!G.running){ G.running = true; clock.start(); loop(); }
+      G.tOff = tileCenter(sel, 0); G.base = clamp(G.base, .55, 2.2); G.tZoom = G.base;
+      if (!reducedMotion && fromRect){ const m = matchRect(sel, 0, fromRect); G.off = m.off; G.zoom = m.z; } else { G.off = {...G.tOff}; G.zoom = G.base; }
+      U.uOffset.value.set(G.off.x, G.off.y); U.uZoom.value = G.zoom; renderer.render(scene, camera);
+      host.classList.add('ready');
+      if (!G.running){ G.running = true; clock.getDelta(); loop(); }
     },
-    close(){ G.running = false; host.classList.remove('ready'); },
+    prepare(cards){ return build(cards).catch(() => {}); },
+    close(){ G.running = false; G.lock = false; },
     pan(dx, dy){ G.tOff.x += dx*U.uCell.value; G.tOff.y += dy*U.uCell.value*CHR; }
   };
 }
@@ -1396,7 +1571,7 @@ async function renderGrid(){
     const f = grid.querySelector(`[data-id="${c.id}"] .face`); if (f){ f.classList.remove('skel'); f.innerHTML = `<img src="${url}" alt="">`; }
   }
 }
-function refreshSide(){ renderStats(); renderChips(); renderGrid(); }
+function refreshSide(){ renderStats(); renderChips(); renderGrid(); prepareGallery(); }
 
 /* =========================================================================
    Detail panel
@@ -1469,7 +1644,7 @@ const modal = { el:$('#modal'), body:$('#modalBody'), foot:$('#modalFoot'), titl
 let camStream = null, camFacing = 'environment';
 function stopCam(){ camStream?.getTracks().forEach(t => t.stop()); camStream = null; }
 function openModal(){ modal.lastFocus = document.activeElement; modal.el.hidden = false; document.body.style.overflow = 'hidden'; }
-function closeModal(){ stopCam(); modal.el.hidden = true; document.body.style.overflow = ''; modal.body.innerHTML = ''; modal.foot.hidden = true; draft = null; modal.lastFocus?.focus?.(); }
+function closeModal(){ modal.onEscape = null; stopCam(); modal.el.hidden = true; document.body.style.overflow = ''; modal.body.innerHTML = ''; modal.foot.hidden = true; draft = null; modal.lastFocus?.focus?.(); }
 function blankCard(){
   return { id:uid(), name:'', category:'Pokemon', hp:'', types:['Colorless'], stage:'Basic', evolvesFrom:'', attacks:[{name:'', cost:['Colorless'], damage:'', text:'', ability:false}],
     weaknesses:[{type:'', value:'×2'}], resistances:[{type:'', value:'-30'}], retreat:1, set:{name:'', id:'', total:''}, number:'', rarity:'Common', artist:'', flavor:'', regulation:'',
@@ -1513,19 +1688,19 @@ function scanPane(pane){
     g.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); stopCam();
     const d = blankCard(); d.mode = 'scan'; d.source = 'Scan'; d.image = blob; d.attacks = [];
-    const sImg = await blobToImage(blob); d.imageInfo = imageInfo(blob, sImg); openEditor(d, sImg, true);
+    const sImg = await blobToImage(blob); d.imageInfo = imageInfo(blob, sImg); openEditor(d, sImg, true, {auto:true});
   };
 }
 function uploadPane(pane){
   pane.innerHTML = `<label class="drop" id="drop" tabindex="0"><span>${ico('upload')}</span><strong>Drop a card photo or scan here</strong><span>or click to choose a file · JPG, PNG, WebP</span><input type="file" id="upFile" accept="image/*" hidden></label>
-    <p class="help">A full card image is mapped straight onto the 3D card. Artwork-only images are placed in the card template.</p>`;
+    <p class="help">Photograph the card on a plain, contrasting surface. Auto crop finds its edges, straightens it and maps it onto the 3D card; Enhance fixes levels and colour. Both can be switched off in the next step.</p>`;
   const drop = $('#drop'), inp = $('#upFile');
   const handle = async file => {
     if (!file || !file.type.startsWith('image')){ toast('That file isn’t an image.', 'err'); return; }
-    try { const {blob, img} = await normalizeBlob(file); const ratio = img.width/img.height;
+    try { const {blob, img} = await normalizeBlob(file, 3000); const ratio = img.width/img.height;
       const d = blankCard(); d.image = blob; d.source = 'Upload'; d.imageInfo = imageInfo(blob, img); d.mode = Math.abs(ratio - 63/88) < .07 ? 'scan' : 'template';
       if (d.mode === 'scan') d.attacks = []; d.name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40);
-      openEditor(d, img, true); }
+      openEditor(d, img, true, {auto:true}); }
     catch { toast('Couldn’t read that image. Try a JPG or PNG.', 'err'); }
   };
   inp.onchange = () => handle(inp.files[0]);
@@ -1572,12 +1747,36 @@ async function startFromOnline(data){
   openEditor(d, img, true);
 }
 
-let draft = null, draftImg = null, draftIsNew = false;
-function openEditor(card, img, isNew){
+let draft = null, draftImg = null, draftIsNew = false, draftOrig = null, procInfo = null;
+function openEditor(card, img, isNew, opts = {}){
   stopCam(); draft = structuredCloneSafe(card); draftImg = img; draftIsNew = isNew;
-  if (!modal.el.hidden === false) openModal();
+  draftOrig = img && draft.image ? {img, blob:draft.image, rot:0} : null; procInfo = null; draft.proc = {crop:false, enhance:false};
+  if (modal.el.hidden) openModal();
   modal.title.textContent = isNew ? 'Format your card' : 'Edit card';
   renderEditor();
+  if (opts.auto && draftOrig) runProcessing({crop:true, enhance:true});
+}
+// Rebuild the card image from the untouched original with the chosen steps
+async function runProcessing(next){
+  if (!draftOrig) return; Object.assign(draft.proc, next);
+  const st = $('#procStatus'); if (st){ st.className = 'proc-status'; st.textContent = 'Working…'; }
+  await new Promise(r => setTimeout(r, 30));
+  let base = draftOrig.img; for (let i = 0; i < draftOrig.rot; i++) base = rotateImage(base);
+  let canvas = null; procInfo = {};
+  if (draft.proc.crop){ const det = detectCard(base); procInfo.det = det;
+    if (det.quad){ canvas = warpCard(base, det.quad); draft.mode = 'scan'; if (draftIsNew) draft.attacks = draft.attacks.filter(a => a.name || a.text); }
+  }
+  if (!canvas){ const c = document.createElement('canvas'); c.width = base.width; c.height = base.height; c.getContext('2d').drawImage(base, 0, 0); canvas = c; }
+  if (draft.proc.enhance) canvas = enhanceCanvas(canvas);
+  const blob = await canvasBlob(canvas, 'image/jpeg'); draft.image = blob; draftImg = await blobToImage(blob); draft.imageInfo = imageInfo(blob, draftImg);
+  draft.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1};
+  renderEditor();
+}
+function drawDetection(){
+  const cv = $('#detCanvas'); if (!cv || !draftOrig) return; let base = draftOrig.img; for (let i = 0; i < draftOrig.rot; i++) base = rotateImage(base);
+  const {c, s} = toCanvas(base, 264); cv.width = c.width; cv.height = c.height; const g = cv.getContext('2d'); g.drawImage(c, 0, 0);
+  const q = procInfo?.det?.quad; if (q){ g.strokeStyle = '#53d6a6'; g.lineWidth = 3; g.beginPath(); q.forEach((p, i) => { const x = p[0]*s, y = p[1]*s; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.stroke();
+    q.forEach(p => { g.fillStyle = '#53d6a6'; g.beginPath(); g.arc(p[0]*s, p[1]*s, 4, 0, 7); g.fill(); }); }
 }
 function structuredCloneSafe(c){ const {image, ...rest} = c; const out = JSON.parse(JSON.stringify(rest)); out.image = image || null; return out; }
 const typeOpts = (sel, blank) => (blank ? `<option value="">${blank}</option>` : '') + TYPE_NAMES.map(t => `<option ${t === sel ? 'selected' : ''}>${t}</option>`).join('');
@@ -1588,12 +1787,19 @@ function renderEditor(){
   modal.body.innerHTML = `<div class="editor">
     <div class="ed-preview">
       <div class="seg" role="group" aria-label="Display mode"><button type="button" data-mode="scan" aria-pressed="${d.mode === 'scan'}" ${draftImg ? '' : 'disabled title="Add an image to use full-scan mode"'}>Full scan</button><button type="button" data-mode="template" aria-pressed="${d.mode === 'template'}">Card template</button></div>
-      <div class="ed-canvas-wrap" id="edWrap"><canvas id="edCanvas" width="${W}" height="${H}" role="img" aria-label="Card preview"></canvas></div>
+      <div class="ed-canvas-wrap" id="edWrap"><canvas id="edCanvas" width="${W}" height="${H}" role="img" aria-label="Card preview"></canvas><span class="cmp">ORIGINAL</span></div>
       <p class="help" style="margin:0">${d.mode === 'scan' ? 'Your image is the whole card face. Holo foil is applied to the artwork area.' : 'Your image is placed in the art window and the card is typeset from the fields.'}</p>
     </div>
     <form class="ed-form" id="edForm" autocomplete="off" novalidate>
       <div class="autofill" id="autofill" hidden></div>
       <details open><summary>Image</summary><div class="dbody">
+        ${draftOrig ? `<div class="proc" role="group" aria-label="Photo clean-up">
+          <button type="button" class="chip" data-proc="crop" aria-pressed="${!!draft.proc?.crop}">${ico('layers')}Auto crop</button>
+          <button type="button" class="chip" data-proc="enhance" aria-pressed="${!!draft.proc?.enhance}">${ico('wand')}Enhance</button>
+          <button type="button" class="chip" data-proc="rotate">${ico('rotate')}Rotate 90°</button>
+          <button type="button" class="chip" id="cmpBtn" aria-label="Hold to compare with the original photo">Hold to compare</button></div>
+        <p class="proc-status ${procInfo?.det ? (procInfo.det.quad ? 'ok' : 'warn') : ''}" id="procStatus" role="status">${procInfo?.det ? (procInfo.det.quad ? 'Card found — straightened and cropped to the card edges.' : (procInfo.det.full ? 'The card already fills the photo, so nothing was cropped.' : 'Couldn’t find the card: ' + procInfo.det.reason + ' Try a plain, contrasting background, or use the sliders below.')) : (draft.proc?.enhance ? 'Enhanced.' : 'Original photo.')}</p>
+        ${procInfo?.det ? `<div class="detect"><canvas id="detCanvas" aria-label="Your original photo with the detected card outline"></canvas><p>${procInfo.det.quad ? 'Detected outline on your original photo. The corners are mapped onto the 3D card’s face.' : 'Your original photo — no card outline was found.'}</p></div>` : ''}` : ''}
         <div class="side-row" style="margin:0 0 12px"><label class="btn" style="flex:1">${ico('image')}${draftImg ? 'Replace image' : 'Add image'}<input type="file" id="edFile" accept="image/*" hidden></label>
         ${draftImg ? `<button type="button" class="btn" id="edRemoveImg">Remove</button>` : ''}</div>
         ${draftImg ? rng('zoom', 'Zoom', .5, 3, .01) + rng('x', 'Offset X', -.5, .5, .005) + rng('y', 'Offset Y', -.5, .5, .005) + rng('bright', 'Brightness', .5, 1.6, .01) + rng('contrast', 'Contrast', .5, 1.6, .01) + rng('sat', 'Saturation', 0, 2, .01) : '<p class="help" style="text-align:left;margin:0 0 8px">No image yet — the template generates artwork from the card’s type.</p>'}
@@ -1673,8 +1879,13 @@ function bindEditor(){
         renderEditor(); toast('Card details filled in from ' + data.source + '.'); }, true); } }
   });
   $$('[data-mode]', modal.body).forEach(b => b.onclick = () => { draft.mode = b.dataset.mode; if (draft.mode === 'template' && !draft.attacks.length) draft.attacks = [{name:'', cost:['Colorless'], damage:'', text:'', ability:false}]; renderEditor(); });
-  const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f); draft.image = blob; draftImg = img; draft.imageInfo = imageInfo(blob, img); draft.adjust = {zoom:1, x:0, y:0, bright:1, contrast:1, sat:1}; if (Math.abs(img.width/img.height - 63/88) < .07) draft.mode = 'scan'; renderEditor(); } catch { toast('Couldn’t read that image.', 'err'); } };
-  const rm = $('#edRemoveImg'); if (rm) rm.onclick = () => { draft.image = null; draftImg = null; draft.imageInfo = null; draft.mode = 'template'; renderEditor(); };
+  const file = $('#edFile'); if (file) file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const {blob, img} = await normalizeBlob(f, 3000); draftOrig = {img, blob, rot:0}; procInfo = null; draft.proc = {crop:false, enhance:false}; draft.image = blob; draftImg = img; draft.imageInfo = imageInfo(blob, img); await runProcessing({crop:true, enhance:true}); } catch { toast('Couldn’t read that image.', 'err'); } };
+  const rm = $('#edRemoveImg'); if (rm) rm.onclick = () => { draft.image = null; draftImg = null; draftOrig = null; procInfo = null; draft.imageInfo = null; draft.mode = 'template'; renderEditor(); };
+  $$('[data-proc]', modal.body).forEach(b => b.onclick = () => { const k = b.dataset.proc; if (k === 'rotate'){ draftOrig.rot = (draftOrig.rot + 1) % 4; runProcessing({}); } else runProcessing({[k]: !draft.proc[k]}); });
+  const cmp = $('#cmpBtn'); if (cmp){ const on = () => { const cv = $('#edCanvas'); if (!cv || !draftOrig) return; $('#edWrap').classList.add('comparing'); let base = draftOrig.img; for (let i = 0; i < draftOrig.rot; i++) base = rotateImage(base); const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const s = Math.min(W/base.width, H/base.height); g.drawImage(base, (W - base.width*s)/2, (H - base.height*s)/2, base.width*s, base.height*s); };
+    const off = () => { $('#edWrap')?.classList.remove('comparing'); preview(); };
+    cmp.addEventListener('pointerdown', on); ['pointerup','pointerleave','pointercancel'].forEach(ev => cmp.addEventListener(ev, off)); cmp.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); on(); } }); cmp.addEventListener('keyup', off); }
+  drawDetection();
   const wrap = $('#edWrap'), cv = $('#edCanvas');
   wrap.onpointermove = e => { if (reducedMotion || e.pointerType !== 'mouse') return; const r = wrap.getBoundingClientRect(); const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5; cv.style.transform = `rotateY(${x*18}deg) rotateX(${-y*14}deg)`; };
   wrap.onpointerleave = () => cv.style.transform = '';
@@ -1689,7 +1900,7 @@ async function saveDraft(){
   d.weaknesses = (d.weaknesses || []).filter(w => w?.type); d.resistances = (d.resistances || []).filter(w => w?.type);
   d.attacks = (d.attacks || []).filter(a => a.name || a.text); d.qty = Math.max(1, parseInt(d.qty) || 1);
   if (d.mode === 'scan' && !d.image) d.mode = 'template';
-  d.rev = (d.rev || 0) + 1; d.updatedAt = Date.now();
+  delete d.proc; d.rev = (d.rev || 0) + 1; d.updatedAt = Date.now();
   const i = state.cards.findIndex(c => c.id === d.id); if (i >= 0) state.cards[i] = d; else state.cards.unshift(d);
   await saveCard(d); const wasNew = draftIsNew; closeModal(); refreshSide();
   if (state.sel === d.id) { await refreshStageCard(); renderDetail(); renderCaption(); } else select(d.id, 1);
@@ -1700,11 +1911,28 @@ async function saveDraft(){
    Export / import
    ========================================================================= */
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+function confirmDialog(message, okLabel = 'Delete'){
+  return new Promise(res => {
+    const wasOpen = !modal.el.hidden; if (!wasOpen) openModal();
+    const prev = {title:modal.title.textContent, body:modal.body.innerHTML, foot:modal.foot.innerHTML, footHidden:modal.foot.hidden};
+    modal.title.textContent = 'Are you sure?'; modal.body.innerHTML = `<p style="margin:0;font-size:16px;line-height:1.6">${esc(message)}</p>`;
+    modal.foot.hidden = false; modal.foot.innerHTML = `<div class="spacer"></div><button class="btn" id="confirmNo">Cancel</button><button class="btn primary" id="confirmOk">${esc(okLabel)}</button>`;
+    const done = v => { if (wasOpen){ modal.title.textContent = prev.title; modal.body.innerHTML = prev.body; modal.foot.innerHTML = prev.foot; modal.foot.hidden = prev.footHidden; } else closeModal(); res(v); };
+    $('#confirmOk').onclick = () => { modal.onEscape = null; done(true); }; $('#confirmNo').onclick = () => { modal.onEscape = null; done(false); }; modal.onEscape = () => done(false);
+    setTimeout(() => $('#confirmNo')?.focus(), 30);
+  });
+}
+function offerDownload(blob, filename, title, previewURL){
+  const url = URL.createObjectURL(blob);
+  try { Object.assign(document.createElement('a'), {href:url, download:filename}).click(); } catch {}
+  openModal(); modal.title.textContent = title;
+  modal.body.innerHTML = `<div class="export-prev">${previewURL ? `<img src="${previewURL}" alt="${esc(filename)}">` : ''}<p class="help" style="margin:0">If the download didn’t start, use the button below${previewURL ? ', or right-click / long-press the image and choose “Save image”' : ''}.</p></div>`;
+  modal.foot.hidden = false; modal.foot.innerHTML = `<div class="spacer"></div><button class="btn" id="dlClose">Close</button><a class="btn primary" id="dlAgain" href="${url}" download="${esc(filename)}">${ico('download')}Download ${esc(filename.split('.').pop().toUpperCase())}</a>`;
+  $('#dlClose').onclick = closeModal;
+}
 async function exportAll(){
   const cards = await Promise.all(state.cards.map(async c => ({...c, image: c.image ? await blobToDataURL(c.image) : null})));
-  const url = URL.createObjectURL(new Blob([JSON.stringify({app:'holodex', version:1, exported:new Date().toISOString(), cards})], {type:'application/json'}));
-  const a = Object.assign(document.createElement('a'), {href:url, download:`holodex-collection-${new Date().toISOString().slice(0, 10)}.json`}); a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast(`Exported ${cards.length} cards.`);
+  offerDownload(new Blob([JSON.stringify({app:'holodex', version:1, exported:new Date().toISOString(), cards})], {type:'application/json'}), `holodex-collection-${new Date().toISOString().slice(0, 10)}.json`, `Export ${cards.length} cards`);
 }
 async function importFile(file){
   try { const j = JSON.parse(await file.text()); const list = Array.isArray(j) ? j : j.cards; if (!Array.isArray(list)) throw new Error('No cards in file');
@@ -1717,7 +1945,7 @@ async function exportImage(c, fmt = 'png'){
   const cv = renderFront(c, await cardImage(c)); const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
   if (fmt === 'jpg'){ g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }      // JPG has no transparency: white outside the rounded corners
   rr(g, 0, 0, W, H, W*3/63); g.clip(); g.drawImage(cv, 0, 0);
-  out.toBlob(b => { const url = URL.createObjectURL(b); const a = Object.assign(document.createElement('a'), {href:url, download:`${(c.name || 'card').replace(/[^\w-]+/g, '_')}.${fmt}`}); a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); },
+  out.toBlob(b => { const name = `${(c.name || 'card').replace(/[^\w-]+/g, '_')}.${fmt}`; offerDownload(b, name, 'Export ' + fmt.toUpperCase(), URL.createObjectURL(b)); },
     fmt === 'jpg' ? 'image/jpeg' : 'image/png', .93);
 }
 
@@ -1778,8 +2006,8 @@ function wire(){
       case 'png': if (c) exportImage(c, 'png'); break;
       case 'jpg': if (c) exportImage(c, 'jpg'); break;
       case 'fav': if (c){ c.favorite = !c.favorite; saveCard(c); renderDetail(); renderGrid(); } break;
-      case 'del': if (c && confirm(`Delete “${c.name}” from your vault?`)){ const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
-        const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); } toast('Card deleted.'); } break;
+      case 'del': if (c) confirmDialog(`Delete “${c.name}” from your vault?`).then(ok => { if (!ok) return; const list = filtered(); const i = list.findIndex(x => x.id === c.id); state.cards = state.cards.filter(x => x.id !== c.id); DB.del(c.id);
+        const next = filtered()[Math.min(i, filtered().length - 1)]; state.sel = null; refreshSide(); if (next) select(next.id); else { renderDetail(); renderCaption(); } toast('Card deleted.'); }); break;
     } });
   $('#detailPanel').addEventListener('click', e => { const b = e.target.closest('[data-dtab]'); if (b){ state.dtab = b.dataset.dtab; renderDetail(); } });
   let saveT = 0;
@@ -1799,7 +2027,7 @@ function wire(){
     if (b.dataset.m === 'back') $('#backFile').click();
     if (b.dataset.m === 'backreset'){ await DB.setMeta('back', null); await applySavedBack(); stage?.flip(); toast('Default card back restored.'); }
     if (b.dataset.m === 'demo'){ const ds = demoCards(); for (const d of ds){ state.cards.push(d); await saveCard(d); } refreshSide(); select(ds[0].id); toast('Demo cards added.'); }
-    if (b.dataset.m === 'clear' && confirm('Delete every card in your vault? This can’t be undone — export first if you want a backup.')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); toast('Vault cleared.'); } };
+    if (b.dataset.m === 'clear' && await confirmDialog('Delete every card in your vault? This can’t be undone. Export first if you want a backup.', 'Delete all')){ await DB.clear(); state.cards = []; state.sel = null; refreshSide(); renderDetail(); renderCaption(); toast('Vault cleared.'); } };
   $('#importFile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#backFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const {blob} = await normalizeBlob(f, 2048); await DB.setMeta('back', blob); await applySavedBack(); if (document.body.dataset.view === 'studio') stage?.flip(); toast('Card back updated for every card.'); }
@@ -1808,10 +2036,11 @@ function wire(){
   $('#modalClose').onclick = closeModal;
   modal.el.addEventListener('mousedown', e => { if (e.target === modal.el) closeModal(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape'){ if (!modal.el.hidden) closeModal(); else if (!menu.hidden) setMenu(false); else if (document.body.dataset.view === 'gallery') setView('studio'); return; }
+    if (e.key === 'Escape'){ if (!modal.el.hidden){ if (modal.onEscape){ const f = modal.onEscape; modal.onEscape = null; f(); } else closeModal(); } else if (!menu.hidden) setMenu(false); else if (document.body.dataset.view === 'gallery') setView('studio'); return; }
     if (!modal.el.hidden){ if (e.key === 'Tab'){ const f = $$('button:not([disabled]),input:not([type=hidden]):not([disabled]),select,textarea,[tabindex="0"],summary', modal.el.querySelector('.modal-card')).filter(x => x.offsetParent); if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); } } return; }
     if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if (e.key === 'g' || e.key === 'G'){ setView(document.body.dataset.view === 'gallery' ? 'studio' : 'gallery'); return; }
     if (document.body.dataset.view === 'gallery'){ const m = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,1], ArrowDown:[0,-1]}[e.key]; if (m && gallery){ e.preventDefault(); gallery.pan(...m); } return; }
     if (e.key === 'f' || e.key === 'F') stage?.flip();
     else if (e.key === ']' ) step(1); else if (e.key === '[') step(-1);
@@ -1826,20 +2055,32 @@ function wire(){
   return updateInsets;
 }
 
-let gallery = null;
+let gallery = null, viewBusy = false;
 async function setView(v){
+  if (viewBusy || document.body.dataset.view === v) return;
   if (v === 'gallery' && !state.cards.length){ toast('Add some cards first to see the gallery wall.', 'warn'); return; }
-  document.body.dataset.view = v; $$('.viewseg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   const list = filtered(); const ge = $('#gallery');
   if (v === 'gallery'){
-    stage?.setPaused(true);
+    if (!list.length){ toast('No cards match your current filters.', 'warn'); return; }
     gallery ||= createGallery(ge);
-    $('#galHint').textContent = `${list.length} card${list.length === 1 ? '' : 's'}${state.q || state.type !== 'all' || state.fav ? ' (filtered)' : ''} · drag to explore · click a card to inspect`;
-    if (!gallery){ ge.insertAdjacentHTML('beforeend', '<div class="gal-empty">The gallery wall needs WebGL.</div>'); return; }
-    if (!list.length){ toast('No cards match your current filters.', 'warn'); setView('studio'); return; }
-    await gallery.open(list, state.sel, c => { setView('studio'); select(c.id, 1); });
-  } else { gallery?.close(); stage?.setPaused(false); }
+    if (!gallery){ ge.insertAdjacentHTML('beforeend', '<div class="gal-empty">The gallery wall needs WebGL.</div>'); }
+    viewBusy = true;
+    $('#galHint').textContent = `${list.length} card${list.length === 1 ? '' : 's'}${state.q || state.type !== 'all' || state.fav ? ' (filtered)' : ''} · drag to explore · click or pinch a card to open it`;
+    const from = stage?.cardRect();
+    if (gallery) await gallery.open(list, state.sel, c => toStudio(c), from, () => stage?.cardRect());
+    document.body.dataset.view = 'gallery'; syncViewButtons();
+    setTimeout(() => { if (document.body.dataset.view === 'gallery') stage?.setPaused(true); viewBusy = false; }, 400);
+  } else toStudio(null);
 }
+async function toStudio(card){
+  stage?.setPaused(false);
+  if (card && card.id !== state.sel) await select(card.id, 0);
+  document.body.dataset.view = 'studio'; syncViewButtons();
+  setTimeout(() => { if (document.body.dataset.view === 'studio') gallery?.close(); viewBusy = false; }, 420);
+}
+function syncViewButtons(){ $$('.viewseg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === document.body.dataset.view))); }
+let prepT = 0;
+function prepareGallery(){ clearTimeout(prepT); prepT = setTimeout(() => { if (!state.cards.length) return; gallery ||= createGallery($('#gallery')); gallery?.prepare(filtered()); }, 1200); }
 
 function enhanceButtons(root = document){
   root.querySelectorAll('.btn:not([data-b4])').forEach(b => {
@@ -1856,6 +2097,7 @@ function enhanceButtons(root = document){
 new MutationObserver(() => enhanceButtons()).observe(document.body, {childList:true, subtree:true});
 
 async function init(){
+  document.body.dataset.tab ||= 'details'; document.body.dataset.view ||= 'studio';
   enhanceButtons();
   const updateInsets = wire();
   $$('[data-ic]').forEach(s => s.outerHTML = ico(s.dataset.ic));
@@ -1863,7 +2105,7 @@ async function init(){
   await DB.open();
   try { await Promise.all(['700 64px "Space Grotesk"','600 20px "Space Grotesk"','400 27px Inter','italic 400 21px Inter','600 20px Inter','italic 600 22px Inter'].map(f => document.fonts.load(f))); } catch {}
   stage = createStage($('#stage'), renderBack());
-  if (stage){ stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); await applySavedBack(); }
+  if (stage){ stage.onZoomOutLimit = () => setView('gallery'); stage.setFoil(+$('#foilAmt').value); stage.setLight(+$('#lightAng').value); updateInsets(); await applySavedBack(); }
   state.cards = await DB.all().catch(() => []);
   if (!state.cards.length && !(await DB.getMeta('seeded').catch(() => false))){ state.cards = demoCards(); for (const c of state.cards) await saveCard(c); DB.setMeta('seeded', true).catch(() => {}); }
   refreshSide();
@@ -1872,7 +2114,7 @@ async function init(){
   if (first) await select(first.id); else { renderDetail(); renderCaption(); }
   $('#loader').classList.add('done');
   setTimeout(() => $('#hint')?.classList.add('gone'), 7000);
-  window.__holodex = {state, stage};
+  window.__holodex = {state, stage, lab:{detectCard, warpCard, enhanceCanvas, renderFront}, get draft(){ return {draft, draftImg, procInfo}; }};
 }
 init();
 </script>

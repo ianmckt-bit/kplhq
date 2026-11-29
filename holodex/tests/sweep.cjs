@@ -34,7 +34,6 @@ async function setup(browser, viewport, { mobile = false } = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  page.on('dialog', d => d.accept());
   if (process.env.THREE_LOCAL) await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', r =>
     r.fulfill({ path: path.join(process.env.THREE_LOCAL, r.request().url().split('three@0.160.0/')[1]), contentType: 'application/javascript' }));
   if (process.env.NO_FONTS) await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
@@ -127,10 +126,39 @@ const settle = page => page.waitForTimeout(1300);
   // upload a full-card image -> scan mode
   await page.click('#addBtn'); await page.click('[data-addtab="upload"]');
   await page.setInputFiles('#upFile', { name: 'my-card.png', mimeType: 'image/png', buffer: fixture }); await page.waitForTimeout(1200);
+  await page.waitForFunction(() => !/Working/.test(document.querySelector('#procStatus')?.textContent || 'Working'), null, { timeout: 20000 });
   check(await page.evaluate(() => document.querySelector('[data-mode="scan"]')?.getAttribute('aria-pressed') === 'true'), 'card-ratio upload opens in Full scan mode');
+  check(await page.evaluate(() => !window.__holodex.draft.procInfo?.det?.quad), 'auto crop leaves an already-cropped card alone');
+  check(/already fills/.test(await page.textContent('#procStatus')), 'and says the card already fills the photo');
   await shot(page, 'd13-upload-editor');
   await page.click('#edSave'); await settle(page);
   check(await page.evaluate(() => { const c = window.__holodex.state.cards.find(c => c.source === 'Upload'); return !!(c && c.image && c.mode === 'scan'); }), 'uploaded card saved with its image');
+
+  // auto crop: a tilted card photographed on a textured table
+  const photo = Buffer.from((await page.evaluate(() => { const L = window.__holodex.lab; const card = L.renderFront(window.__holodex.state.cards.find(c => c.name === 'Fernhowl') || window.__holodex.state.cards[0], null);
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const g = c.getContext('2d');
+    g.fillStyle = '#5a3d27'; g.fillRect(0, 0, 1600, 1200); for (let i = 0; i < 9000; i++){ g.fillStyle = `rgba(${30 + Math.random()*60},${20 + Math.random()*30},10,.35)`; g.fillRect(Math.random()*1600, Math.random()*1200, 40 + Math.random()*120, 2); }
+    g.save(); g.translate(820, 610); g.rotate(-.16); g.transform(1, .04, -.03, 1, 0, 0); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.drawImage(card, -330, -460, 660, 920); g.restore();
+    window.__photoCard = card; return c.toDataURL('image/jpeg', .9); })).split(',')[1], 'base64');
+  fs.writeFileSync(path.join(OUT, 'fixture-photo.jpg'), photo);
+  await page.click('#addBtn'); await page.click('[data-addtab="upload"]');
+  await page.setInputFiles('#upFile', { name: 'table-photo.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await page.waitForFunction(() => /Card found|Couldn/.test(document.querySelector('#procStatus')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+  await shot(page, 'd13b-autocrop');
+  const ac = await page.evaluate(() => { const {draftImg, procInfo} = window.__holodex.draft; const ref = window.__photoCard;
+    const sample = (img, w, h) => { const c = document.createElement('canvas'); c.width = 16; c.height = 22; const g = c.getContext('2d'); g.drawImage(img, w*.08, h*.08, w*.84, h*.84, 0, 0, 16, 22); return g.getImageData(0, 0, 16, 22).data; };
+    const a = sample(draftImg, draftImg.width, draftImg.height), b = sample(ref, ref.width, ref.height); let e = 0; for (let i = 0; i < a.length; i += 4) e += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+    return {found: !!procInfo?.det?.quad, w: draftImg.width, h: draftImg.height, err: e/(a.length/4)/3}; });
+  check(ac.found && ac.w === 1024 && ac.h === 1430, `auto crop finds the tilted card and straightens it to the card face (${JSON.stringify(ac)})`);
+  check(ac.err < 40, `straightened photo matches the original card (mean error ${ac.err.toFixed(1)}/255)`);
+  const idle = () => page.waitForFunction(() => !/Working/.test(document.querySelector('#procStatus')?.textContent || ''), null, { timeout: 30000 });
+  await page.click('[data-proc="enhance"]'); await page.waitForTimeout(200); await idle();
+  check(await page.evaluate(() => window.__holodex.draft.draft.proc.enhance === false), 'Enhance can be switched off');
+  await page.click('[data-proc="crop"]'); await page.waitForTimeout(200); await idle();
+  check(await page.evaluate(() => window.__holodex.draft.draftImg.width === 1600), 'Auto crop can be undone back to the original photo');
+  await page.click('[data-proc="crop"]'); await page.waitForTimeout(200); await idle();
+  await page.click('#edSave'); await settle(page); await shot(page, 'd13c-autocrop-on-3d');
+  check(await page.evaluate(() => window.__holodex.state.cards.some(c => c.name === 'table photo' && c.mode === 'scan')), 'auto-cropped photo saved as a full-scan card');
 
   // online search -> real output: details + image
   await page.click('#addBtn'); await page.click('[data-addtab="search"]');
@@ -159,13 +187,14 @@ const settle = page => page.waitForTimeout(1300);
   const [jpg] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="jpg"]')]);
   const jpgBuf = fs.readFileSync(await jpg.path());
   check(jpgBuf[0] === 0xFF && jpgBuf[1] === 0xD8 && jpg.suggestedFilename().endsWith('.jpg'), `JPG export is a JPEG (${jpg.suggestedFilename()})`);
+  await shot(page, 'd18c-export-dialog'); check(await page.isVisible('#dlAgain'), 'export dialog offers a download button (for the published page)'); await page.click('#dlClose');
   const [png] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="png"]')]);
   const pngBuf = fs.readFileSync(await png.path());
-  check(pngBuf.readUInt32BE(16) === 1024 && pngBuf.readUInt32BE(20) === 1430, `PNG export is 1024x1430 (${png.suggestedFilename()})`);
+  check(pngBuf.readUInt32BE(16) === 1024 && pngBuf.readUInt32BE(20) === 1430, `PNG export is 1024x1430 (${png.suggestedFilename()})`); await page.click('#dlClose');
   // output: JSON export -> import round trip
   await page.click('#menuBtn');
   const [js] = await Promise.all([page.waitForEvent('download'), page.click('#menu [data-m="export"]')]);
-  const exp = JSON.parse(fs.readFileSync(await js.path(), 'utf8'));
+  const exp = JSON.parse(fs.readFileSync(await js.path(), 'utf8')); await page.click('#dlClose');
   const n = await page.evaluate(() => window.__holodex.state.cards.length);
   check(exp.cards.length === n && exp.cards.filter(c => c.image).every(c => c.image.startsWith('data:image/')), `JSON export has all ${n} cards with embedded images`);
 
@@ -177,12 +206,21 @@ const settle = page => page.waitForTimeout(1300);
   check(await page.evaluate(() => new Promise(r => { const q = indexedDB.open('holodex'); q.onsuccess = () => { const g = q.result.transaction('meta').objectStore('meta').get('back'); g.onsuccess = () => r(!g.result); }; })), 'default card back restores');
 
   // gallery
-  await page.click('[data-view="gallery"]'); await page.waitForTimeout(3500); await shot(page, 'd19-gallery');
+  await page.click('[data-view="gallery"]'); await page.waitForTimeout(250); await shot(page, 'd19a-gallery-entering'); await page.waitForTimeout(3000); await shot(page, 'd19-gallery');
   await page.click('[data-view="studio"]'); await settle(page);
   check(await page.evaluate(() => document.body.dataset.view) === 'studio', 'header switches back from gallery');
+  // scroll out of the studio into the grid, then click a tile to dive back in
+  const box = await page.locator('#stage canvas.gl').boundingBox();
+  await page.mouse.move(box.x + box.width/2, box.y + box.height/2); for (let i = 0; i < 12; i++){ await page.mouse.wheel(0, 120); await page.waitForTimeout(30); }
+  await page.waitForTimeout(1500); check(await page.evaluate(() => document.body.dataset.view) === 'gallery', 'scrolling out past the closest zoom opens the grid');
+  const before2 = await page.evaluate(() => window.__holodex.state.sel);
+  await page.waitForTimeout(1500); await page.mouse.click(720 + 260, 450); await page.waitForTimeout(250); await shot(page, 'd19b-diving-in'); await page.waitForTimeout(1500);
+  check(await page.evaluate(b => document.body.dataset.view === 'studio' && window.__holodex.state.sel !== b, before2), 'clicking a grid tile dives into that card in the studio');
+  await page.keyboard.press('g'); await page.waitForTimeout(1500); check(await page.evaluate(() => document.body.dataset.view) === 'gallery', 'G toggles the grid');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(800);
 
   // clear -> empty states -> import restores
-  await page.click('#menuBtn'); await page.click('#menu [data-m="clear"]'); await settle(page); await shot(page, 'd20-empty-vault');
+  await page.click('#menuBtn'); await page.click('#menu [data-m="clear"]'); await page.click('#confirmOk'); await settle(page); await shot(page, 'd20-empty-vault');
   check(await page.evaluate(() => window.__holodex.state.cards.length) === 0, 'Delete all empties the vault');
   await page.click('[data-view="gallery"]'); await page.waitForTimeout(500);
   check(await page.evaluate(() => document.body.dataset.view) === 'studio', 'gallery refuses to open on an empty vault');
@@ -195,7 +233,7 @@ const settle = page => page.waitForTimeout(1300);
 
   // delete one card
   const before = await page.evaluate(() => window.__holodex.state.cards.length);
-  await page.click('[data-act="del"]'); await page.waitForFunction(b => window.__holodex.state.cards.length === b - 1, before, { timeout: 15000 }).catch(() => {});
+  await page.click('[data-act="del"]'); await shot(page, 'd22-confirm-delete'); await page.click('#confirmOk'); await page.waitForFunction(b => window.__holodex.state.cards.length === b - 1, before, { timeout: 15000 }).catch(() => {});
   check(await page.evaluate(() => window.__holodex.state.cards.length) === before - 1, 'Delete removes the selected card');
   check(errors.length === 0, 'desktop: no page errors' + (errors.length ? ' — ' + errors.join(' | ') : ''));
 
