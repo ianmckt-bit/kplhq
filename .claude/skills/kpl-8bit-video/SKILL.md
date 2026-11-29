@@ -20,6 +20,10 @@ Everything lives in `kpl8bit/` at the repo root. Read `kpl8bit/README.md` (how t
 
 For a gameday/matchup promo use `templates/matchup-promo` + `tools/data/build_matchup_promo.py` (site `/api/fantasy` + `/api/nfl`). It is `theme-gritty` with the N64 beat (`tools/music_n64.py`, ducked under crisp effects). Team logos and colours come from `assets/logos/teams/` (current ESPN logos; refresh with `tools/team_logos.py` from a screenshot of the league team list when a team changes its logo).
 
+## Gameday show
+
+To combine the matchups with power rankings and last year, use `templates/gameday-show` (`tools/data/build_gameday_show.py`, then `SEGMENTS=1 tools/make_video.sh ...`; see README). Matchup intros shrink into a game slate, then the league-graphics segments play.
+
 ## NFL-only series (8-Bit Gridiron)
 
 For NFL league videos with no KPL references (leaders, standings, power rankings), use `templates/nfl-report` with `tools/data/fetch_nfl.sh` and `build_nfl_report.py` (see README). No KPL bug, logo, URL or wording. Slides take team colours, and the series has an N64 gritty beat (`music.py`).

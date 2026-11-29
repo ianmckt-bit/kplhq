@@ -10,9 +10,13 @@ DIR="$(cd "${1:?folder}" && pwd)"; DUR="${2:?duration seconds}"; PRESET="${3:-re
 WORK="${WORK:-/tmp/kpl8bit-work/$(basename "$DIR")}"; FPS="${FPS:-30}"
 if [ "$PRESET" = youtube ] || [ "$PRESET" = x ]; then W=1920; H=1080; else W=1080; H=1920; fi
 W="${W_OVERRIDE:-$W}"; H="${H_OVERRIDE:-$H}"
-mkdir -p "$WORK/out"; rm -rf "$WORK/frames"; export PYTHONDONTWRITEBYTECODE=1
-echo "== render $NAME ($W x $H, ${DUR}s @ ${FPS}fps)"
-W=$W H=$H node "$KIT/tools/render.js" "$DIR" "$WORK/frames" "$FPS" "$DUR"
+mkdir -p "$WORK/out"; export PYTHONDONTWRITEBYTECODE=1
+if [ -n "${SEGMENTS:-}" ]; then   # multi-page video: SEGMENTS=1 renders data.segments [{dir,page,data,from,to}] (frames from..to, page time shifted)
+  rm -rf "$WORK/frames"; DATA0="$DIR/data.json"; [ -f "$DATA0" ] || DATA0="$DIR/data.example.json"
+  python3 -I -c "import json,sys;[print(s['dir'],s['page'],s.get('data') or '-',s['from'],s['to']) for s in json.load(open(sys.argv[1]))['segments']]" "$DATA0" | while read sd pg dt f t; do
+    echo "== segment $sd/$pg frames $f-$t"; ( cd "$DIR" && PAGE="$pg" DATA="${dt#-}" FROM=$((f)) TO=$((t)) TSHIFT=$(python3 -c "print($f/$FPS)") W=$W H=$H node "$KIT/tools/render.js" "$sd" "$WORK/frames" "$FPS" "$DUR" ); done
+elif [ -z "${SKIP_RENDER:-}" ]; then rm -rf "$WORK/frames"; echo "== render $NAME ($W x $H, ${DUR}s @ ${FPS}fps)"
+W=$W H=$H node "$KIT/tools/render.js" "$DIR" "$WORK/frames" "$FPS" "$DUR"; fi
 echo "== sound effects"
 DATA="$DIR/data.json"; [ -f "$DATA" ] || DATA="$DIR/data.example.json"
 python3 -I "$DIR/sfx.py" "$DATA" "$WORK/out/sfx.wav"

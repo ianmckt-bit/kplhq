@@ -1,0 +1,704 @@
+{
+ "week": 12,
+ "season": 2026,
+ "league": "KEANSBURG PREMIER LEAGUE",
+ "fetched": "2026-11-29T17:03:58.447Z",
+ "asof": "AS OF SUN 12:03 PM ET",
+ "kickoff": "NEXT KICKOFF SUN 1:00 PM ET",
+ "matchups": [
+  {
+   "a": {
+    "id": "10",
+    "name": "BAJA BOYZ",
+    "logo": "w",
+    "logoImg": "assets/logos/teams/10.png",
+    "rec": "7-4",
+    "seed": 2,
+    "proj": 144.8,
+    "live": 39,
+    "win": 75,
+    "left": 7,
+    "played": 2,
+    "watch": {
+     "id": "4426348",
+     "name": "J. DANIELS",
+     "pos": "QB",
+     "nfl": "WSH",
+     "proj": 23.2
+    },
+    "sofar": {
+     "name": "J. COOK III",
+     "pos": "RB",
+     "pts": 22.5
+    },
+    "c1": "#d3e796",
+    "c2": "#70906a",
+    "dark": "#6a744b",
+    "deep": "#2a2e1e",
+    "mono": false
+   },
+   "b": {
+    "id": "9",
+    "name": "THE E-TEAM",
+    "logo": "e",
+    "logoImg": "assets/logos/teams/9.png",
+    "rec": "5-6",
+    "seed": 9,
+    "proj": 108.4,
+    "live": 66.1,
+    "win": 25,
+    "left": 4,
+    "played": 5,
+    "watch": {
+     "id": "4242335",
+     "name": "J. TAYLOR",
+     "pos": "RB",
+     "nfl": "IND",
+     "proj": 14.8
+    },
+    "sofar": {
+     "name": "B. CORUM",
+     "pos": "RB",
+     "pts": 31.5
+    },
+    "c1": "#8e6fb9",
+    "c2": "#ffffff",
+    "dark": "#1a1226",
+    "deep": "#0b070f",
+    "mono": false
+   },
+   "fav": "10",
+   "gap": 50,
+   "tag": "HEAVY FAVORITE",
+   "liveLead": 27.1,
+   "kicker": "MATCHUP 1 OF 6"
+  },
+  {
+   "a": {
+    "id": "12",
+    "name": "BAYSHORE BARSLUGS",
+    "logo": "v",
+    "logoImg": "assets/logos/teams/12.png",
+    "rec": "5-6",
+    "seed": 8,
+    "proj": 148.9,
+    "live": 56.6,
+    "win": 75,
+    "left": 6,
+    "played": 3,
+    "watch": {
+     "id": "4432577",
+     "name": "C. STROUD",
+     "pos": "QB",
+     "nfl": "HOU",
+     "proj": 23.3
+    },
+    "sofar": {
+     "name": "J. WILLIAMS",
+     "pos": "RB",
+     "pts": 36.3
+    },
+    "c1": "#3c7add",
+    "c2": "#8b8a8b",
+    "dark": "#08162e",
+    "deep": "#030912",
+    "mono": false
+   },
+   "b": {
+    "id": "7",
+    "name": "BIG BALLS BLUM",
+    "logo": "b",
+    "logoImg": "assets/logos/teams/7.png",
+    "rec": "7-4",
+    "seed": 3,
+    "proj": 114.5,
+    "live": 43.9,
+    "win": 25,
+    "left": 6,
+    "played": 3,
+    "watch": {
+     "id": "4696981",
+     "name": "C. SKATTEBO",
+     "pos": "RB",
+     "nfl": "NYG",
+     "proj": 18.2
+    },
+    "sofar": {
+     "name": "C. LAMB",
+     "pos": "WR",
+     "pts": 23.4
+    },
+    "c1": "#af811f",
+    "c2": "#519768",
+    "dark": "#584010",
+    "deep": "#231a06",
+    "mono": false
+   },
+   "fav": "12",
+   "gap": 50,
+   "tag": "HEAVY FAVORITE",
+   "liveLead": 12.7,
+   "kicker": "MATCHUP 2 OF 6"
+  },
+  {
+   "a": {
+    "id": "5",
+    "name": "TEAM BLISS",
+    "logo": "t",
+    "logoImg": "assets/logos/teams/5.png",
+    "rec": "3-8",
+    "seed": 11,
+    "proj": 106.2,
+    "live": 40.4,
+    "win": 37,
+    "left": 5,
+    "played": 4,
+    "watch": {
+     "id": "4430878",
+     "name": "J. SMITH-NJIGBA",
+     "pos": "WR",
+     "nfl": "SEA",
+     "proj": 22.4
+    },
+    "sofar": {
+     "name": "S. LAPORTA",
+     "pos": "TE",
+     "pts": 14.4
+    },
+    "c1": "#98857f",
+    "c2": "#b06b51",
+    "dark": "#3c241c",
+    "deep": "#180f0b",
+    "mono": false,
+    "clash": true
+   },
+   "b": {
+    "id": "4",
+    "name": "MANGES MILITIA",
+    "logo": "m",
+    "logoImg": "assets/logos/teams/4.png",
+    "rec": "7-4",
+    "seed": 4,
+    "proj": 126.9,
+    "live": 0,
+    "win": 63,
+    "left": 9,
+    "played": 0,
+    "watch": {
+     "id": "3915511",
+     "name": "J. BURROW",
+     "pos": "QB",
+     "nfl": "CIN",
+     "proj": 24.7
+    },
+    "sofar": null,
+    "c1": "#d35a18",
+    "c2": "#9f8777",
+    "dark": "#5c270a",
+    "deep": "#251004",
+    "mono": false
+   },
+   "fav": "4",
+   "gap": 26,
+   "tag": "",
+   "liveLead": 40.4,
+   "kicker": "MATCHUP 3 OF 6"
+  },
+  {
+   "a": {
+    "id": "6",
+    "name": "HOUSE OF HECK",
+    "logo": "h",
+    "logoImg": "assets/logos/teams/6.png",
+    "rec": "8-3",
+    "seed": 1,
+    "proj": 158.1,
+    "live": 83.1,
+    "win": 62,
+    "left": 6,
+    "played": 3,
+    "watch": {
+     "id": "3043078",
+     "name": "D. HENRY",
+     "pos": "RB",
+     "nfl": "BAL",
+     "proj": 15.2
+    },
+    "sofar": {
+     "name": "J. GIBBS",
+     "pos": "RB",
+     "pts": 55.2
+    },
+    "c1": "#e4403f",
+    "c2": "#938987",
+    "dark": "#4e0c0b",
+    "deep": "#1f0504",
+    "mono": false
+   },
+   "b": {
+    "id": "3",
+    "name": "KEELDAWGS",
+    "logo": "k",
+    "logoImg": "assets/logos/teams/3.png",
+    "rec": "6-5",
+    "seed": 5,
+    "proj": 142.5,
+    "live": 65.5,
+    "win": 38,
+    "left": 6,
+    "played": 3,
+    "watch": {
+     "id": "14880",
+     "name": "K. COUSINS",
+     "pos": "QB",
+     "nfl": "MIN",
+     "proj": 19.1
+    },
+    "sofar": {
+     "name": "D. SWIFT",
+     "pos": "RB",
+     "pts": 29.2
+    },
+    "c1": "#bf9a51",
+    "c2": "#e5d7b9",
+    "dark": "#604d28",
+    "deep": "#261f10",
+    "mono": false
+   },
+   "fav": "6",
+   "gap": 24,
+   "tag": "",
+   "liveLead": 17.6,
+   "kicker": "MATCHUP 4 OF 6"
+  },
+  {
+   "a": {
+    "id": "11",
+    "name": "RONNIES REGIME",
+    "logo": "r",
+    "logoImg": "assets/logos/teams/11.png",
+    "rec": "5-6",
+    "seed": 7,
+    "proj": 127.6,
+    "live": 32.1,
+    "win": 44,
+    "left": 6,
+    "played": 3,
+    "watch": {
+     "id": "4360310",
+     "name": "T. LAWRENCE",
+     "pos": "QB",
+     "nfl": "JAX",
+     "proj": 25.3
+    },
+    "sofar": {
+     "name": "J. COLEMAN",
+     "pos": "RB",
+     "pts": 15.2
+    },
+    "c1": "#9a9aa4",
+    "c2": "#ffffff",
+    "dark": "#4d4d52",
+    "deep": "#1f1f21",
+    "mono": true
+   },
+   "b": {
+    "id": "2",
+    "name": "THE T SERIES",
+    "logo": "s",
+    "logoImg": "assets/logos/teams/2.png",
+    "rec": "4-7",
+    "seed": 10,
+    "proj": 135.2,
+    "live": 57,
+    "win": 56,
+    "left": 5,
+    "played": 4,
+    "watch": {
+     "id": "3117251",
+     "name": "C. MCCAFFREY",
+     "pos": "RB",
+     "nfl": "SF",
+     "proj": 18.4
+    },
+    "sofar": {
+     "name": "D. SMITH",
+     "pos": "WR",
+     "pts": 50
+    },
+    "c1": "#8675ae",
+    "c2": "#ffffff",
+    "dark": "#181422",
+    "deep": "#0a080e",
+    "mono": false
+   },
+   "fav": "2",
+   "gap": 12,
+   "tag": "",
+   "liveLead": 24.9,
+   "kicker": "MATCHUP 5 OF 6"
+  },
+  {
+   "a": {
+    "id": "8",
+    "name": "CORGI'S UNDERDOG KENNEL",
+    "logo": "u",
+    "logoImg": "assets/logos/teams/8.png",
+    "rec": "3-8",
+    "seed": 12,
+    "proj": 115.1,
+    "live": 13.1,
+    "win": 54,
+    "left": 7,
+    "played": 2,
+    "watch": {
+     "id": "3122840",
+     "name": "D. WATSON",
+     "pos": "QB",
+     "nfl": "CLE",
+     "proj": 20.6
+    },
+    "sofar": {
+     "name": "T. KELCE",
+     "pos": "TE",
+     "pts": 11.1
+    },
+    "c1": "#dac67a",
+    "c2": "#838786",
+    "dark": "#6d633d",
+    "deep": "#2c2818",
+    "mono": false
+   },
+   "b": {
+    "id": "1",
+    "name": "CK COALITION",
+    "logo": "c",
+    "logoImg": "assets/logos/teams/1.png",
+    "rec": "6-5",
+    "seed": 6,
+    "proj": 109.3,
+    "live": 47.9,
+    "win": 46,
+    "left": 5,
+    "played": 4,
+    "watch": {
+     "id": "4596448",
+     "name": "B. IRVING",
+     "pos": "RB",
+     "nfl": "TB",
+     "proj": 22.1
+    },
+    "sofar": {
+     "name": "C. WILLIAMS",
+     "pos": "QB",
+     "pts": 28.8
+    },
+    "c1": "#8f8d8d",
+    "c2": "#ffffff",
+    "dark": "#484646",
+    "deep": "#1d1c1c",
+    "mono": true
+   },
+   "fav": "8",
+   "gap": 8,
+   "tag": "COIN FLIP",
+   "liveLead": 34.8,
+   "kicker": "GAME OF THE WEEK"
+  }
+ ],
+ "scenes": [
+  [
+   "open",
+   0.0,
+   4.0,
+   "open",
+   0,
+   "gameday"
+  ],
+  [
+   "mi0",
+   4.0,
+   6.4,
+   "mi",
+   0,
+   "gameday"
+  ],
+  [
+   "mi1",
+   6.4,
+   8.8,
+   "mi",
+   1,
+   "gameday"
+  ],
+  [
+   "mi2",
+   8.8,
+   11.2,
+   "mi",
+   2,
+   "gameday"
+  ],
+  [
+   "mi3",
+   11.2,
+   13.6,
+   "mi",
+   3,
+   "gameday"
+  ],
+  [
+   "mi4",
+   13.6,
+   16.0,
+   "mi",
+   4,
+   "gameday"
+  ],
+  [
+   "mi5",
+   16.0,
+   18.4,
+   "mi",
+   5,
+   "gameday"
+  ],
+  [
+   "slate",
+   18.4,
+   23.0,
+   "slate",
+   0,
+   "gameday"
+  ],
+  [
+   "power",
+   23.0,
+   29.0,
+   "g",
+   0,
+   "power"
+  ],
+  [
+   "race",
+   29.0,
+   35.0,
+   "g",
+   0,
+   "race"
+  ],
+  [
+   "lastyear",
+   35.0,
+   41.0,
+   "g",
+   0,
+   "lastyear"
+  ],
+  [
+   "outro",
+   41.0,
+   45.0,
+   "outro",
+   0,
+   "gameday"
+  ]
+ ],
+ "end": 45.0,
+ "music": {
+  "bpm": 96,
+  "grit": 1.6,
+  "drums_on": 0.62,
+  "outro": 41.0,
+  "breaks": [],
+  "hits": [
+   0.62,
+   4.65,
+   7.050000000000001,
+   9.450000000000001,
+   11.85,
+   14.25,
+   16.65,
+   18.5,
+   23.1,
+   29.1,
+   35.1,
+   41.6
+  ],
+  "intro_filter": true
+ },
+ "segments": [
+  {
+   "dir": ".",
+   "page": "index.html",
+   "data": "",
+   "from": 0,
+   "to": 690
+  },
+  {
+   "dir": "../league-graphics",
+   "page": "index.html?v=power&tall=1&dur=6",
+   "data": "",
+   "from": 690,
+   "to": 870
+  },
+  {
+   "dir": "../league-graphics",
+   "page": "index.html?v=race&tall=1&dur=6",
+   "data": "",
+   "from": 870,
+   "to": 1050
+  },
+  {
+   "dir": "../league-graphics",
+   "page": "index.html?v=lastyear&tall=1&dur=6",
+   "data": "",
+   "from": 1050,
+   "to": 1230
+  },
+  {
+   "dir": ".",
+   "page": "index.html",
+   "data": "",
+   "from": 1230,
+   "to": 1350
+  }
+ ],
+ "power": {
+  "top": [
+   {
+    "id": 3,
+    "name": "KEELDAWGS",
+    "logo": "assets/logos/teams/3.png",
+    "rank": 1,
+    "score": 78.2,
+    "rec": [
+     6,
+     5,
+     0
+    ],
+    "allplay": [
+     78,
+     43
+    ],
+    "apw": 0.645,
+    "pf": 1520.98,
+    "ppg": 138.3,
+    "form": 136.0,
+    "wins_vs_allplay": -0.099,
+    "move": 0,
+    "race": [
+     4,
+     3,
+     4,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "live": {
+     "opp": 6,
+     "score": 65.5,
+     "oppScore": 83.1,
+     "win": 38,
+     "proj": 142.5
+    },
+    "oppName": "HOUSE OF HECK",
+    "c1": "#bf9a51",
+    "c2": "#e5d7b9",
+    "dark": "#604d28"
+   },
+   {
+    "id": 11,
+    "name": "RONNIES REGIME",
+    "logo": "assets/logos/teams/11.png",
+    "rank": 2,
+    "score": 75.9,
+    "rec": [
+     5,
+     6,
+     0
+    ],
+    "allplay": [
+     77,
+     44
+    ],
+    "apw": 0.636,
+    "pf": 1455.68,
+    "ppg": 132.3,
+    "form": 144.6,
+    "wins_vs_allplay": -0.182,
+    "move": 3,
+    "race": [
+     5,
+     5,
+     6,
+     5,
+     6,
+     5,
+     5,
+     5,
+     2
+    ],
+    "live": {
+     "opp": 2,
+     "score": 32.1,
+     "oppScore": 57,
+     "win": 44,
+     "proj": 127.6
+    },
+    "oppName": "THE T SERIES",
+    "c1": "#9a9aa4",
+    "c2": "#ffffff",
+    "dark": "#4d4d52"
+   },
+   {
+    "id": 6,
+    "name": "HOUSE OF HECK",
+    "logo": "assets/logos/teams/6.png",
+    "rank": 3,
+    "score": 72.6,
+    "rec": [
+     8,
+     3,
+     0
+    ],
+    "allplay": [
+     68,
+     53
+    ],
+    "apw": 0.562,
+    "pf": 1475.32,
+    "ppg": 134.1,
+    "form": 132.4,
+    "wins_vs_allplay": 0.165,
+    "move": 1,
+    "race": [
+     2,
+     2,
+     1,
+     4,
+     3,
+     6,
+     6,
+     4,
+     3
+    ],
+    "live": {
+     "opp": 3,
+     "score": 83.1,
+     "oppScore": 65.5,
+     "win": 62,
+     "proj": 158.1
+    },
+    "oppName": "KEELDAWGS",
+    "c1": "#e4403f",
+    "c2": "#938987",
+    "dark": "#4e0c0b"
+   }
+  ],
+  "through": 11
+ }
+}

@@ -2,8 +2,8 @@
  "week": 12,
  "season": 2026,
  "league": "KEANSBURG PREMIER LEAGUE",
- "fetched": "2026-11-29T14:41:57.280Z",
- "asof": "AS OF SUN 9:41 AM ET",
+ "fetched": "2026-11-29T17:03:58.447Z",
+ "asof": "AS OF SUN 12:03 PM ET",
  "kickoff": "NEXT KICKOFF SUN 1:00 PM ET",
  "matchups": [
   {
@@ -348,7 +348,7 @@
     "seed": 12,
     "proj": 115.1,
     "live": 13.1,
-    "win": 49,
+    "win": 54,
     "left": 7,
     "played": 2,
     "watch": {
@@ -376,9 +376,9 @@
     "logoImg": "assets/logos/teams/1.png",
     "rec": "6-5",
     "seed": 6,
-    "proj": 117.1,
+    "proj": 109.3,
     "live": 47.9,
-    "win": 51,
+    "win": 46,
     "left": 5,
     "played": 4,
     "watch": {
@@ -399,8 +399,8 @@
     "deep": "#1d1c1c",
     "mono": true
    },
-   "fav": "1",
-   "gap": 2,
+   "fav": "8",
+   "gap": 8,
    "tag": "COIN FLIP",
    "liveLead": 34.8,
    "kicker": "GAME OF THE WEEK"

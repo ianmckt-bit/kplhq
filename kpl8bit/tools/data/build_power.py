@@ -73,9 +73,20 @@ for i in lorder:
     tc = team_cols(str(i))
     last.append(dict(id=i, then=NL[i].upper(), now=NT[i].upper(), logo=f'assets/logos/teams/{i}.png', **ly[i], final=fin.get(i) if (fin.get(i) or 99) <= 6 else None, nowRank=now[i]['rank'], c1=tc['c1'], c2=tc['c2']))
 champ = next((x for x in last if x['final'] == 1), None)
+# ---------- last year's DIVISIONAL STANDINGS at the same point (records through week THRU) ----------
+divname = {d['id']: d['name'].upper() for d in L['settings']['scheduleSettings']['divisions']}
+ldiv = {t['id']: t['divisionId'] for t in L['teams']}
+nowst = {int(s_['teamId']): s_ for s_ in F['standings']}
+allrank = sorted(ly, key=lambda i: (-(ly[i]['rec'][0] + .5 * ly[i]['rec'][2]), -ly[i]['pf']))   # league table: win %, then points for
+divisions = []
+for d in sorted(divname):
+    rows = sorted([i for i in ly if ldiv[i] == d], key=lambda i: (-(ly[i]['rec'][0] + .5 * ly[i]['rec'][2]), -ly[i]['pf']))
+    divisions.append(dict(name=divname[d], rows=[dict(id=i, then=NL[i].upper(), now=NT[i].upper(), logo=f'assets/logos/teams/{i}.png', rec=ly[i]['rec'], pf=ly[i]['pf'],
+        overall=allrank.index(i) + 1, final=fin.get(i) if (fin.get(i) or 99) <= 6 else None, nowRec=f"{nowst[i]['record']['wins']}-{nowst[i]['record']['losses']}",
+        nowSeed=nowst[i]['standing'], c1=next(x['c1'] for x in last if x['id'] == i)) for i in rows]))
 fetched = F['meta']['fetchedAt']
 D = dict(season=T['seasonId'], lastSeason=L['seasonId'], current=CUR, through=THRU, weights=W, fetched=fetched,
-         asof=f"THROUGH WEEK {THRU} · LIVE WEEK {CUR} AS OF {fetched[:16].replace('T', ' ')}Z", teams=teams, race_weeks=list(range(3, THRU + 1)), last=last,
+         asof=f"THROUGH WEEK {THRU} · LIVE WEEK {CUR} AS OF {fetched[:16].replace('T', ' ')}Z", teams=teams, race_weeks=list(range(3, THRU + 1)), last=last, lastDivisions=divisions,
          lastChamp=dict(then=champ['then'], now=champ['now'], id=champ['id'], rankThen=champ['rank']) if champ else None)
 # two monochrome (grey) logos would draw identical lines: the later one switches to its secondary (white)
 mono = [t for t in teams if team_cols(str(t['id']))['mono']]
@@ -86,5 +97,7 @@ for t in mono[1:]:
 json.dump(D, open(OUT, 'w'), indent=1)
 print(f'power through week {THRU} ({T["seasonId"]}) and {L["seasonId"]} at the same point -> {OUT}')
 for t in teams: print(f"  {t['rank']:2} {t['name']:24} {t['score']:5} {t['rec'][0]}-{t['rec'][1]} AP {t['allplay'][0]}-{t['allplay'][1]} PF {t['pf']:8} form {t['form']:5} move {t['move']:+d} race {t['race']}")
-print(' last year:')
+print(' last year divisions:')
+for d in divisions: print('  ', d['name'], ' | '.join(f"{r['then']} {r['rec'][0]}-{r['rec'][1]} {r['pf']} #{r['overall']} fin {r['final']} now {r['nowRec']} #{r['nowSeed']}" for r in d['rows']))
+print(' last year (power):')
 for t in last: print(f"  {t['rank']:2} {t['then']:22} -> {t['now']:24} {t['score']:5} {t['rec'][0]}-{t['rec'][1]} PF {t['pf']:8} final {t['final']} now #{t['nowRank']}")

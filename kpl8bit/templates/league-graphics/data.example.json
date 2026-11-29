@@ -9,8 +9,8 @@
   "form": 0.2,
   "win": 0.1
  },
- "fetched": "2026-11-29T16:47:31.264Z",
- "asof": "THROUGH WEEK 11 \u00b7 LIVE WEEK 12 AS OF 2026-11-29 16:47Z",
+ "fetched": "2026-11-29T17:03:58.447Z",
+ "asof": "THROUGH WEEK 11 \u00b7 LIVE WEEK 12 AS OF 2026-11-29 17:03Z",
  "teams": [
   {
    "id": 3,
@@ -180,8 +180,8 @@
     "opp": 8,
     "score": 47.9,
     "oppScore": 13.1,
-    "win": 40,
-    "proj": 101.8
+    "win": 46,
+    "proj": 109.3
    },
    "oppName": "CORGI'S UNDERDOG KENNEL",
    "c1": "#ffffff",
@@ -532,7 +532,7 @@
     "opp": 1,
     "score": 13.1,
     "oppScore": 47.9,
-    "win": 60,
+    "win": 54,
     "proj": 115.1
    },
    "oppName": "CK COALITION",
@@ -864,6 +864,227 @@
    "nowRank": 7,
    "c1": "#d35a18",
    "c2": "#9f8777"
+  }
+ ],
+ "lastDivisions": [
+  {
+   "name": "EAST",
+   "rows": [
+    {
+     "id": 3,
+     "then": "KEELDAWGS",
+     "now": "KEELDAWGS",
+     "logo": "assets/logos/teams/3.png",
+     "rec": [
+      8,
+      3,
+      0
+     ],
+     "pf": 1340.46,
+     "overall": 2,
+     "final": 4,
+     "nowRec": "6-5",
+     "nowSeed": 5,
+     "c1": "#bf9a51"
+    },
+    {
+     "id": 2,
+     "then": "THE T SERIES",
+     "now": "THE T SERIES",
+     "logo": "assets/logos/teams/2.png",
+     "rec": [
+      6,
+      5,
+      0
+     ],
+     "pf": 1419.34,
+     "overall": 6,
+     "final": 3,
+     "nowRec": "4-7",
+     "nowSeed": 10,
+     "c1": "#8675ae"
+    },
+    {
+     "id": 5,
+     "then": "TEAM BLISS",
+     "now": "TEAM BLISS",
+     "logo": "assets/logos/teams/5.png",
+     "rec": [
+      4,
+      7,
+      0
+     ],
+     "pf": 1270.06,
+     "overall": 8,
+     "final": null,
+     "nowRec": "3-8",
+     "nowSeed": 11,
+     "c1": "#b06b51"
+    },
+    {
+     "id": 7,
+     "then": "BIG BALLS BLUM",
+     "now": "BIG BALLS BLUM",
+     "logo": "assets/logos/teams/7.png",
+     "rec": [
+      4,
+      7,
+      0
+     ],
+     "pf": 1183.3,
+     "overall": 11,
+     "final": null,
+     "nowRec": "7-4",
+     "nowSeed": 3,
+     "c1": "#af811f"
+    }
+   ]
+  },
+  {
+   "name": "WEST",
+   "rows": [
+    {
+     "id": 10,
+     "then": "THACHANE GANG",
+     "now": "BAJA BOYZ",
+     "logo": "assets/logos/teams/10.png",
+     "rec": [
+      7,
+      4,
+      0
+     ],
+     "pf": 1426.76,
+     "overall": 3,
+     "final": 5,
+     "nowRec": "7-4",
+     "nowSeed": 2,
+     "c1": "#d3e796"
+    },
+    {
+     "id": 11,
+     "then": "TAYLOR GANG",
+     "now": "RONNIES REGIME",
+     "logo": "assets/logos/teams/11.png",
+     "rec": [
+      6,
+      5,
+      0
+     ],
+     "pf": 1508.14,
+     "overall": 5,
+     "final": 1,
+     "nowRec": "5-6",
+     "nowSeed": 7,
+     "c1": "#9a9aa4"
+    },
+    {
+     "id": 1,
+     "then": "CONDOG THE GRE",
+     "now": "CK COALITION",
+     "logo": "assets/logos/teams/1.png",
+     "rec": [
+      4,
+      7,
+      0
+     ],
+     "pf": 1237.84,
+     "overall": 9,
+     "final": null,
+     "nowRec": "6-5",
+     "nowSeed": 6,
+     "c1": "#8f8d8d"
+    },
+    {
+     "id": 4,
+     "then": "MANGES MILITIA",
+     "now": "MANGES MILITIA",
+     "logo": "assets/logos/teams/4.png",
+     "rec": [
+      2,
+      9,
+      0
+     ],
+     "pf": 1042.74,
+     "overall": 12,
+     "final": null,
+     "nowRec": "7-4",
+     "nowSeed": 4,
+     "c1": "#d35a18"
+    }
+   ]
+  },
+  {
+   "name": "NORTH",
+   "rows": [
+    {
+     "id": 6,
+     "then": "NJIGBAS IN PARIS",
+     "now": "HOUSE OF HECK",
+     "logo": "assets/logos/teams/6.png",
+     "rec": [
+      9,
+      2,
+      0
+     ],
+     "pf": 1637.2,
+     "overall": 1,
+     "final": 2,
+     "nowRec": "8-3",
+     "nowSeed": 1,
+     "c1": "#e4403f"
+    },
+    {
+     "id": 8,
+     "then": "BUILT FORD TOUGH",
+     "now": "CORGI'S UNDERDOG KENNEL",
+     "logo": "assets/logos/teams/8.png",
+     "rec": [
+      7,
+      4,
+      0
+     ],
+     "pf": 1214.32,
+     "overall": 4,
+     "final": 6,
+     "nowRec": "3-8",
+     "nowSeed": 12,
+     "c1": "#dac67a"
+    },
+    {
+     "id": 12,
+     "then": "BAYSHORE BAR SLUGS",
+     "now": "BAYSHORE BARSLUGS",
+     "logo": "assets/logos/teams/12.png",
+     "rec": [
+      5,
+      6,
+      0
+     ],
+     "pf": 1386.2,
+     "overall": 7,
+     "final": null,
+     "nowRec": "5-6",
+     "nowSeed": 8,
+     "c1": "#3c7add"
+    },
+    {
+     "id": 9,
+     "then": "THE E-TEAM",
+     "now": "THE E-TEAM",
+     "logo": "assets/logos/teams/9.png",
+     "rec": [
+      4,
+      7,
+      0
+     ],
+     "pf": 1194.92,
+     "overall": 10,
+     "final": null,
+     "nowRec": "5-6",
+     "nowSeed": 9,
+     "c1": "#8e6fb9"
+    }
+   ]
   }
  ],
  "lastChamp": {

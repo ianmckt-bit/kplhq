@@ -15,6 +15,7 @@ kpl8bit/
   assets/players      8-bit player sprites (<espnId>.png small, <espnId>_hero.png large)
   templates/          data-driven starting points: copy one per new video
     player-card/      holo stat card: open -> card -> box score -> season chart -> matchup -> outro
+    gameday-show/     the combined gameday video: matchup intros shrink into a 3x2 game slate, then power / race / last-year graphics, outro (multi-page)
     league-graphics/  1080x1350 feed graphics (?v=power | race | lastyear): live power rankings, power rank by week, last year at this point -> rank now
     matchup-promo/    weekly KPL matchup promo, gritty: each matchup split into its two teams' colours, current team logos, win %, projections, live score, TO WATCH / SO FAR players, N64 beat
     nfl-report/       8-BIT GRIDIRON (NFL-only series, no KPL branding): stat-leader holo cards, 8 division tables, ESPN FPI power rankings; every slide in a team's colours; ships music.py (N64 gritty beat)
@@ -58,6 +59,19 @@ tools/make_video.sh examples/<name> 31.5 reels
 - **Wording:** put wording overrides (titles, kickers, footers) in a small `copy.*.json` and pass it with `--copy`. Numbers always come from ESPN.
 - **Breakdown check:** the builder verifies that the scoring breakdown adds up to ESPN's fantasy total and warns if not. Passing, fumbles and 2-point plays aren't modelled yet, so for QBs the breakdown needs extending in `build_player_card.py`.
 - **Paths:** pages load `../../lib` and `../../assets`, so a video folder must sit two levels under `kpl8bit/` (for example `examples/<name>`).
+
+## Gameday show (matchups -> slate -> power -> last year)
+
+Build the matchup data and the power data first (sections below), then:
+
+```bash
+python3 -I tools/data/build_gameday_show.py templates/matchup-promo/data.example.json templates/league-graphics/data.example.json templates/gameday-show/data.example.json
+SEGMENTS=1 tools/make_video.sh templates/gameday-show 45 reels kpl-week12-gameday-show
+```
+
+- Each matchup plays full screen for 2.4 s, then shrinks into its slot on the slate. Every card has a full layer and a tile layer built to read at 28% scale.
+- **Multi-page videos:** `data.segments` lists which page renders which frames (`{dir, page, from, to}`). `SEGMENTS=1` makes `make_video.sh` render each one with `TSHIFT`, so its page time starts at 0, into one shared frame sequence. The league graphics join as `?tall=1&dur=6`: centred at 1080x1920, with grit, a flash in and a glitch out.
+- `SKIP_RENDER=1` reuses existing frames, for example to remix audio only.
 
 ## League graphics (power rankings, last year)
 
