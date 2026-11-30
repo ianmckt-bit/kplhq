@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>KPL Live Scoreboard</title>
+<link rel="stylesheet" href="../../lib/kpl8.css">
+<style>
+/* live KPL scoreboard, modern 8-bit: open -> scoreboard -> top performers -> top score -> lowest score -> outro.
+   Type: PS2P labels/headers (KPL brand) · Jersey 10 names (.nm8) + numerals (.num). Cards: .card8 (notched pixel corners). */
+.scan{opacity:.55}
+.hd{position:absolute;left:70px;right:70px;top:150px}
+.hd .k{font-size:20px;color:var(--accent2);display:flex;align-items:center;gap:14px}
+.hd .t{font-size:56px;margin-top:18px;color:var(--accent);text-shadow:6px 6px 0 var(--shade),10px 10px 0 #000}
+.hd .rule{margin-top:26px;height:6px;background:repeating-linear-gradient(90deg,var(--accent) 0 18px,transparent 18px 24px);opacity:.5}
+.mcard{left:60px;width:960px;height:214px}
+.tline{position:absolute;left:0;right:0;height:84px;display:flex;align-items:center;gap:20px;padding:0 34px 0 22px}
+.tline .stripe{position:absolute;left:0;top:10px;bottom:10px;width:10px}
+.tline .tile{position:static;width:64px;height:64px;image-rendering:pixelated;border-radius:50%;box-shadow:0 0 0 3px rgba(207,224,255,.4);flex:none}
+.tline .who{flex:1;min-width:0}
+.tline .who b{display:block;font-size:44px;line-height:1.1;white-space:nowrap;overflow:hidden;text-shadow:3px 3px 0 #000}
+.tline .who > span{display:block;margin-top:8px}.tline .who .pill{display:inline-block}
+.tline .sc{font-size:104px;width:270px;text-align:right;margin-right:40px;text-shadow:5px 5px 0 #000}
+.lead .sc{color:var(--accent)}.trail .sc{color:#7f97c9}
+.wpbar{position:absolute;left:118px;right:74px;top:98px;display:flex;align-items:center;gap:14px}
+.wpbar .num{font-size:30px;width:56px}.wpbar .seg{flex:1}
+.ptile{position:static;image-rendering:pixelated;border-radius:50%;box-shadow:0 0 0 4px rgba(207,224,255,.45);vertical-align:middle}
+.asof{position:absolute;left:70px;font-size:14px;color:var(--muted);text-shadow:2px 2px 0 #000;line-height:1.9}
+.bigscore{position:absolute;left:0;width:1080px;text-align:center;font-size:300px;text-shadow:10px 10px 0 #000}
+</style></head>
+<body class="v theme-kpl">
+<canvas id="bg" width="1080" height="1920"></canvas>
+<canvas id="fxb" width="1080" height="1920"></canvas>
+<div id="stage"></div>
+<canvas id="fx" width="1080" height="1920" style="z-index:45"></canvas>
+<div class="flash" id="flash"></div><div class="vign"></div><div class="scan"></div>
+<script src="../../lib/kpl8.js"></script>
+<script>
+const {$, P, oq, sine, spr, set, fin, slam} = K8;
+let D, IMG = {}, SPR = {};
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const nm = n => n.replace("CORGI'S UNDERDOG KENNEL", "CORGI'S KENNEL");
+const tl = (id, size, cls = 'tile', extra = '') => `<canvas class="${cls}" data-t="${id}" width="68" height="68" style="width:${size}px;height:${size}px;${extra}"></canvas>`;
+const scene = (id, h) => `<div class="scene" id="${id}">${h}</div>`;
+const head = (k, t, live) => `<div class="hd" id="hd_${t.replace(/\W/g, '')}"><div class="k">${k}${live ? '<span class="pill red"><span class="dot">●</span> LIVE</span>' : ''}</div><div class="t">${t}</div><div class="rule"></div></div>`;
+const seg = (pa, ca, cb, id) => `<div class="seg" id="${id}">${[...Array(20)].map((_, j) => `<i data-c="${j < Math.round(pa / 5) ? ca : cb}"></i>`).join('')}</div>`;
+function build(){ const T = D.top, H = D.high, L = D.low;
+  let h = scene('open', `<canvas id="oL" width="1080" height="900" style="top:90px"></canvas>
+    <div class="abs c big t-accent" id="o1" style="top:930px;font-size:120px">WEEK ${D.week}</div><div class="abs c big" id="o2" style="top:1070px;font-size:72px">SCOREBOARD</div>
+    <div class="abs c" id="o3" style="top:1200px"><span class="pill red"><span class="dot">●</span> LIVE</span>&nbsp; <span class="pill">${esc(D.asof)}</span></div>`);
+  h += scene('board', head(`WEEK ${D.week} · KPL`, 'SCOREBOARD', true) +
+    D.matchups.map((m, i) => { const line = (s, y) => { const ld = m.lead === s.id, st = s.left ? `<span class="pill">${s.left} LEFT TO PLAY</span>` : s.playing ? `<span class="pill on">${s.playing} PLAYING</span>` : '<span class="pill">ALL DONE</span>';
+        return `<div class="tline ${ld ? 'lead' : 'trail'}" style="top:${y}px"><span class="stripe" style="background:${s.c1}"></span>${tl(s.id, 64)}<span class="who"><b class="nm8" style="color:${ld ? '#fff' : '#c4d2ee'}">${esc(nm(s.name))}</b><span>${st}</span></span><span class="sc num" data-v="${s.score}">0.00</span></div>` };
+      return `<div class="card8 mcard ${i === 0 ? 'hot' : ''}" id="mr${i}" style="top:${318 + i * 228}px">${line(m.a, 6)}<div class="wpbar"><span class="num" style="color:${m.a.c1}">${m.a.win}%</span>${seg(m.a.win, m.a.c1, m.b.c1, 'wb' + i)}<span class="num" style="color:${m.b.c1};text-align:right">${m.b.win}%</span></div>${line(m.b, 124)}</div>` }).join('') +
+    `<div class="asof" style="top:1700px">${esc(D.asof)} · BAR = ESPN WIN %<br>LEFT TO PLAY = STARTERS WHOSE NFL GAME HASN'T KICKED OFF</div>`);
+  h += scene('perf', head(`WEEK ${D.week} · SO FAR`, 'TOP PERFORMERS') + `
+    <div class="card8 hot" id="p0" style="left:150px;top:360px;width:780px;height:660px">
+      <canvas id="ps0" width="560" height="380" style="left:110px;top:24px"></canvas>
+      <div class="abs" style="left:34px;top:30px;font-size:40px;color:var(--accent);text-shadow:5px 5px 0 #000">#1</div>
+      <div class="abs c nm8" style="top:410px;font-size:72px;text-shadow:4px 4px 0 #000">${esc(T[0].name)}</div>
+      <div class="abs c" style="top:486px"><span class="pill">${T[0].pos} · ${T[0].nfl}</span></div>
+      <div class="abs c num t-accent" id="pv0" style="top:524px;font-size:132px;text-shadow:6px 6px 0 #000">0.0</div></div>
+    <div class="abs c" id="p0t" style="top:1046px;font-size:18px;color:${T[0].c1};text-shadow:3px 3px 0 #000">${tl(T[0].teamId, 40, 'ptile')}&nbsp; ${esc(nm(T[0].team))}</div>
+    ${[1, 2].map(k => `<div class="card8" id="p${k}" style="left:${k === 1 ? 60 : 555}px;top:1112px;width:465px;height:410px">
+      <canvas id="ps${k}" width="300" height="190" style="left:82px;top:16px"></canvas><div class="abs" style="left:24px;top:22px;font-size:28px;color:#fff;text-shadow:4px 4px 0 #000">#${k + 1}</div>
+      <div class="abs c nm8" style="top:212px;font-size:46px;text-shadow:3px 3px 0 #000">${esc(T[k].name)}</div>
+      <div class="abs c num t-accent" id="pv${k}" style="top:262px;font-size:96px;text-shadow:5px 5px 0 #000">0.0</div>
+      <div class="abs c" style="top:358px;font-size:14px;color:${T[k].c1}">${esc(nm(T[k].team))}</div></div>`).join('')}
+    ${[3, 4].map(k => `<div class="card8" id="p${k}" style="left:60px;top:${1546 + (k - 3) * 82}px;width:960px;height:72px"><div style="position:absolute;inset:0;display:flex;align-items:center;gap:20px;padding:0 40px 0 26px">
+      <span style="font-size:20px;color:var(--muted)">#${k + 1}</span><span class="nm8" style="flex:1;font-size:40px">${esc(T[k].name)} <span style="font-size:14px;font-family:PS2P;color:${T[k].c1}">${T[k].pos} · ${esc(nm(T[k].team))}</span></span>
+      <span class="num t-accent" style="font-size:60px">${T[k].pts.toFixed(1)}</span></div></div>`).join('')}
+    <div class="asof" style="top:1730px">${esc(D.asof)} · FANTASY POINTS, STARTERS ONLY</div>`);
+  const solo = (id, S, title, col, extra) => scene(id, head(`WEEK ${D.week} · SO FAR`, title) + `
+    <canvas class="ptile" id="${id}L" data-t="${S.id}" width="68" height="68" style="position:absolute;left:340px;top:400px;width:400px;height:400px"></canvas>
+    <div class="abs c nm8" id="${id}1" style="top:850px;font-size:80px;color:${S.c1};text-shadow:5px 5px 0 #000">${esc(S.name)}</div>
+    <div class="bigscore num" id="${id}2" style="top:940px;color:${col}">0.00</div>
+    <div class="abs c" id="${id}3" style="top:1230px"><span class="pill">VS ${esc(nm(S.opp))} ${S.oppScore.toFixed(2)}</span></div>${extra}`);
+  h += solo('high', H, 'TOP SCORE', 'var(--accent)', `<div class="abs c" id="high4" style="top:1300px">${H.left ? `<span class="pill">${H.left} LEFT TO PLAY</span>` : H.playing ? `<span class="pill on">${H.playing} STILL PLAYING</span>` : '<span class="pill">ALL STARTERS DONE</span>'}${H.season ? `&nbsp; <span class="pill">${H.season.isHigh ? 'NEW SEASON HIGH' : 'SEASON HIGH ' + H.season.prev.toFixed(2)}</span>` : ''}</div>`);
+  h += solo('low', L, 'LOWEST SCORE', '#7f97c9', L.left ? `<div class="abs c" id="low4" style="top:1300px;line-height:2.2"><span class="pill on">STILL TO PLAY: ${L.left}</span><br><span class="nm8" style="font-size:36px;color:var(--muted)">${esc(L.leftNames.join(' · '))}</span></div>` : '');
+  h += scene('outro', `<canvas id="fL" width="1080" height="600" style="top:200px"></canvas>
+    <div class="abs c" id="f0" style="top:820px;font-size:20px;color:var(--accent2)">${D.gamesLeft.length ? 'STILL TO COME' : 'WEEK ' + D.week + ' IS IN THE BOOKS'}</div>
+    <div class="abs c nm8" id="f1" style="top:866px;font-size:50px;line-height:1.6;color:#fff;text-shadow:4px 4px 0 #000">${D.gamesLeft.map(g => esc(g.replace(' EST', ' ET'))).join('<br>')}</div>
+    <div class="abs c" id="f2" style="top:1040px"><div class="sh t-accent" style="font-size:24px">FOLLOW LIVE ON KPL HQ</div><div class="t-muted" style="font-size:16px;margin-top:18px">KPLHQ.KPLREDZONE.WORKERS.DEV</div></div>`);
+  $('stage').innerHTML = h;
+  document.querySelectorAll('canvas[data-t]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (IMG[c.dataset.t]) g.drawImage(IMG[c.dataset.t], 0, 0) });
+  [0, 1, 2].forEach(k => { const p = T[k]; if (p.sprite && SPR[p.id]) K8.sprite($('ps' + k), SPR[p.id], k ? 3 : 6) });
+  window.TL = K8.timeline(D.scenes.map(s => [s[0], s[1], s[2]])) }
+function render(t){ const [id, u] = TL.show(t);
+  K8.bgKPL($('bg').getContext('2d'), t, {turf: true}); const fb = $('fxb').getContext('2d'); fb.clearRect(0, 0, 1080, 1920); let flash = 0, shake = 0;
+  K8.slashWipe($('fx').getContext('2d'), t, TL.starts, ['#ffe32b', '#ff8a1f', '#1d4fd6', '#000']);
+  document.querySelectorAll('.dot').forEach(e => e.style.opacity = K8.blink(t, .4) ? 1 : .3);
+  document.querySelectorAll('.hd').forEach(e => fin(e, u, .05, .5, -30));
+  if (id === 'open') { const c = $('oL').getContext('2d'); c.clearRect(0, 0, 1080, 900); const U = 15, [gw, gh] = K8.kplShieldSize();
+    K8.kplShieldGlow(c, 540 - gw * U / 2, 430 - gh * U / 2, U, P(u, 0, .6), u > .6 ? .7 + .3 * Math.sin(u * 4) : 0);
+    if (u > .6 && u < .85) { flash = (1 - P(u, .6, .85)) * .6; shake = 1 - P(u, .6, .85) } slam('o1', u, .9); slam('o2', u, 1.15); fin('o3', u, 1.5, .5, 20) }
+  if (id === 'board') D.matchups.forEach((m, i) => { const a = .3 + i * .18; fin('mr' + i, u, a, .6, 0, i % 2 ? 300 : -300);
+    document.querySelectorAll(`#mr${i} .sc`).forEach(e => { e.textContent = (+e.dataset.v * sine(P(u, a + .3, a + 1.6))).toFixed(2) });
+    document.querySelectorAll(`#wb${i} i`).forEach((b, j) => { b.style.background = u > a + .5 + j * .04 ? b.dataset.c : 'rgba(255,255,255,.08)' });
+    if (m.margin >= 60 && u > a + 1.6 && u < a + 1.9) { shake = Math.max(shake, 1 - P(u, a + 1.6, a + 1.9)); flash = Math.max(flash, .3 * (1 - P(u, a + 1.6, a + 1.9))) }
+    const ld = $(`mr${i}`).querySelector('.lead .sc'); if (ld) ld.style.textShadow = u > a + 1.6 ? `5px 5px 0 #000,0 0 ${16 + 8 * Math.sin(u * 5 + i)}px rgba(255,227,43,.6)` : '5px 5px 0 #000' });
+  if (id === 'perf') { fin('p0', u, .2, .7, 80); K8.count('pv0', u, .6, 1.8, D.top[0].pts); fin('p0t', u, 1.0, .5, 20);
+    [1, 2].forEach(k => { fin('p' + k, u, 1.4 + (k - 1) * .2, .6, 120); K8.count('pv' + k, u, 1.7 + (k - 1) * .2, 2.6, D.top[k].pts) }); [3, 4].forEach(k => fin('p' + k, u, 2.6 + (k - 3) * .15, .5, 0, -200));
+    if (u > 1.8 && D.top[0].pts >= 40) K8.embers(fb, u, {x: 200, y: 380, w: 680}, ['#ffe32b', '#ff8a1f', '#ff1644'], 18);
+    [1, 2].forEach(k => { if (u > 2.6 && D.top[k].pts >= 40) K8.embers(fb, u, {x: k === 1 ? 90 : 585, y: 1130, w: 400}, ['#ffe32b', '#ff8a1f'], 10) }) }
+  if (id === 'high' || id === 'low') { const S = D[id], p = P(u, .2, .55), L = $(id + 'L');
+    L.style.transform = `scale(${p < 1 ? 2.4 - 1.4 * oq(p) : 1 + .015 * Math.sin(u * 3)})`; L.style.opacity = p > 0 ? 1 : 0;
+    L.style.filter = id === 'low' ? 'saturate(.45) brightness(.8)' : u > .6 ? `drop-shadow(0 0 ${24 + 12 * Math.sin(u * 4)}px ${S.c1})` : '';
+    if (u > .55 && u < .8 && id === 'high') { flash = .5 * (1 - P(u, .55, .8)); shake = 1 - P(u, .55, .8) }
+    fin(id + '1', u, .6, .5, 20); K8.count(id + '2', u, .8, 2.0, S.score, 2); fin(id + '2', u, .8, .3, 0); fin(id + '3', u, 1.9, .5, 20); if ($(id + '4')) fin(id + '4', u, 2.2, .5, 20);
+    if (id === 'high' && u > 2.0) K8.embers(fb, u, {x: 200, y: 980, w: 680}, ['#ffe32b', S.c1, '#fff'], 16) }
+  if (id === 'outro') { const c = $('fL').getContext('2d'); c.clearRect(0, 0, 1080, 600); const U = 11, [gw, gh] = K8.kplShieldSize();
+    K8.kplShieldGlow(c, 540 - gw * U / 2, 300 - gh * U / 2, U, P(u, 0, .6), u > .6 ? .8 : 0); fin('f0', u, .7, .5, -20); fin('f1', u, .9, .5, 20); fin('f2', u, 1.2, .5, 30) }
+  $('flash').style.opacity = flash; $('stage').style.transform = shake ? `translate(${Math.sin(t * 97) * 12 * shake}px,${Math.cos(t * 71) * 9 * shake}px)` : '';
+  K8.fadeOut(t, D.end, .5) }
+window.setData = async d => { D = d; const ids = new Set(d.matchups.flatMap(m => [m.a, m.b]).map(s => s.id));
+  for (const id of ids) IMG[id] = await K8.loadImg(`../../assets/logos/teams/${id}.png`);
+  for (const p of d.top) if (p.sprite) SPR[p.id] = await K8.loadImg('../../' + p.sprite); build() };
+window.render = render;
+</script></body></html>

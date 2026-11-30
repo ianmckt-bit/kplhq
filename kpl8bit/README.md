@@ -15,6 +15,7 @@ kpl8bit/
   assets/players      8-bit player sprites (<espnId>.png small, <espnId>_hero.png large)
   templates/          data-driven starting points: copy one per new video
     player-card/      holo stat card: open -> card -> box score -> season chart -> matchup -> outro
+    scoreboard/       live scoreboard: all matchups, top performers, top + lowest score (modern 8-bit: Jersey 10 numerals, .card8)
     gameday-show/     the combined gameday video: matchup intros shrink into a 3x2 game slate, then power / race / last-year graphics, outro (multi-page)
     league-graphics/  1080x1350 feed graphics (?v=power | race | lastyear): live power rankings, power rank by week, last year at this point -> rank now
     matchup-promo/    weekly KPL matchup promo, gritty: each matchup split into its two teams' colours, current team logos, win %, projections, live score, TO WATCH / SO FAR players, N64 beat
@@ -59,6 +60,16 @@ tools/make_video.sh examples/<name> 31.5 reels
 - **Wording:** put wording overrides (titles, kickers, footers) in a small `copy.*.json` and pass it with `--copy`. Numbers always come from ESPN.
 - **Breakdown check:** the builder verifies that the scoring breakdown adds up to ESPN's fantasy total and warns if not. Passing, fumbles and 2-point plays aren't modelled yet, so for QBs the breakdown needs extending in `build_player_card.py`.
 - **Paths:** pages load `../../lib` and `../../assets`, so a video folder must sit two levels under `kpl8bit/` (for example `examples/<name>`).
+
+## Live scoreboard
+
+```bash
+curl -o /tmp/f.json https://kplhq.kplredzone.workers.dev/api/fantasy; curl -o /tmp/n.json https://kplhq.kplredzone.workers.dev/api/nfl
+python3 -I tools/data/build_scoreboard.py /tmp/f.json /tmp/n.json templates/scoreboard/data.example.json [--season <ESPN league mMatchupScore json>]
+tools/make_video.sh templates/scoreboard 27.2 reels kpl-week12-scoreboard
+```
+
+"Left to play" counts starters whose NFL game hasn't kicked off, taken from `/api/nfl`. `--season` checks whether the top score is a season high; the crown only appears when it is.
 
 ## Gameday show (matchups -> slate -> power -> last year)
 

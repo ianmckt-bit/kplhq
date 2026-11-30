@@ -37,8 +37,10 @@ Team themes follow the team's real logo colours: the current logos live in `asse
 
 ## 4. Typography
 
-- **Press Start 2P** (`PS2P`) for everything.
-- **VT323** (`VT`) only for scoreboard clocks.
+- **Press Start 2P** (`PS2P`): headers, kickers, labels, pills. It's the KPL HQ site's font.
+- **Jersey 10** (`JERSEY`, `.num` / `.nm8`): all big numbers (scores, points, stats) and team or player names in the modern pieces. Use tabular numerals.
+- **VT323** (`VT`): retired from new work (older examples still use it for clocks). Pixelify Sans is bundled, but avoid it for caps: its B reads as 8.
+- **Modern 8-bit layer** (`lib/kpl8.css`): `.card8` (slim card with notched pixel corners, `.hot` for an accent edge), `.pill` (`.on`, `.red`), `.seg` (a segmented pixel bar). Prefer these over the thick `.pf` triple frame for data-dense screens.
 
 | Role | Size | Style |
 |---|---|---|
@@ -92,7 +94,7 @@ Team themes follow the team's real logo colours: the current logos live in `asse
 - **Exception: gritty pieces (`theme-gritty` matchup promos) and the 8-Bit Gridiron NFL series** uses an N64-style gritty beat (`templates/nfl-report/music.py`: 92 BPM boom-bap, 22 kHz sample-and-hold, 12-bit crush, tape echo, orchestra hits on section headers), ducked under crisp effects (pulse blips with click transients, short swishes).
 - Square-wave blips and triangle kicks, synthesized in Python per video (`sfx.py`), with every event timed to the page's timeline.
 - Count-ups tick, slams get a kick and crash, cards and records get coin sounds. Holiday cues: gobble, candle crackle, organ swell (House of Heck).
-- Normalized by the export step to about -14 LUFS with a -1 dBTP true peak.
+- Normalized by the export step to about -14 LUFS with a -1 dBTP true peak. Effects-only tracks are peaky, so soft-clip them in `sfx.py` (tanh drive, as in `templates/scoreboard/sfx.py`) or they'll land around -17 LUFS.
 
 ## 10. Data honesty
 

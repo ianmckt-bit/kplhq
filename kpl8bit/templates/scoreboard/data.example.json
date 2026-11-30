@@ -1,0 +1,406 @@
+{
+ "week": 12,
+ "asof": "AS OF SUN 7:10 PM ET",
+ "fetched": "2026-11-30T00:10:31.962Z",
+ "matchups": [
+  {
+   "a": {
+    "id": "6",
+    "name": "HOUSE OF HECK",
+    "logo": "assets/logos/teams/6.png",
+    "score": 170.44,
+    "proj": 171.0,
+    "win": 99,
+    "rec": "8-3",
+    "left": 0,
+    "playing": 1,
+    "leftNames": [],
+    "c1": "#e4403f",
+    "c2": "#938987",
+    "dark": "#4e0c0b",
+    "deep": "#1f0504"
+   },
+   "b": {
+    "id": "3",
+    "name": "KEELDAWGS",
+    "logo": "assets/logos/teams/3.png",
+    "score": 129.54,
+    "proj": 131.2,
+    "win": 1,
+    "rec": "6-5",
+    "left": 0,
+    "playing": 3,
+    "leftNames": [],
+    "c1": "#bf9a51",
+    "c2": "#e5d7b9",
+    "dark": "#604d28",
+    "deep": "#261f10"
+   },
+   "margin": 40.9,
+   "lead": "6"
+  },
+  {
+   "a": {
+    "id": "12",
+    "name": "BAYSHORE BARSLUGS",
+    "logo": "assets/logos/teams/12.png",
+    "score": 151.54,
+    "proj": 162.8,
+    "win": 99,
+    "rec": "5-6",
+    "left": 1,
+    "playing": 1,
+    "leftNames": [
+     "H. FANNIN JR."
+    ],
+    "c1": "#3c7add",
+    "c2": "#8b8a8b",
+    "dark": "#08162e",
+    "deep": "#030912"
+   },
+   "b": {
+    "id": "7",
+    "name": "BIG BALLS BLUM",
+    "logo": "assets/logos/teams/7.png",
+    "score": 77.04,
+    "proj": 89.4,
+    "win": 1,
+    "rec": "7-4",
+    "left": 1,
+    "playing": 2,
+    "leftNames": [
+     "A. SZMYT"
+    ],
+    "c1": "#af811f",
+    "c2": "#519768",
+    "dark": "#584010",
+    "deep": "#231a06"
+   },
+   "margin": 74.5,
+   "lead": "12"
+  },
+  {
+   "a": {
+    "id": "11",
+    "name": "RONNIES REGIME",
+    "logo": "assets/logos/teams/11.png",
+    "score": 120.02,
+    "proj": 138.3,
+    "win": 99,
+    "rec": "5-6",
+    "left": 1,
+    "playing": 1,
+    "leftNames": [
+     "C. HUBBARD"
+    ],
+    "c1": "#9a9aa4",
+    "c2": "#ffffff",
+    "dark": "#4d4d52",
+    "deep": "#1f1f21"
+   },
+   "b": {
+    "id": "2",
+    "name": "THE T SERIES",
+    "logo": "assets/logos/teams/2.png",
+    "score": 116.82,
+    "proj": 119.2,
+    "win": 1,
+    "rec": "4-7",
+    "left": 0,
+    "playing": 2,
+    "leftNames": [],
+    "c1": "#8675ae",
+    "c2": "#ffffff",
+    "dark": "#181422",
+    "deep": "#0a080e"
+   },
+   "margin": 3.2,
+   "lead": "11"
+  },
+  {
+   "a": {
+    "id": "10",
+    "name": "BAJA BOYZ",
+    "logo": "assets/logos/teams/10.png",
+    "score": 102.3,
+    "proj": 117.9,
+    "win": 10,
+    "rec": "7-4",
+    "left": 1,
+    "playing": 3,
+    "leftNames": [
+     "T. MCMILLAN"
+    ],
+    "c1": "#d3e796",
+    "c2": "#70906a",
+    "dark": "#6a744b",
+    "deep": "#2a2e1e"
+   },
+   "b": {
+    "id": "9",
+    "name": "THE E-TEAM",
+    "logo": "assets/logos/teams/9.png",
+    "score": 119.82,
+    "proj": 129.9,
+    "win": 90,
+    "rec": "5-6",
+    "left": 1,
+    "playing": 1,
+    "leftNames": [
+     "J. COKER"
+    ],
+    "c1": "#8e6fb9",
+    "c2": "#ffffff",
+    "dark": "#1a1226",
+    "deep": "#0b070f"
+   },
+   "margin": 17.52,
+   "lead": "9"
+  },
+  {
+   "a": {
+    "id": "5",
+    "name": "TEAM BLISS",
+    "logo": "assets/logos/teams/5.png",
+    "score": 105.06,
+    "proj": 115.9,
+    "win": 76,
+    "rec": "3-8",
+    "left": 1,
+    "playing": 3,
+    "leftNames": [
+     "BROWNS D/ST"
+    ],
+    "c1": "#b06b51",
+    "c2": "#98857f",
+    "dark": "#3c241c",
+    "deep": "#180f0b"
+   },
+   "b": {
+    "id": "4",
+    "name": "MANGES MILITIA",
+    "logo": "assets/logos/teams/4.png",
+    "score": 68.14,
+    "proj": 103.3,
+    "win": 24,
+    "rec": "7-4",
+    "left": 3,
+    "playing": 1,
+    "leftNames": [
+     "A. JEANTY",
+     "K. CONCEPCION",
+     "BUCCANEERS D/ST"
+    ],
+    "c1": "#d35a18",
+    "c2": "#9f8777",
+    "dark": "#5c270a",
+    "deep": "#251004"
+   },
+   "margin": 36.92,
+   "lead": "5"
+  },
+  {
+   "a": {
+    "id": "8",
+    "name": "CORGI'S UNDERDOG KENNEL",
+    "logo": "assets/logos/teams/8.png",
+    "score": 95.1,
+    "proj": 131.9,
+    "win": 84,
+    "rec": "3-8",
+    "left": 2,
+    "playing": 2,
+    "leftNames": [
+     "Q. JUDKINS",
+     "D. WATSON"
+    ],
+    "c1": "#dac67a",
+    "c2": "#838786",
+    "dark": "#6d633d",
+    "deep": "#2c2818"
+   },
+   "b": {
+    "id": "1",
+    "name": "CK COALITION",
+    "logo": "assets/logos/teams/1.png",
+    "score": 71.1,
+    "proj": 110.1,
+    "win": 16,
+    "rec": "6-5",
+    "left": 3,
+    "playing": 0,
+    "leftNames": [
+     "B. IRVING",
+     "T. TUCKER",
+     "M. GAY"
+    ],
+    "c1": "#8f8d8d",
+    "c2": "#ffffff",
+    "dark": "#484646",
+    "deep": "#1d1c1c"
+   },
+   "margin": 24.0,
+   "lead": "8"
+  }
+ ],
+ "top": [
+  {
+   "id": "4429795",
+   "name": "J. GIBBS",
+   "full": "JAHMYR GIBBS",
+   "pos": "RB",
+   "nfl": "DET",
+   "pts": 55.2,
+   "team": "HOUSE OF HECK",
+   "teamId": "6",
+   "status": "post",
+   "c1": "#e4403f",
+   "sprite": "assets/players/4429795_hero.png"
+  },
+  {
+   "id": "4241478",
+   "name": "D. SMITH",
+   "full": "DEVONTA SMITH",
+   "pos": "WR",
+   "nfl": "PHI",
+   "pts": 50,
+   "team": "THE T SERIES",
+   "teamId": "2",
+   "status": "post",
+   "c1": "#8675ae",
+   "sprite": "assets/players/4241478_hero.png"
+  },
+  {
+   "id": "4361579",
+   "name": "J. WILLIAMS",
+   "full": "JAVONTE WILLIAMS",
+   "pos": "RB",
+   "nfl": "DAL",
+   "pts": 36.3,
+   "team": "BAYSHORE BARSLUGS",
+   "teamId": "12",
+   "status": "post",
+   "c1": "#3c7add",
+   "sprite": "assets/players/4361579_hero.png"
+  },
+  {
+   "id": "4242335",
+   "name": "J. TAYLOR",
+   "full": "JONATHAN TAYLOR",
+   "pos": "RB",
+   "nfl": "IND",
+   "pts": 35.9,
+   "team": "THE E-TEAM",
+   "teamId": "9",
+   "status": "post",
+   "c1": "#8e6fb9",
+   "sprite": "assets/players/4242335_hero.png"
+  },
+  {
+   "id": "4429096",
+   "name": "B. CORUM",
+   "full": "BLAKE CORUM",
+   "pos": "RB",
+   "nfl": "LAR",
+   "pts": 31.5,
+   "team": "THE E-TEAM",
+   "teamId": "9",
+   "status": "post",
+   "c1": "#8e6fb9",
+   "sprite": "assets/players/4429096_hero.png"
+  }
+ ],
+ "high": {
+  "id": "6",
+  "name": "HOUSE OF HECK",
+  "logo": "assets/logos/teams/6.png",
+  "score": 170.44,
+  "proj": 171.0,
+  "win": 99,
+  "rec": "8-3",
+  "left": 0,
+  "playing": 1,
+  "leftNames": [],
+  "c1": "#e4403f",
+  "c2": "#938987",
+  "dark": "#4e0c0b",
+  "deep": "#1f0504",
+  "opp": "KEELDAWGS",
+  "oppScore": 129.54,
+  "season": {
+   "prev": 194.64,
+   "isHigh": false
+  }
+ },
+ "low": {
+  "id": "4",
+  "name": "MANGES MILITIA",
+  "logo": "assets/logos/teams/4.png",
+  "score": 68.14,
+  "proj": 103.3,
+  "win": 24,
+  "rec": "7-4",
+  "left": 3,
+  "playing": 1,
+  "leftNames": [
+   "A. JEANTY",
+   "K. CONCEPCION",
+   "BUCCANEERS D/ST"
+  ],
+  "c1": "#d35a18",
+  "c2": "#9f8777",
+  "dark": "#5c270a",
+  "deep": "#251004",
+  "opp": "TEAM BLISS",
+  "oppScore": 105.06
+ },
+ "gamesLeft": [
+  "LV @ CLE \u00b7 11/29 - 8:20 PM EST",
+  "CAR @ TB \u00b7 11/30 - 8:15 PM EST"
+ ],
+ "scenes": [
+  [
+   "open",
+   0.0,
+   3.0,
+   "open",
+   0
+  ],
+  [
+   "board",
+   3.0,
+   10.5,
+   "board",
+   0
+  ],
+  [
+   "perf",
+   10.5,
+   17.0,
+   "perf",
+   0
+  ],
+  [
+   "high",
+   17.0,
+   20.6,
+   "high",
+   0
+  ],
+  [
+   "low",
+   20.6,
+   24.2,
+   "low",
+   0
+  ],
+  [
+   "outro",
+   24.2,
+   27.2,
+   "outro",
+   0
+  ]
+ ],
+ "end": 27.2
+}

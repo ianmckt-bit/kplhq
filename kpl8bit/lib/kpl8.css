@@ -3,6 +3,9 @@
    Pick a theme by putting class="theme-<name>" on <body>. See STYLE.md for the rules. */
 @font-face{font-family:PS2P;src:url(../assets/fonts/ps2p.woff2)}
 @font-face{font-family:VT;src:url(../assets/fonts/vt323.woff2)}
+@font-face{font-family:JERSEY;src:url(../assets/fonts/jersey10.woff2)}          /* pixel jersey numerals: scores and big stats */
+@font-face{font-family:PIXS;font-weight:700;src:url(../assets/fonts/pixelify-700.woff2)}  /* modern pixel sans: team + player names */
+@font-face{font-family:RMONO;font-weight:700;src:url(../assets/fonts/robotomono-700.woff2)} /* the KPL HQ site's data font */
 
 /* ---------- themes: every colour a video uses comes from these tokens.
    kpl (KPL HQ blue) is the BASE theme; thanksgiving is its holiday variant; hoh/feast are House of Heck team variants. ---------- */
@@ -81,3 +84,14 @@ canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
 
 /* ---------- NFL team tag: abbreviation in team colours (never NFL logos). set --tp (primary) --ta (alternate) inline ---------- */
 .ttag{display:inline-flex;align-items:center;justify-content:center;background:var(--tp,#333);color:#fff;font-size:28px;padding:12px 14px;box-shadow:inset 0 0 0 5px var(--ta,#fff),0 0 0 4px var(--ink);text-shadow:3px 3px 0 #000;flex:none}
+
+/* ---------- modern 8-bit layer: slim notched cards, pixel pills, segmented bars, jersey numerals ---------- */
+.num{font-family:JERSEY,monospace;font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:.9}
+.nm8{font-family:JERSEY,PS2P,monospace;font-weight:400;letter-spacing:.05em}   /* names: Jersey 10 (Pixelify Sans B reads as 8 in caps) */
+.card8{position:absolute;background:linear-gradient(180deg,rgba(14,34,96,.92),rgba(5,14,44,.92));
+  clip-path:polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px))}
+.card8:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px rgba(207,224,255,.16),inset 0 3px 0 rgba(255,255,255,.1);pointer-events:none}
+.card8.hot:before{box-shadow:inset 0 0 0 3px var(--accent),inset 0 3px 0 rgba(255,255,255,.15)}
+.pill{display:inline-block;font-size:14px;padding:6px 10px 5px;background:rgba(0,0,0,.55);color:var(--muted);box-shadow:inset 0 0 0 2px rgba(207,224,255,.25)}
+.pill.on{color:#000;background:var(--accent);box-shadow:none}.pill.red{color:#fff;background:var(--hot);box-shadow:none}
+.seg{display:flex;gap:3px;height:16px}.seg i{flex:1;background:rgba(255,255,255,.08)}
