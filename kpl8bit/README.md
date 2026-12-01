@@ -15,6 +15,7 @@ kpl8bit/
   assets/players      8-bit player sprites (<espnId>.png small, <espnId>_hero.png large)
   templates/          data-driven starting points: copy one per new video
     player-card/      holo stat card: open -> card -> box score -> season chart -> matchup -> outro
+    funfact-card/     1080x1350 still: holo player card + a verified fun fact chart + stat line + KPL fantasy breakdown
     scoreboard/       live scoreboard: all matchups, top performers, top + lowest score (modern 8-bit: Jersey 10 numerals, .card8)
     gameday-show/     the combined gameday video: matchup intros shrink into a 3x2 game slate, then power / race / last-year graphics, outro (multi-page)
     league-graphics/  1080x1350 feed graphics (?v=power | race | lastyear): live power rankings, power rank by week, last year at this point -> rank now
@@ -60,6 +61,17 @@ tools/make_video.sh examples/<name> 31.5 reels
 - **Wording:** put wording overrides (titles, kickers, footers) in a small `copy.*.json` and pass it with `--copy`. Numbers always come from ESPN.
 - **Breakdown check:** the builder verifies that the scoring breakdown adds up to ESPN's fantasy total and warns if not. Passing, fumbles and 2-point plays aren't modelled yet, so for QBs the breakdown needs extending in `build_player_card.py`.
 - **Paths:** pages load `../../lib` and `../../assets`, so a video folder must sit two levels under `kpl8bit/` (for example `examples/<name>`).
+
+## Fun-fact holo card (still JPG)
+
+```bash
+curl -o /tmp/s.json "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=<EVENT>"
+curl -o /tmp/g.json "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/<ID>/gamelog?season=2026"
+python3 -I tools/data/build_funfact_card.py <ID> /tmp/s.json /tmp/g.json <fantasy.json> templates/funfact-card/data.example.json
+W=1080 H=1350 node tools/render.js templates/funfact-card /tmp/ff 30 5 4.6     # then convert the PNG to JPG
+```
+
+The builder checks the fact against the play-by-play and the game log, and prints TRUE or FALSE. It also re-derives the fantasy points under KPL rules and compares them with ESPN's.
 
 ## Live scoreboard
 

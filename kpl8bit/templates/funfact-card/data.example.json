@@ -1,0 +1,107 @@
+{
+ "id": "4695883",
+ "name": "JALEN COKER",
+ "first": "JALEN",
+ "last": "COKER",
+ "pos": "WR",
+ "team": "CAR",
+ "jersey": "18",
+ "opp": "TB",
+ "score": {
+  "TB": "14",
+  "CAR": "24"
+ },
+ "status": "8:06 - 3RD",
+ "live": true,
+ "week": 12,
+ "line": {
+  "rec": 5,
+  "yds": 147,
+  "avg": "29.4",
+  "td": 0,
+  "long": 60,
+  "tgt": 5
+ },
+ "play": {
+  "yds": 60,
+  "clock": "0:11",
+  "text": "(Shotgun) B.Young pass deep middle to J.Coker pushed ob at TB 3 for 60 yards (J.Trotter) [C.Kancey]."
+ },
+ "lastN": [
+  {
+   "date": "2026-10-25",
+   "week": 7,
+   "opp": "TB",
+   "at": "vs",
+   "yds": 9,
+   "rec": 1
+  },
+  {
+   "date": "2026-10-30",
+   "week": 8,
+   "opp": "GB",
+   "at": "@",
+   "yds": 36,
+   "rec": 2
+  },
+  {
+   "date": "2026-11-08",
+   "week": 9,
+   "opp": "DEN",
+   "at": "vs",
+   "yds": 29,
+   "rec": 4
+  },
+  {
+   "date": "2026-11-15",
+   "week": 10,
+   "opp": "NO",
+   "at": "@",
+   "yds": 0,
+   "rec": 0
+  },
+  {
+   "date": "2026-11-22",
+   "week": 11,
+   "opp": "BAL",
+   "at": "vs",
+   "yds": 47,
+   "rec": 4
+  }
+ ],
+ "best": 47,
+ "seasonBestBefore": 138,
+ "seasonHigh": true,
+ "fact": true,
+ "kpl": {
+  "teamId": "9",
+  "team": "THE E-TEAM",
+  "pts": 22.7,
+  "started": true,
+  "teamScore": 142.52
+ },
+ "parts": [
+  [
+   "RECEPTIONS",
+   5.0
+  ],
+  [
+   "REC YARDS",
+   14.7
+  ],
+  [
+   "100-YD BONUS",
+   3.0
+  ]
+ ],
+ "calc": 22.7,
+ "asof": "AS OF MON 10:14 PM ET",
+ "sprite": "assets/players/4695883_hero.png",
+ "cols": {
+  "c1": "#8e6fb9",
+  "c2": "#ffffff",
+  "dark": "#1a1226",
+  "deep": "#0b070f",
+  "mono": false
+ }
+}
